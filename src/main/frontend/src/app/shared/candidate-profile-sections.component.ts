@@ -8,6 +8,7 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
 /** Ringkasan lengkap profil kandidat untuk backoffice (dipakai di menu Kandidat dan review pelamar di Lowongan). */
 @Component({
     selector: 'app-candidate-profile-sections',
+    host: { class: 'cps' },
     imports: [IconComponent, TalentProfileDetailsComponent],
     template: `
             @if (selected.tools?.length) {
@@ -30,7 +31,7 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
             @if (selected.about) {
               <section class="drawer-section">
                 <h3>Tentang kandidat</h3>
-                <p class="about-copy" style="font-size: 14.5px">{{ selected.about }}</p>
+                <p class="about-copy">{{ selected.about }}</p>
               </section>
             }
             
@@ -38,10 +39,11 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
               <h3>Pengalaman kerja</h3>
               @for (exp of selected.workExperiences; track exp) {
                 <article class="detail-item">
-                  <strong>{{ exp.position }}, {{ exp.companyName }}</strong>
-                  <span>{{ fmt.monthYear(exp.startDate) }} – {{ exp.currentJob ? 'sekarang' : fmt.monthYear(exp.endDate) }}</span>
+                  <strong class="di-title">{{ exp.position }}</strong>
+                  <span class="di-sub">{{ exp.companyName }}</span>
+                  <span class="di-meta">{{ fmt.monthYear(exp.startDate) }} – {{ exp.currentJob ? 'sekarang' : fmt.monthYear(exp.endDate) }}</span>
                   @if (exp.description) {
-                    <p>{{ exp.description }}</p>
+                    <p class="di-desc">{{ exp.description }}</p>
                   }
                   @if (exp.details?.skills?.length || exp.details?.tools?.length) {
                     <div class="chips" style="margin-top: 8px">
@@ -62,10 +64,11 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
                 <h3>Pengalaman organisasi</h3>
                 @for (item of selected.profileDetails?.organizations || []; track item) {
                   <article class="detail-item">
-                    <strong>{{ item.name }}</strong>
-                    <span>{{ item.role }}{{ item.level ? ' · ' + item.level : '' }}{{ item.type ? ' · ' + item.type : '' }} · {{ item.startDate ? fmt.fullDate(item.startDate) : '-' }} – {{ item.currentlyActive ? 'sekarang' : (item.endDate ? fmt.fullDate(item.endDate) : '-') }}</span>
+                    <strong class="di-title">{{ item.name }}</strong>
+                    <span class="di-sub">{{ item.role }}{{ item.level ? ' · ' + item.level : '' }}{{ item.type ? ' · ' + item.type : '' }}</span>
+                    <span class="di-meta">{{ item.startDate ? fmt.fullDate(item.startDate) : '-' }} – {{ item.currentlyActive ? 'sekarang' : (item.endDate ? fmt.fullDate(item.endDate) : '-') }}</span>
                     @if (item.description) {
-                      <p>{{ item.description }}</p>
+                      <p class="di-desc">{{ item.description }}</p>
                     }
                   </article>
                 }
@@ -76,17 +79,19 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
               <h3>Pendidikan dan pelatihan</h3>
               @for (edu of selected.educations; track edu) {
                 <article class="detail-item">
-                  <strong>{{ edu.institution }}</strong>
-                  <span>{{ edu.level || '-' }}{{ edu.major ? ', ' + edu.major : '' }} · {{ edu.startYear || '-' }}–{{ edu.endYear || '-' }}{{ edu.ipk ? ' · IPK ' + edu.ipk : '' }}</span>
+                  <strong class="di-title">{{ edu.institution }}</strong>
+                  <span class="di-sub">{{ edu.level || '-' }}{{ edu.major ? ', ' + edu.major : '' }}</span>
+                  <span class="di-meta">{{ edu.startYear || '-' }}–{{ edu.endYear || '-' }}{{ edu.ipk ? ' · IPK ' + edu.ipk : '' }}</span>
                   @if (edu.description) {
-                    <p>{{ edu.description }}</p>
+                    <p class="di-desc">{{ edu.description }}</p>
                   }
                 </article>
               }
               @for (cert of selected.profileDetails?.trainingCertifications || []; track cert) {
                 <article class="detail-item">
-                  <strong>{{ cert.name }}</strong>
-                  <span>{{ cert.issuingOrganization }} · berlaku sampai {{ fmt.fullDate(cert.expiryDate) }}</span>
+                  <strong class="di-title">{{ cert.name }}</strong>
+                  <span class="di-sub">{{ cert.issuingOrganization }}</span>
+                  <span class="di-meta">{{ cert.expiryDate ? 'Berlaku sampai ' + fmt.fullDate(cert.expiryDate) : 'Tanpa masa berlaku' }}</span>
                 </article>
               }
             </section>
@@ -96,19 +101,21 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
                 <h3>My Achievements</h3>
                 @for (item of selected.profileDetails?.projects || []; track item) {
                   <article class="detail-item">
-                    <strong>{{ item.name }}</strong>
-                    <span>Proyek · {{ item.category }}{{ item.role ? ' · ' + item.role : '' }}{{ item.organization ? ' · ' + item.organization : '' }}</span>
+                    <strong class="di-title">{{ item.name }}</strong>
+                    <span class="di-sub">{{ joinParts(item.role, item.organization) || 'Proyek' }}</span>
+                    <span class="di-meta">Proyek · {{ item.category }}</span>
                     @if (item.description) {
-                      <p>{{ item.description }}</p>
+                      <p class="di-desc">{{ item.description }}</p>
                     }
                   </article>
                 }
                 @for (item of selected.profileDetails?.awards || []; track item) {
                   <article class="detail-item">
-                    <strong>{{ item.name }}</strong>
-                    <span>Penghargaan · {{ item.category }} · {{ item.level }}{{ item.institution ? ' · ' + item.institution : '' }}</span>
+                    <strong class="di-title">{{ item.name }}</strong>
+                    <span class="di-sub">{{ item.institution || 'Penghargaan' }}</span>
+                    <span class="di-meta">Penghargaan · {{ item.category }}{{ item.level ? ' · ' + item.level : '' }}</span>
                     @if (item.description) {
-                      <p>{{ item.description }}</p>
+                      <p class="di-desc">{{ item.description }}</p>
                     }
                   </article>
                 }
@@ -136,4 +143,5 @@ export class CandidateProfileSectionsComponent {
   @Input({ required: true }) selected: any;
   readonly fmt = FMT;
   get waLink(): string | null { return whatsappLink(this.selected?.phone); }
+  joinParts(...parts: (string | null | undefined)[]): string { return parts.filter((p) => !!p && String(p).trim()).join(' · '); }
 }

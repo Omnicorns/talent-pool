@@ -1297,3 +1297,22 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .career-cta .btn { margin-top: 10px; }
 .positions-page { min-height: calc(100vh - var(--header-h)); padding-top: 56px; }
 @media (max-width: 760px) { .career-cta { padding: 72px 0; } .positions-page { padding-top: 32px; } }
+
+/* Profil kandidat di back office: judul bagian, judul item, dan isi dibedakan jelas. */
+.cps { display: grid; gap: 0; }
+.cps > .drawer-section { padding: 22px 0; gap: 12px; }
+.cps > .drawer-section + .drawer-section { padding-top: 22px; border-top: 1px solid var(--line); }
+.cps > .drawer-section > h3 { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cps > .drawer-section > h3::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: var(--red); flex: none; }
+.cps .detail-item { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.cps .detail-item + .detail-item { border-top: 1px solid var(--line); }
+.cps .di-title { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.cps .di-sub { font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+.cps .di-meta { font-size: 13px; color: var(--subtle); margin-top: 2px; }
+.cps .di-desc { font-size: 14.5px; font-weight: 400; color: var(--ink-2); line-height: 1.65; margin-top: 8px; white-space: pre-line; max-width: 72ch; }
+.cps .detail-item .chips { margin-top: 10px !important; }
+.cps .about-copy { font-size: 15px; font-weight: 400; color: var(--ink-2); line-height: 1.7; }
+.cps .facts dt { font-size: 12.5px; color: var(--subtle); }
+.cps .facts dd { font-size: 15px; font-weight: 600; color: var(--ink); }
+.cps .subhead { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+
