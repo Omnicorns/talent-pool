@@ -91,7 +91,7 @@ button:disabled { cursor: not-allowed; }
 .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 550; }
 .back-link:hover { color: var(--ink); }
 
-input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea {
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select, textarea {
   width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
   background: var(--white); font-size: 15px; line-height: 1.4; transition: border-color .15s, box-shadow .15s;
 }
@@ -531,6 +531,35 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
 .confirm-body { display: grid; gap: 10px; justify-items: start; padding-top: 24px; }
 .confirm-body h2 { font-size: 19px; }
 .confirm-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--red-tint); color: var(--red); }
+
+/* Periode (masih bekerja / masih aktif) */
+.period { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px 16px; display: grid; gap: 12px; }
+.period > legend { padding: 0 6px; margin: 0 0 0 -6px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.switch-row { display: inline-flex; align-items: center; gap: 10px; font-size: 14.5px; cursor: pointer; justify-self: start; }
+input[type=checkbox].switch { appearance: none; -webkit-appearance: none; width: 38px; height: 22px; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; transition: background .15s; flex: none; margin: 0; }
+input[type=checkbox].switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+input[type=checkbox].switch:checked { background: var(--red); }
+input[type=checkbox].switch:checked::before { transform: translateX(16px); }
+input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+.period-now { display: flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink-2); font-size: 15px; font-weight: 500; }
+
+/* Foto profil: pratinjau dan potong */
+.avatar-btn { position: relative; padding: 0; border: 0; cursor: zoom-in; overflow: hidden; }
+.avatar-btn .avatar-zoom { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(31, 27, 24, .45); color: #fff; opacity: 0; transition: opacity .15s; }
+.avatar-btn:hover .avatar-zoom, .avatar-btn:focus-visible .avatar-zoom { opacity: 1; }
+.photo-lightbox { z-index: 260; cursor: zoom-out; }
+.photo-lightbox img { max-width: min(560px, 92vw); max-height: 86vh; border-radius: var(--r-lg); box-shadow: var(--shadow-pop); cursor: default; object-fit: contain; background: #fff; }
+.photo-lightbox-close { position: fixed; top: 18px; right: 18px; background: #fff; }
+.crop-backdrop { z-index: 250; }
+.crop-modal { width: min(420px, 100%); }
+.crop-body { display: grid; justify-items: center; gap: 18px; padding-top: 20px; }
+.crop-stage { position: relative; overflow: hidden; border-radius: var(--r-md); background: #1f1b18; touch-action: none; cursor: grab; user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage:focus-visible { outline: 3px solid var(--ink-2); outline-offset: 2px; }
+.crop-stage img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+.crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(31, 27, 24, .5); outline: 2px solid rgba(255,255,255,.85); pointer-events: none; }
+.crop-zoom { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 300px; color: var(--muted); }
+.crop-zoom input[type=range] { flex: 1; accent-color: var(--red); height: 20px; margin: 0; background: transparent; box-shadow: none; }
 
 /* 10. Back office --------------------------------------------------------- */
 .bo { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--surface); }

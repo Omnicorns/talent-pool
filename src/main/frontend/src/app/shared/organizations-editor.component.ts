@@ -53,11 +53,18 @@ export function organizationsError(details: TalentProfileDetails | null | undefi
         <option [value]="t">{{ t }}</option>
       }</select>
     </label>
-    <label class="check span-2"><input type="checkbox" [(ngModel)]="o.currentlyActive" (ngModelChange)="o.currentlyActive && (o.endDate = '')" [name]="'oa' + i"> Masih aktif</label>
-    <label class="field">Tanggal mulai *<input type="date" [(ngModel)]="o.startDate" [max]="today" [name]="'os' + i"></label>
-    <label class="field">Tanggal selesai@if (!o.currentlyActive) {
-      <span> *</span>
-      }<input type="date" [(ngModel)]="o.endDate" [min]="o.startDate || null" [max]="today" [disabled]="o.currentlyActive" [name]="'oe' + i"></label>
+    <fieldset class="period span-2">
+      <legend>Periode keanggotaan *</legend>
+      <label class="switch-row"><input type="checkbox" class="switch" role="switch" [(ngModel)]="o.currentlyActive" (ngModelChange)="o.currentlyActive && (o.endDate = '')" [name]="'oa' + i"> Saya masih aktif di organisasi ini</label>
+      <div class="form-grid">
+        <label class="field">Tanggal mulai *<input type="date" [(ngModel)]="o.startDate" [max]="today" [name]="'os' + i"></label>
+        @if (o.currentlyActive) {
+          <div class="field">Tanggal selesai<span class="period-now">Sekarang (masih aktif)</span></div>
+        } @else {
+          <label class="field">Tanggal selesai *<input type="date" [(ngModel)]="o.endDate" [min]="o.startDate || null" [max]="today" [name]="'oe' + i"></label>
+        }
+      </div>
+    </fieldset>
       <label class="field span-2">Deskripsi dan pencapaian<textarea [(ngModel)]="o.description" [wordLimit]="120" rows="4" [name]="'od' + i" placeholder="Tanggung jawab dan pencapaian Anda di organisasi ini"></textarea></label>
     </div>
     </article>

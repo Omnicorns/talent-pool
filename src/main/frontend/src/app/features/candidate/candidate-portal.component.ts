@@ -23,13 +23,14 @@ import { TALENT_OPTIONS } from '../../shared/talent-options';
 import { translate } from '../../core/i18n/translator';
 import { ProfilePhotoService } from '../../core/service/profile-photo.service';
 import { ChangePasswordDialogComponent } from '../../shared/change-password-dialog.component';
+import { ImageCropDialogComponent } from '../../shared/image-crop-dialog.component';
 import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
 
 type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
 
 @Component({
     selector: 'app-candidate-portal',
-    imports: [CommonModule, FormsModule, RouterLink, CareerHeaderComponent, TalentProfileDetailsComponent, IconComponent, ChoiceFieldComponent, SearchSelectComponent, WordLimitDirective, TagSelectComponent, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ChangePasswordDialogComponent],
+    imports: [CommonModule, FormsModule, RouterLink, CareerHeaderComponent, TalentProfileDetailsComponent, IconComponent, ChoiceFieldComponent, SearchSelectComponent, WordLimitDirective, TagSelectComponent, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ChangePasswordDialogComponent, ImageCropDialogComponent],
     template: `
     @if (profile) {
       <div class="site">
@@ -44,13 +45,14 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
               </div>
             }
             <section class="profile-head">
-              <span class="avatar avatar-lg">
-                @if (profilePictureUrl) {
+              @if (profilePictureUrl) {
+                <button type="button" class="avatar avatar-lg avatar-btn" (click)="photoPreviewOpen = true" aria-label="Lihat foto profil">
                   <img [src]="profilePictureUrl" [alt]="'Foto ' + profile.fullName">
-                } @else {
-                  {{ fmt.initials(profile.fullName) }}
-                }
-              </span>
+                  <span class="avatar-zoom"><app-icon name="search" [size]="16"></app-icon></span>
+                </button>
+              } @else {
+                <span class="avatar avatar-lg">{{ fmt.initials(profile.fullName) }}</span>
+              }
               <div>
                 <h1>{{ profile.fullName }}</h1>
                 <p class="headline">{{ headline }}</p>
@@ -447,22 +449,28 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
               @if (drawerSection === 'header') {
                 <div class="form-stack">
                   <div class="photo-edit">
-                    <span class="avatar avatar-lg">
-                      @if (profilePicturePreview || profilePictureUrl) {
+                    @if (profilePicturePreview || profilePictureUrl) {
+                      <button type="button" class="avatar avatar-lg avatar-btn" (click)="photoPreviewOpen = true" aria-label="Lihat foto profil" title="Lihat foto">
                         <img [src]="profilePicturePreview || profilePictureUrl" alt="">
-                      } @else {
-                        {{ fmt.initials(profile.fullName) }}
-                      }
-                    </span>
+                        <span class="avatar-zoom"><app-icon name="search" [size]="16"></app-icon></span>
+                      </button>
+                    } @else {
+                      <span class="avatar avatar-lg">{{ fmt.initials(profile.fullName) }}</span>
+                    }
                     <div>
                       <strong>Foto profil</strong>
-                      <p>JPG atau PNG.</p>
-                      <label class="btn btn-secondary btn-sm">
-                        Pilih foto
-                        <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" (change)="onProfilePictureSelected($event)" hidden>
-                      </label>
+                      <p>JPG atau PNG, maksimal 10 MB. Setelah dipilih, foto bisa dipotong dan diatur posisinya.</p>
+                      <div class="button-row">
+                        <label class="btn btn-secondary btn-sm">
+                          {{ profilePicturePreview || profilePictureUrl ? 'Ganti foto' : 'Pilih foto' }}
+                          <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" (change)="onProfilePictureSelected($event)" hidden>
+                        </label>
+                        @if (profilePicturePreview || profilePictureUrl) {
+                          <button type="button" class="btn btn-ghost btn-sm" (click)="photoPreviewOpen = true"><app-icon name="eye" [size]="16"></app-icon> Lihat foto</button>
+                        }
+                      </div>
                       @if (profilePictureFile) {
-                        <small class="field-hint" style="display: block; margin-top: 6px">{{ profilePictureFile.name }}</small>
+                        <small class="field-hint" style="display: block; margin-top: 6px">Foto baru siap disimpan.</small>
                       }
                     </div>
                   </div>
@@ -529,11 +537,18 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                     <label class="field">Status kepegawaian<app-choice-field [options]="options.employmentTypes" [allowOther]="false" label="Status kepegawaian" [(value)]="expDetails.employmentType"></app-choice-field></label>
                     <label class="field">Industri<app-choice-field [options]="options.industries" label="Industri" [(value)]="expDetails.industry"></app-choice-field></label>
                   </div>
-                  <div class="form-grid">
-                    <label class="field">Mulai<input type="date" [(ngModel)]="editExperience.startDate"></label>
-                    <label class="field">Selesai<input type="date" [(ngModel)]="editExperience.endDate" [disabled]="editExperience.currentJob"></label>
-                  </div>
-                  <label class="check"><input type="checkbox" [(ngModel)]="editExperience.currentJob"> Saya masih bekerja di sini</label>
+                  <fieldset class="period">
+                    <legend>Periode kerja</legend>
+                    <label class="switch-row"><input type="checkbox" class="switch" role="switch" [(ngModel)]="editExperience.currentJob" (ngModelChange)="$event && (editExperience.endDate = null)"> Saya masih bekerja di sini</label>
+                    <div class="form-grid">
+                      <label class="field">Mulai bekerja<input type="month" [ngModel]="editExperience.startDate?.slice(0, 7)" (ngModelChange)="editExperience.startDate = $event ? $event + '-01' : ''" [max]="thisMonth"></label>
+                      @if (editExperience.currentJob) {
+                        <div class="field">Selesai bekerja<span class="period-now">Sekarang (masih bekerja)</span></div>
+                      } @else {
+                        <label class="field">Selesai bekerja<input type="month" [ngModel]="editExperience.endDate?.slice(0, 7)" (ngModelChange)="editExperience.endDate = $event ? $event + '-01' : null" [min]="editExperience.startDate?.slice(0, 7) || null" [max]="thisMonth"></label>
+                      }
+                    </div>
+                  </fieldset>
                   <label class="field">Tugas dan pencapaian<textarea rows="5" [(ngModel)]="editExperience.description" [wordLimit]="120"></textarea></label>
                   <label class="field">Keahlian<app-tag-select [options]="options.skills" label="Keahlian" [(value)]="expDetails.skills"></app-tag-select></label>
                   <label class="field">Tools<app-tag-select [options]="options.tools" label="Tools" [(value)]="expDetails.tools"></app-tag-select></label>
@@ -650,6 +665,15 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
               <button class="btn btn-primary" (click)="saveDrawer()" [disabled]="saving">{{ saving ? 'Menyimpan…' : 'Simpan perubahan' }}</button>
             </footer>
           </aside>
+        </div>
+      }
+      @if (cropSource) {
+        <app-image-crop-dialog [file]="cropSource" (cropped)="applyCroppedPhoto($event)" (cancelled)="cropSource = null"></app-image-crop-dialog>
+      }
+      @if (photoPreviewOpen && (profilePicturePreview || profilePictureUrl)) {
+        <div class="modal-backdrop photo-lightbox" (click)="photoPreviewOpen = false" role="dialog" aria-modal="true" aria-label="Foto profil">
+          <img [src]="profilePicturePreview || profilePictureUrl" alt="Foto profil" (click)="$event.stopPropagation()">
+          <button type="button" class="icon-btn photo-lightbox-close" (click)="photoPreviewOpen = false" aria-label="Tutup"><app-icon name="x"></app-icon></button>
         </div>
       }
     </div>
@@ -1001,11 +1025,29 @@ export class CandidatePortalComponent implements OnInit {
     if (!file) return;
 
     const allowed = ['image/jpeg', 'image/png'];
+    input.value = '';
     if (!allowed.includes(file.type)) {
-      input.value = '';
+      this.drawerError = 'Foto profil harus berformat JPG atau PNG.';
       return;
     }
+    if (file.size > 10 * 1024 * 1024) {
+      this.drawerError = 'Ukuran foto profil maksimal 10 MB.';
+      return;
+    }
+    this.drawerError = '';
+    // Potong dulu sebelum dipakai.
+    this.cropSource = file;
+  }
 
+  readonly thisMonth = new Date().toISOString().slice(0, 7);
+  cropSource: File | null = null;
+  photoPreviewOpen = false;
+
+  @HostListener('document:keydown.escape')
+  closePhotoPreview(): void { this.photoPreviewOpen = false; }
+
+  applyCroppedPhoto(file: File): void {
+    this.cropSource = null;
     this.profilePictureFile = file;
     if (this.profilePicturePreview) URL.revokeObjectURL(this.profilePicturePreview);
     this.profilePicturePreview = URL.createObjectURL(file);
