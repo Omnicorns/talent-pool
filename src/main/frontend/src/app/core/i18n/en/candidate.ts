@@ -92,6 +92,16 @@ export const EN_CANDIDATE: Record<string, string> = {
 
   // Dokumen
   'Unggah CV': 'Upload CV', 'Foto profil': 'Profile photo', 'Pratinjau foto profil': 'Profile photo preview', 'File portofolio': 'Portfolio files', 'File portofolio (opsional)': 'Portfolio files (optional)',
+  'CV (Curriculum Vitae) *': 'CV (Curriculum Vitae) *',
+  'Unggah CV terbaru Anda. CV ini yang dibaca recruiter dan dikirim bersama setiap lamaran. Pastikan CV memuat:': 'Upload your latest CV. Recruiters read this CV and it is sent with every application. Make sure your CV includes:',
+  'Data diri dan kontak yang aktif': 'Personal details and active contact information',
+  'Riwayat pendidikan': 'Education history',
+  'Pengalaman kerja beserta tugas dan pencapaian': 'Work experience with responsibilities and achievements',
+  'Keahlian, pelatihan, atau sertifikasi': 'Skills, training, or certifications',
+  'Format PDF disarankan agar tampilan tidak berubah. CV dapat diganti kapan saja dari halaman Profil saya.': 'PDF is recommended so the layout stays the same. You can replace your CV at any time from My profile.',
+  'Foto terbaru dengan wajah terlihat jelas, latar polos, dan berpakaian rapi.': 'A recent photo with your face clearly visible, a plain background, and neat attire.',
+  'Contoh hasil kerja seperti desain, laporan, atau dokumentasi proyek. Boleh lebih dari satu file.': 'Work samples such as designs, reports, or project documentation. You may upload more than one file.',
+  'Portofolio': 'Portfolio',
   'Pilih file CV *': 'Choose CV file *', 'Klik untuk mengganti': 'Click to replace', 'PDF, DOC, atau DOCX · maksimal 10 MB': 'PDF, DOC, or DOCX · maximum 10 MB',
   'JPG atau PNG · maksimal 10 MB': 'JPG or PNG · maximum 10 MB', '{#0} file dipilih': '{0} file(s) selected', 'Maksimal 10 file, 10 MB per file': 'Maximum 10 files, 10 MB each',
   'Portofolio yang sudah diunggah': 'Uploaded portfolio', 'Tautan portofolio': 'Portfolio links', 'Judul': 'Title', 'URL': 'URL', 'Tambah tautan': 'Add link', 'Hapus tautan': 'Remove link',

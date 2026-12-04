@@ -5,6 +5,7 @@ import { TalentAuthService } from '../core/service/api/talent-auth.service';
 import { IconComponent } from './icon.component';
 import { Branding, DEFAULT_BRANDING, SiteContentService } from '../core/service/api/site-content.service';
 import { initials } from './labels';
+import { I18nService } from '../core/i18n/i18n.service';
 
 @Component({
     selector: 'app-career-header',
@@ -27,6 +28,12 @@ import { initials } from './labels';
         </nav>
     
         <div class="site-actions">
+          <div class="lang-switch" role="group" aria-label="Pilih bahasa" data-no-translate>
+            <button type="button" [class.on]="i18n.language === 'id'" [attr.aria-pressed]="i18n.language === 'id'"
+              (click)="i18n.choose('id')" lang="id" title="Bahasa Indonesia">ID</button>
+            <button type="button" [class.on]="i18n.language === 'en'" [attr.aria-pressed]="i18n.language === 'en'"
+              (click)="i18n.choose('en')" lang="en" title="English">EN</button>
+          </div>
           @if (!auth.authenticated) {
             <a class="btn btn-secondary btn-sm desktop-only" routerLink="/sign-in">{{ b.header.signIn }}</a>
           }
@@ -87,7 +94,7 @@ export class CareerHeaderComponent {
 
   b: Branding = DEFAULT_BRANDING;
 
-  constructor(public auth: TalentAuthService, private router: Router, private elementRef: ElementRef<HTMLElement>, site: SiteContentService) {
+  constructor(public auth: TalentAuthService, public i18n: I18nService, private router: Router, private elementRef: ElementRef<HTMLElement>, site: SiteContentService) {
     site.branding().subscribe((branding) => (this.b = branding));
   }
 
