@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { BackofficeApiService } from '../core/service/api/backoffice-api.service';
 import { FMT } from './labels';
+import { AnnualSummaryComponent } from './annual-summary.component';
 
 interface MonthlyCount { month: string; count: number; }
 interface PotentialCandidate { fullName: string; position: string | null; inProcess: boolean; }
@@ -13,12 +14,16 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', '
  */
 @Component({
   selector: 'app-executive-summary-content',
+  imports: [AnnualSummaryComponent],
   template: `
 
     @if (error) {
       <p class="es-error" role="alert">{{ error }}</p>
     }
 
+    <app-annual-summary></app-annual-summary>
+
+    <h2 class="es-section-title">Kondisi saat ini</h2>
     <section class="es-cards" aria-label="Angka utama">
       <div class="es-card"><span>Total Kandidat<br>di Talent Pool</span><strong>{{ num(data?.totalCandidates) }}</strong></div>
       <div class="es-card"><span>Total Kandidat<br>Masuk Proses Rekrutmen</span><strong>{{ num(data?.candidatesInRecruitment) }}</strong></div>
@@ -105,6 +110,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', '
   styles: [`
     :host { display: block; }
 
+    .es-section-title { font-size: 16px; margin: 4px 0 10px; color: #5b524e; }
     .es-error { background: #fdecec; color: #8a1118; border-radius: 10px; padding: 10px 14px; }
     .es-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
     .es-card { background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 6px; }

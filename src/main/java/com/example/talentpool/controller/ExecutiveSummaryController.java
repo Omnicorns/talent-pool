@@ -19,4 +19,13 @@ public class ExecutiveSummaryController {
     public ExecutiveSummaryResponse summary() {
         return service.summary();
     }
+
+    /** Rekap tahunan; jobIds opsional, mis. ?year=2026&jobIds=a,b */
+    @GetMapping("/annual")
+    public com.example.talentpool.dto.AnnualSummaryResponse annual(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer year,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<java.util.UUID> jobIds
+    ) {
+        return service.annual(year, jobIds);
+    }
 }

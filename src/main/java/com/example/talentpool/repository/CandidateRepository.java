@@ -61,6 +61,13 @@ public interface CandidateRepository extends JpaRepository<Candidate, UUID>, Jpa
             """)
     List<Object[]> findTopPreferredLocations(Pageable pageable);
 
+    @Query("select c.createdAt from Candidate c where c.createdAt >= :from and c.createdAt < :to and " + VISIBLE)
+    List<Instant> findCreatedAtBetween(@org.springframework.data.repository.query.Param("from") Instant from,
+                                       @org.springframework.data.repository.query.Param("to") Instant to);
+
+    @Query("select min(c.createdAt) from Candidate c")
+    Instant findFirstCreatedAt();
+
     @Query("select c.createdAt from Candidate c where c.createdAt >= :since and " + VISIBLE)
     List<Instant> findCreatedAtSince(@org.springframework.data.repository.query.Param("since") Instant since);
 
