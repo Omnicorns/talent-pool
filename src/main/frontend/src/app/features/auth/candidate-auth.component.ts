@@ -273,6 +273,11 @@ export class CandidateAuthComponent implements OnDestroy {
     if (requested && requested.startsWith('/') && !requested.startsWith('//')) {
       this.returnUrl = requested;
     }
+    // Sudah login (mis. tautan dibuka di tab baru): langsung ke tujuan.
+    if (this.auth.authenticated) {
+      const target = this.auth.session?.onboardingCompleted === false ? '/onboarding' : this.returnUrl;
+      this.router.navigateByUrl(target, { replaceUrl: true });
+    }
   }
 
   ngOnDestroy(): void {
