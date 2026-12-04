@@ -76,6 +76,7 @@ export class TalentPortalService {
   }
 
   postalCodes(code:string) {return this.http.get<string[]>(`${API_BASE}/public/postal-codes`,{params:{code}});}
+  cv() {return this.http.get(`${API_BASE}/talent/profile/cv`,{responseType:'blob'});}
   supportingDocument(key:string) {return this.http.get(`${API_BASE}/talent/profile/documents/${encodeURIComponent(key)}`,{responseType:'blob'});}
 
   activities() {

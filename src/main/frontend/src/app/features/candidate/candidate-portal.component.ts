@@ -25,7 +25,7 @@ import { ProfilePhotoService } from '../../core/service/profile-photo.service';
 import { ChangePasswordDialogComponent } from '../../shared/change-password-dialog.component';
 import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
 
-type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
+type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
 
 @Component({
     selector: 'app-candidate-portal',
@@ -161,10 +161,18 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
                     } @else {
                       <p class="muted">Belum ada pendidikan formal yang ditambahkan.</p>
                     }
-                    @if (educationDocuments.length) {
+                    @if (educationDocuments.length || profile.cvOriginalName) {
                       <p class="subhead">Dokumen Pendukung</p>
-                      <p class="doc-source-note">Dokumen ini berasal dari unggahan di bagian Pendidikan, Pelatihan, dan Kemampuan bahasa. Klik ikon pensil untuk mengganti file di bagian asalnya.</p>
+                      <p class="doc-source-note">CV beserta dokumen dari bagian Pendidikan, Pelatihan, dan Kemampuan bahasa. Klik ikon pensil untuk mengganti file.</p>
                       <div class="doc-list">
+                        <div class="doc doc-row">
+                          <button type="button" class="doc-main" (click)="downloadCv()" [disabled]="!profile.cvOriginalName" aria-label="Unduh CV">
+                            <app-icon name="file"></app-icon>
+                            <span><strong>CV (Curriculum Vitae)</strong><small>{{ profile.cvOriginalName || 'Belum diunggah' }}</small></span>
+                            @if (profile.cvOriginalName) { <app-icon name="download" [size]="16"></app-icon> }
+                          </button>
+                          <button type="button" class="icon-btn" (click)="openDrawer('cv')" aria-label="Ganti CV" title="Ganti file"><app-icon name="edit" [size]="16"></app-icon></button>
+                        </div>
                         @for (doc of educationDocuments; track doc.key) {
                           <div class="doc doc-row">
                             <button type="button" class="doc-main" (click)="downloadSupportingDocument(doc.key, doc.originalName)" [attr.aria-label]="'Unduh ' + supportingDocumentLabel(doc.key)">
@@ -188,8 +196,11 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
                             <div>
                               <h3>{{ item.major || item.level }} <button class="icon-btn" (click)="openEducationDrawer('training', item)" [attr.aria-label]="'Ubah ' + (item.major || item.level)"><app-icon name="edit" [size]="15"></app-icon></button></h3>
                               <p class="org">{{ joinParts(item.level, item.institution) }}</p>
-                              @if (item.description) {
+                              @if (item.description && item.description.trim() !== '-') {
                                 <p class="desc">{{ item.description }}</p>
+                              }
+                              @if (trainingCertificate(item); as doc) {
+                                <button type="button" class="link doc-link" (click)="downloadSupportingDocument(doc.key, doc.originalName)">Lihat sertifikat <app-icon name="download" [size]="14"></app-icon></button>
                               }
                             </div>
                             <time>{{ item.startYear || '-' }}</time>
@@ -483,6 +494,26 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
               @if (drawerSection === 'interest') {
                 <div class="form-stack">
                   <label class="field">Fungsi yang diminati<app-tag-select [options]="options.functions" label="Fungsi" [limit]="3" [(value)]="profile.jobInterests"></app-tag-select><small>Pilih maksimal 3 fungsi.</small></label>
+                </div>
+              }
+              @if (drawerSection === 'cv') {
+                <div class="form-stack">
+                  <div class="doc-help">
+                    <p>Unggah CV terbaru Anda. CV ini yang dibaca recruiter dan dikirim bersama setiap lamaran. Pastikan CV memuat:</p>
+                    <ul>
+                      <li>Data diri dan kontak yang aktif</li>
+                      <li>Riwayat pendidikan</li>
+                      <li>Pengalaman kerja beserta tugas dan pencapaian</li>
+                      <li>Keahlian, pelatihan, atau sertifikasi</li>
+                    </ul>
+                  </div>
+                  <label class="upload">
+                    <input type="file" accept=".pdf,.doc,.docx" aria-label="Unggah CV" (change)="selectCv($event)">
+                    <app-icon name="file" [size]="28" [stroke]="1.5"></app-icon>
+                    <strong>{{ cvFile?.name || profile.cvOriginalName || 'Pilih file CV' }}</strong>
+                    <small>{{ cvFile || profile.cvOriginalName ? 'Klik untuk mengganti' : 'PDF, DOC, atau DOCX · maksimal 10 MB' }}</small>
+                  </label>
+                  <small class="field-hint">PDF, DOC, atau DOCX · maksimal 10 MB. Format PDF disarankan agar tampilan tidak berubah.</small>
                 </div>
               }
               @if (drawerSection === 'about') {
@@ -894,8 +925,34 @@ export class CandidatePortalComponent implements OnInit {
       return `Sertifikat ${cert?.name || ''}`.trim();
     }
     const education = this.profile.educations.find(item => item.clientKey && key.includes(item.clientKey));
-    if (key.endsWith(':certificate')) return `Sertifikat pelatihan ${education?.major || ''}`.trim();
+    if (key.endsWith(':certificate')) return `Sertifikat ${education?.major || 'pelatihan'}`.trim();
     return `${key.endsWith(':diploma') ? 'Ijazah' : 'Transkrip'} ${education?.institution || ''}`.trim();
+  }
+
+  cvFile: File | null = null;
+
+  selectCv(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] || null;
+    this.drawerError = '';
+    if (!file) return;
+    if (!/\.(pdf|docx?)$/i.test(file.name)) { this.drawerError = 'CV harus berformat PDF, DOC, atau DOCX.'; input.value = ''; return; }
+    if (file.size > 10 * 1024 * 1024) { this.drawerError = 'Ukuran CV maksimal 10 MB.'; input.value = ''; return; }
+    this.cvFile = file;
+  }
+
+  downloadCv(): void {
+    if (!this.profile.cvOriginalName) return;
+    this.portal.cv().subscribe({
+      next: (blob) => this.saveBlob(blob, this.profile.cvOriginalName || 'CV.pdf'),
+      error: () => window.alert(translate('CV gagal diunduh. Silakan coba lagi.')),
+    });
+  }
+
+  /** Sertifikat yang diunggah untuk sebuah pelatihan. */
+  trainingCertificate(item: EducationItem): { key: string; originalName: string } | null {
+    if (!item.clientKey) return null;
+    return (this.profile.supportingDocuments || []).find((doc) => doc.key === `education:${item.clientKey}:certificate`) || null;
   }
 
   /** Bagian profil tempat dokumen ini diunggah. */
@@ -920,16 +977,18 @@ export class CandidatePortalComponent implements OnInit {
 
   downloadSupportingDocument(key: string, name: string): void {
     this.portal.supportingDocument(key).subscribe({
-      next: blob => {
-        const href = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = href;
-        link.download = name;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(href), 1000);
-      },
+      next: (blob) => this.saveBlob(blob, name),
       error: () => window.alert(translate('Dokumen gagal diunduh. Silakan coba lagi.')),
     });
+  }
+
+  private saveBlob(blob: Blob, name: string): void {
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
 
   loadProfilePicture(): void {
@@ -1067,6 +1126,7 @@ export class CandidatePortalComponent implements OnInit {
   }
   get drawerTitle(): string {
     const map: Record<DrawerSection, string> = {
+      cv: 'Ganti CV',
       header: 'Ubah Profil',
       personal: 'Ubah Data Pribadi',
       interest: 'Ubah Minat Karier',
@@ -1164,6 +1224,7 @@ export class CandidatePortalComponent implements OnInit {
 
   private validateDrawer(): string {
     const p = this.profile;
+    if (this.drawerSection === 'cv') return this.cvFile ? '' : 'Pilih file CV terlebih dahulu.';
     const text = (v: unknown) => String(v ?? '').trim();
     const year = (v: unknown) => Number.isInteger(Number(v)) && Number(v) >= 1950 && Number(v) <= new Date().getFullYear() + 10;
     if (this.drawerSection === 'header') {
@@ -1254,7 +1315,7 @@ export class CandidatePortalComponent implements OnInit {
     }
 
     this.saving = true;
-    this.portal.saveProfile(this.profile, this.profilePictureFile, null, [], this.pendingUploads).subscribe({
+    this.portal.saveProfile(this.profile, this.profilePictureFile, this.cvFile, [], this.pendingUploads).subscribe({
       next: (profile) => {
         this.profile = profile;
         this.saving = false;
@@ -1287,6 +1348,7 @@ export class CandidatePortalComponent implements OnInit {
     this.editExperience = null;
     this.editEducation = null;
     this.profilePictureFile = null;
+    this.cvFile = null;
     if (this.profilePicturePreview) URL.revokeObjectURL(this.profilePicturePreview);
     this.profilePicturePreview = null;
   }

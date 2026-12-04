@@ -116,4 +116,9 @@ export const EN_PORTAL: Record<string, string> = {
   'Dokumen ini berasal dari unggahan di bagian Pendidikan, Pelatihan, dan Kemampuan bahasa. Klik ikon pensil untuk mengganti file di bagian asalnya.': 'These documents come from your uploads in the Education, Training, and Language skills sections. Click the pencil icon to replace a file in its section.',
   'Kemampuan bahasa': 'Language skills', 'Ganti file': 'Replace file', 'Unduh {0}': 'Download {0}', 'Ganti {0}': 'Replace {0}',
   '{0} · {1}': '{0} · {1}',
+  'CV beserta dokumen dari bagian Pendidikan, Pelatihan, dan Kemampuan bahasa. Klik ikon pensil untuk mengganti file.': 'Your CV and the documents from the Education, Training, and Language skills sections. Click the pencil icon to replace a file.',
+  'Ganti CV': 'Replace CV', 'Unduh CV': 'Download CV', 'Belum diunggah': 'Not uploaded yet', 'Pilih file CV': 'Choose CV file',
+  'Pilih file CV terlebih dahulu.': 'Choose a CV file first.', 'CV harus berformat PDF, DOC, atau DOCX.': 'The CV must be a PDF, DOC, or DOCX file.',
+  'Ukuran CV maksimal 10 MB.': 'The CV must be 10 MB or smaller.', 'CV gagal diunduh. Silakan coba lagi.': 'The CV could not be downloaded. Please try again.',
+  'PDF, DOC, atau DOCX · maksimal 10 MB. Format PDF disarankan agar tampilan tidak berubah.': 'PDF, DOC, or DOCX · maximum 10 MB. PDF is recommended so the layout stays the same.',
 };
