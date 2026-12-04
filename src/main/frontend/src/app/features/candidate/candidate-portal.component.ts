@@ -24,13 +24,15 @@ import { translate } from '../../core/i18n/translator';
 import { ProfilePhotoService } from '../../core/service/profile-photo.service';
 import { ChangePasswordDialogComponent } from '../../shared/change-password-dialog.component';
 import { ImageCropDialogComponent } from '../../shared/image-crop-dialog.component';
+import { DocFileComponent } from '../../shared/doc-file.component';
+import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-preview-dialog.component';
 import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
 
 type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
 
 @Component({
     selector: 'app-candidate-portal',
-    imports: [CommonModule, FormsModule, RouterLink, CareerHeaderComponent, TalentProfileDetailsComponent, IconComponent, ChoiceFieldComponent, SearchSelectComponent, WordLimitDirective, TagSelectComponent, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ChangePasswordDialogComponent, ImageCropDialogComponent],
+    imports: [CommonModule, FormsModule, RouterLink, CareerHeaderComponent, TalentProfileDetailsComponent, IconComponent, ChoiceFieldComponent, SearchSelectComponent, WordLimitDirective, TagSelectComponent, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ChangePasswordDialogComponent, ImageCropDialogComponent, DocFileComponent, FilePreviewDialogComponent],
     template: `
     @if (profile) {
       <div class="site">
@@ -515,13 +517,10 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                       <li>Keahlian, pelatihan, atau sertifikasi</li>
                     </ul>
                   </div>
-                  <label class="upload">
-                    <input type="file" accept=".pdf,.doc,.docx" aria-label="Unggah CV" (change)="selectCv($event)">
-                    <app-icon name="file" [size]="28" [stroke]="1.5"></app-icon>
-                    <strong>{{ cvFile?.name || profile.cvOriginalName || 'Pilih file CV' }}</strong>
-                    <small>{{ cvFile || profile.cvOriginalName ? 'Klik untuk mengganti' : 'PDF, DOC, atau DOCX · maksimal 10 MB' }}</small>
-                  </label>
-                  <small class="field-hint">PDF, DOC, atau DOCX · maksimal 10 MB. Format PDF disarankan agar tampilan tidak berubah.</small>
+                  <app-doc-file label="CV" [required]="true" accept=".pdf,.doc,.docx" hint="PDF, DOC, atau DOCX · maksimal 10 MB"
+                    [name]="cvFile?.name || (cvRemoved ? '' : profile.cvOriginalName || '')" [pending]="!!cvFile"
+                    (pick)="selectCv($event)" (preview)="previewCv()" (remove)="cvFile ? (cvFile = null) : (cvRemoved = true)"></app-doc-file>
+                  <small class="field-hint">Untuk mengganti CV, hapus file lama lalu pilih file baru. Format PDF disarankan agar tampilan tidak berubah.</small>
                 </div>
               }
               @if (drawerSection === 'about') {
@@ -579,8 +578,8 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                       </select>
                     </label>
                   </div>
-                  <label class="file-field">Ijazah <input type="file" accept=".pdf,application/pdf" aria-label="Ijazah" (change)="selectDocument($event, educationDocKey('diploma'))"><small class="field-hint">{{ documentName(educationDocKey('diploma')) || 'PDF, maksimal 2 MB' }}</small></label>
-                  <label class="file-field">Transkrip nilai <input type="file" accept=".pdf,application/pdf" aria-label="Transkrip" (change)="selectDocument($event, educationDocKey('transcript'))"><small class="field-hint">{{ documentName(educationDocKey('transcript')) || 'PDF, maksimal 2 MB' }}</small></label>
+                  <app-doc-file label="Ijazah" [name]="documentName(educationDocKey('diploma'))" [pending]="isPendingDoc(educationDocKey('diploma'))" (pick)="selectDocument($event, educationDocKey('diploma'))" (preview)="previewDocument(educationDocKey('diploma'))" (remove)="removeDocument(educationDocKey('diploma'))"></app-doc-file>
+                  <app-doc-file label="Transkrip nilai" [name]="documentName(educationDocKey('transcript'))" [pending]="isPendingDoc(educationDocKey('transcript'))" (pick)="selectDocument($event, educationDocKey('transcript'))" (preview)="previewDocument(educationDocKey('transcript'))" (remove)="removeDocument(educationDocKey('transcript'))"></app-doc-file>
                 </div>
               }
               @if (drawerSection === 'training' && editEducation) {
@@ -594,7 +593,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                       @for (y of yearOptions; track y) { <option [ngValue]="y">{{ y }}</option> }
                     </select>
                   </label>
-                  <label class="file-field"><span>Upload sertifikat pelatihan <span class="opt">(opsional)</span></span> <input type="file" accept=".pdf,application/pdf" aria-label="Upload sertifikat pelatihan" (change)="selectDocument($event, educationDocKey('certificate'))"><small class="field-hint">{{ documentName(educationDocKey('certificate')) || 'PDF, maksimal 2 MB' }}</small></label>
+                  <app-doc-file label="Upload sertifikat pelatihan" [optional]="true" [name]="documentName(educationDocKey('certificate'))" [pending]="isPendingDoc(educationDocKey('certificate'))" (pick)="selectDocument($event, educationDocKey('certificate'))" (preview)="previewDocument(educationDocKey('certificate'))" (remove)="removeDocument(educationDocKey('certificate'))"></app-doc-file>
                   <label class="field">Keterangan<textarea [(ngModel)]="editEducation.description" [wordLimit]="80"></textarea></label>
                 </div>
               }
@@ -607,7 +606,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                     <label class="field">Masa berlaku: mulai<input type="date" [(ngModel)]="editCert.issueDate"></label>
                     <label class="field">Masa berlaku: sampai<input type="date" [(ngModel)]="editCert.expiryDate"></label>
                   </div>
-                  <label class="file-field">Upload sertifikat <input type="file" accept=".pdf,application/pdf" aria-label="Upload sertifikat" (change)="selectDocument($event, certDocKey())"><small class="field-hint">{{ documentName(certDocKey()) || 'PDF, maksimal 2 MB' }}</small></label>
+                  <app-doc-file label="Upload sertifikat" [name]="documentName(certDocKey())" [pending]="isPendingDoc(certDocKey())" (pick)="selectDocument($event, certDocKey())" (preview)="previewDocument(certDocKey())" (remove)="removeDocument(certDocKey())"></app-doc-file>
                 </div>
               }
               @if (drawerSection === 'organizations') {
@@ -617,7 +616,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
               }
               @if (drawerSection === 'achievements') {
                 <div class="form-stack">
-                  <app-achievements-editor [details]="achievementDetails" [today]="today" [docName]="documentNameFn" (attach)="selectDocument($event.event, $event.key)" (dropDocs)="dropPendingUploads($event)"></app-achievements-editor>
+                  <app-achievements-editor [details]="achievementDetails" [today]="today" [docName]="documentNameFn" [docPending]="docPendingFn" (attach)="selectDocument($event.event, $event.key)" (previewDoc)="previewDocument($event)" (removeDoc)="removeDocument($event)" (dropDocs)="dropPendingUploads($event)"></app-achievements-editor>
                 </div>
               }
               @if (drawerSection === 'additional') {
@@ -647,7 +646,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                             <label class="field">Tingkat penguasaan<app-choice-field [options]="options.proficiency" [allowOther]="false" label="Tingkat" [(value)]="language.proficiency"></app-choice-field></label>
                             <label class="check span-2"><input type="checkbox" [ngModel]="hasLanguageCertificate(language)" (ngModelChange)="setLanguageCertificate(language, $event)"> Saya memiliki sertifikat bahasa ini</label>
                             @if (hasLanguageCertificate(language)) {
-                              <label class="file-field span-2">Sertifikat bahasa * <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Sertifikat bahasa ' + (i + 1)" (change)="selectDocument($event, languageDocKey(language))"><small class="field-hint">{{ documentName(languageDocKey(language)) || 'PDF, maksimal 2 MB' }}</small></label>
+                              <app-doc-file class="span-2" label="Sertifikat bahasa" [required]="true" [name]="documentName(languageDocKey(language))" [pending]="isPendingDoc(languageDocKey(language))" (pick)="selectDocument($event, languageDocKey(language))" (preview)="previewDocument(languageDocKey(language))" (remove)="removeDocument(languageDocKey(language))"></app-doc-file>
                             }
                           </div>
                         </article>
@@ -666,6 +665,9 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
             </footer>
           </aside>
         </div>
+      }
+      @if (filePreview) {
+        <app-file-preview-dialog [preview]="filePreview" (closed)="closePreview()"></app-file-preview-dialog>
       }
       @if (cropSource) {
         <app-image-crop-dialog [file]="cropSource" (cropped)="applyCroppedPhoto($event)" (cancelled)="cropSource = null"></app-image-crop-dialog>
@@ -954,6 +956,7 @@ export class CandidatePortalComponent implements OnInit {
   }
 
   cvFile: File | null = null;
+  cvRemoved = false;
 
   selectCv(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -1140,7 +1143,55 @@ export class CandidatePortalComponent implements OnInit {
   certDocKey(): string { return `certification:${this.editCert?.key}:certificate`; }
 
   documentName(key: string): string {
-    return this.pendingUploads.find((u) => u.key === key)?.file.name || this.profile.supportingDocuments?.find((d) => d.key === key)?.originalName || '';
+    const pending = this.pendingUploads.find((u) => u.key === key)?.file.name;
+    if (pending) return pending;
+    if (this.removedDocKeys.includes(key)) return '';
+    return this.profile.supportingDocuments?.find((d) => d.key === key)?.originalName || '';
+  }
+  isPendingDoc(key: string): boolean { return this.pendingUploads.some((u) => u.key === key); }
+  docPendingFn = (key: string): boolean => this.isPendingDoc(key);
+
+  /** Dokumen tersimpan yang dihapus kandidat; dikirim saat Simpan. */
+  removedDocKeys: string[] = [];
+  filePreview: FilePreview | null = null;
+
+  removeDocument(key: string): void {
+    if (this.isPendingDoc(key)) {
+      this.pendingUploads = this.pendingUploads.filter((u) => u.key !== key);
+    }
+    if (this.profile.supportingDocuments?.some((d) => d.key === key) && !this.removedDocKeys.includes(key)) {
+      this.removedDocKeys = [...this.removedDocKeys, key];
+    }
+  }
+
+  previewDocument(key: string): void {
+    const pending = this.pendingUploads.find((u) => u.key === key)?.file;
+    if (pending) { this.openPreview(pending, pending.name); return; }
+    const doc = this.profile.supportingDocuments?.find((d) => d.key === key);
+    if (!doc) return;
+    this.portal.supportingDocument(key).subscribe({
+      next: (blob) => this.openPreview(blob, doc.originalName),
+      error: () => window.alert(translate('Dokumen gagal dibuka. Silakan coba lagi.')),
+    });
+  }
+
+  previewCv(): void {
+    if (this.cvFile) { this.openPreview(this.cvFile, this.cvFile.name); return; }
+    if (!this.profile.cvOriginalName) return;
+    this.portal.cv().subscribe({
+      next: (blob) => this.openPreview(blob, this.profile.cvOriginalName || 'CV'),
+      error: () => window.alert(translate('CV gagal diunduh. Silakan coba lagi.')),
+    });
+  }
+
+  private openPreview(blob: Blob, name: string): void {
+    this.closePreview();
+    this.filePreview = { url: URL.createObjectURL(blob), name, type: blob.type };
+  }
+
+  closePreview(): void {
+    if (this.filePreview) URL.revokeObjectURL(this.filePreview.url);
+    this.filePreview = null;
   }
 
   selectDocument(event: Event, key: string): void {
@@ -1207,6 +1258,9 @@ export class CandidatePortalComponent implements OnInit {
     this.editEducation = null;
     this.editCert = null;
     this.pendingUploads = [];
+    this.removedDocKeys = [];
+    this.cvFile = null;
+    this.cvRemoved = false;
     this.drawerError = '';
 
     if (section === 'additional') {
@@ -1266,7 +1320,7 @@ export class CandidatePortalComponent implements OnInit {
 
   private validateDrawer(): string {
     const p = this.profile;
-    if (this.drawerSection === 'cv') return this.cvFile ? '' : 'Pilih file CV terlebih dahulu.';
+    if (this.drawerSection === 'cv') return this.cvFile ? '' : (this.cvRemoved ? 'CV wajib ada. Pilih file CV baru.' : 'Pilih file CV terlebih dahulu.');
     const text = (v: unknown) => String(v ?? '').trim();
     const year = (v: unknown) => Number.isInteger(Number(v)) && Number(v) >= 1950 && Number(v) <= new Date().getFullYear() + 10;
     if (this.drawerSection === 'header') {
@@ -1357,7 +1411,7 @@ export class CandidatePortalComponent implements OnInit {
     }
 
     this.saving = true;
-    this.portal.saveProfile(this.profile, this.profilePictureFile, this.cvFile, [], this.pendingUploads).subscribe({
+    this.portal.saveProfile(this.profile, this.profilePictureFile, this.cvFile, [], this.pendingUploads, this.removedDocKeys).subscribe({
       next: (profile) => {
         this.profile = profile;
         this.saving = false;
@@ -1391,6 +1445,8 @@ export class CandidatePortalComponent implements OnInit {
     this.editEducation = null;
     this.profilePictureFile = null;
     this.cvFile = null;
+    this.cvRemoved = false;
+    this.removedDocKeys = [];
     if (this.profilePicturePreview) URL.revokeObjectURL(this.profilePicturePreview);
     this.profilePicturePreview = null;
   }

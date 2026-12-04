@@ -111,13 +111,13 @@
                       @for (y of yearOptions; track y) { <option [ngValue]="y" [disabled]="!!edu.startYear && y < edu.startYear">{{ y }}</option> }
                     </select>
                   </label>
-                  <label class="file-field">Ijazah * <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Ijazah ' + (i + 1)" (change)="selectDocument($event, educationKey(edu, 'diploma'))"><small class="field-hint">{{ documentName(educationKey(edu, 'diploma')) || 'PDF, maksimal 2 MB' }}</small></label>
-                  <label class="file-field">Transkrip nilai * <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Transkrip ' + (i + 1)" (change)="selectDocument($event, educationKey(edu, 'transcript'))"><small class="field-hint">{{ documentName(educationKey(edu, 'transcript')) || 'PDF, maksimal 2 MB' }}</small></label>
+                  <app-doc-file label="Ijazah" [required]="true" [name]="documentName(educationKey(edu, 'diploma'))" [pending]="isPendingDoc(educationKey(edu, 'diploma'))" (pick)="selectDocument($event, educationKey(edu, 'diploma'))" (preview)="previewDocument(educationKey(edu, 'diploma'))" (remove)="removeDocument(educationKey(edu, 'diploma'))"></app-doc-file>
+                  <app-doc-file label="Transkrip nilai" [required]="true" [name]="documentName(educationKey(edu, 'transcript'))" [pending]="isPendingDoc(educationKey(edu, 'transcript'))" (pick)="selectDocument($event, educationKey(edu, 'transcript'))" (preview)="previewDocument(educationKey(edu, 'transcript'))" (remove)="removeDocument(educationKey(edu, 'transcript'))"></app-doc-file>
                 </div>
               </article>
             }
             <button type="button" class="btn btn-secondary add-row" (click)="addEducation()"><app-icon name="plus" [size]="16"></app-icon> Tambah pendidikan</button>
-            <app-achievements-editor [details]="details" [today]="today" [docName]="documentNameFn" (attach)="selectDocument($event.event, $event.key)" (dropDocs)="removeUploads($event)"></app-achievements-editor>
+            <app-achievements-editor [details]="details" [today]="today" [docName]="documentNameFn" [docPending]="docPendingFn" (attach)="selectDocument($event.event, $event.key)" (previewDoc)="previewDocument($event)" (removeDoc)="removeDocument($event)" (dropDocs)="removeUploads($event)"></app-achievements-editor>
           }
           <!-- 3. Pengalaman kerja -->
           @if (step === 3) {
@@ -196,7 +196,7 @@
                         @for (y of yearOptions; track y) { <option [ngValue]="y">{{ y }}</option> }
                       </select>
                     </label>
-                    <label class="file-field span-2">Upload sertifikat pelatihan <span class="opt">(opsional)</span> <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Upload sertifikat pelatihan ' + (i + 1)" (change)="selectDocument($event, educationKey(t, 'certificate'))"><small class="field-hint">{{ documentName(educationKey(t, 'certificate')) || 'PDF, maksimal 2 MB' }}</small></label>
+                    <app-doc-file class="span-2" label="Upload sertifikat pelatihan" [optional]="true" [name]="documentName(educationKey(t, 'certificate'))" [pending]="isPendingDoc(educationKey(t, 'certificate'))" (pick)="selectDocument($event, educationKey(t, 'certificate'))" (preview)="previewDocument(educationKey(t, 'certificate'))" (remove)="removeDocument(educationKey(t, 'certificate'))"></app-doc-file>
                   </div>
                 </article>
               }
@@ -219,7 +219,7 @@
                     <label class="field">Penyelenggara / institusi yang mengeluarkan *<input [(ngModel)]="cert.issuingOrganization" maxlength="200" placeholder="Contoh: BNSP"></label>
                     <label class="field">Masa berlaku: mulai *<input type="date" [(ngModel)]="cert.issueDate" [max]="today"></label>
                     <label class="field">Masa berlaku: sampai *<input type="date" [(ngModel)]="cert.expiryDate" [min]="cert.issueDate || null"></label>
-                    <label class="file-field span-2">Upload sertifikat * <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Upload sertifikat ' + (i + 1)" (change)="selectDocument($event, certificateKey(cert))"><small class="field-hint">{{ documentName(certificateKey(cert)) || 'PDF, maksimal 2 MB' }}</small></label>
+                    <app-doc-file class="span-2" label="Upload sertifikat" [required]="true" [name]="documentName(certificateKey(cert))" [pending]="isPendingDoc(certificateKey(cert))" (pick)="selectDocument($event, certificateKey(cert))" (preview)="previewDocument(certificateKey(cert))" (remove)="removeDocument(certificateKey(cert))"></app-doc-file>
                   </div>
                 </article>
               }
@@ -244,7 +244,7 @@
                     <label class="field">Tingkat penguasaan *<app-choice-field [options]="options.proficiency" [allowOther]="false" label="Tingkat" [(value)]="language.proficiency"></app-choice-field></label>
                     <label class="check span-2"><input type="checkbox" [ngModel]="hasLanguageCertificate(language)" (ngModelChange)="setLanguageCertificate(language, $event)"> Saya memiliki sertifikat bahasa ini</label>
                     @if (hasLanguageCertificate(language)) {
-                      <label class="file-field span-2">Sertifikat bahasa * <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Sertifikat bahasa ' + (i + 1)" (change)="selectDocument($event, 'language:' + language.key + ':certificate')"><small class="field-hint">{{ documentName('language:' + language.key + ':certificate') || 'PDF, maksimal 2 MB' }}</small></label>
+                      <app-doc-file class="span-2" label="Sertifikat bahasa" [required]="true" [name]="documentName('language:' + language.key + ':certificate')" [pending]="isPendingDoc('language:' + language.key + ':certificate')" (pick)="selectDocument($event, 'language:' + language.key + ':certificate')" (preview)="previewDocument('language:' + language.key + ':certificate')" (remove)="removeDocument('language:' + language.key + ':certificate')"></app-doc-file>
                     }
                   </div>
                 </article>
@@ -284,12 +284,9 @@
                 </ul>
                 <p>Format PDF disarankan agar tampilan tidak berubah. CV dapat diganti kapan saja dari halaman Profil saya.</p>
               </div>
-              <label class="upload">
-                <input type="file" accept=".pdf,.doc,.docx" aria-label="Unggah CV" (change)="selectCv($event)">
-                <app-icon name="file" [size]="28" [stroke]="1.5"></app-icon>
-                <strong>{{ cvFile?.name || profile.cvOriginalName || 'Pilih file CV *' }}</strong>
-                <small>{{ cvFile || profile.cvOriginalName ? 'Klik untuk mengganti' : 'PDF, DOC, atau DOCX · maksimal 10 MB' }}</small>
-              </label>
+              <app-doc-file label="CV" [required]="true" accept=".pdf,.doc,.docx" hint="PDF, DOC, atau DOCX · maksimal 10 MB"
+                [name]="cvFile?.name || (cvRemoved ? '' : profile.cvOriginalName || '')" [pending]="!!cvFile"
+                (pick)="selectCv($event)" (preview)="previewCv()" (remove)="removeCv()"></app-doc-file>
             </div>
             <div class="form-grid">
               <div class="doc-block">
@@ -315,6 +312,18 @@
                 <strong>{{ portfolioFiles.length ? portfolioFiles.length + ' file dipilih' : 'File portofolio (opsional)' }}</strong>
                 <small>Maksimal 10 file, 10 MB per file</small>
               </label>
+              @if (portfolioFiles.length) {
+                <div class="doc-file-list">
+                  @for (file of portfolioFiles; track file; let i = $index) {
+                    <div class="doc-file-card">
+                      <app-icon name="file" [size]="18"></app-icon>
+                      <span class="doc-file-name"><strong>{{ file.name }}</strong><small>Belum disimpan</small></span>
+                      <button type="button" class="icon-btn" (click)="previewPortfolioFile(file)" aria-label="Lihat file" title="Lihat"><app-icon name="eye" [size]="17"></app-icon></button>
+                      <button type="button" class="icon-btn danger" (click)="removePortfolioFile(i)" aria-label="Hapus file" title="Hapus"><app-icon name="trash" [size]="17"></app-icon></button>
+                    </div>
+                  }
+                </div>
+              }
               </div>
             </div>
             @if (existingPortfolioFiles.length) {
@@ -369,4 +378,7 @@
 }
 @if (cropSource) {
   <app-image-crop-dialog [file]="cropSource" (cropped)="applyCroppedPhoto($event)" (cancelled)="cropSource = null"></app-image-crop-dialog>
+}
+@if (filePreview) {
+  <app-file-preview-dialog [preview]="filePreview" (closed)="closePreview()"></app-file-preview-dialog>
 }

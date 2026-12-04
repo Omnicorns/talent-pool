@@ -131,4 +131,10 @@ export const EN_PORTAL: Record<string, string> = {
   'Atur foto profil': 'Adjust profile photo', 'Geser foto untuk mengatur posisi, lalu atur zoom.': 'Drag the photo to position it, then adjust the zoom.',
   'Pakai foto ini': 'Use this photo', 'Memproses…': 'Processing…', 'Zoom': 'Zoom',
   'Area potong foto. Gunakan tombol panah untuk menggeser.': 'Photo crop area. Use the arrow keys to move the photo.',
+  // Kolom dokumen (lihat/hapus)
+  'Pilih file': 'Choose file', 'Belum disimpan': 'Not saved yet', 'Lihat': 'View', 'Hapus': 'Delete', 'Lihat {0}': 'View {0}', 'Hapus {0}': 'Delete {0}', 'Lihat file': 'View file', 'Hapus file': 'Delete file',
+  'Unduh': 'Download', 'Pratinjau tidak tersedia untuk jenis file ini. Silakan unduh untuk membukanya.': 'Preview is not available for this file type. Please download it to open.',
+  'Dokumen gagal dibuka. Silakan coba lagi.': 'The document could not be opened. Please try again.', 'CV wajib ada. Pilih file CV baru.': 'A CV is required. Choose a new CV file.',
+  'Untuk mengganti CV, hapus file lama lalu pilih file baru. Format PDF disarankan agar tampilan tidak berubah.': 'To replace your CV, delete the old file and choose a new one. PDF is recommended so the layout stays the same.',
+  'Upload sertifikat pelatihan': 'Training certificate', 'Lampiran': 'Attachment', 'Sertifikat / bukti': 'Certificate / proof', 'CV': 'CV',
 };

@@ -1,5 +1,6 @@
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { DocFileComponent } from './doc-file.component';
 import { FormsModule } from '@angular/forms';
 import { AwardItem, ProjectItem, TalentProfileDetails } from '../core/models/talent.models';
 import { IconComponent } from './icon.component';
@@ -29,7 +30,7 @@ export const awardDocKey = (a: { key?: string | null }) => `award:${a.key}:proof
 /** "My Achievements": tab Projects dan Awards, tiap item berisi kategori pilihan dan lampiran (PDF). */
 @Component({
     selector: 'app-achievements-editor',
-    imports: [FormsModule, IconComponent, WordLimitDirective],
+    imports: [FormsModule, IconComponent, WordLimitDirective, DocFileComponent],
     template: `
     <section class="ach" aria-labelledby="ach-title">
       <header class="ach-head">
@@ -70,7 +71,7 @@ export const awardDocKey = (a: { key?: string | null }) => `award:${a.key}:proof
               <label class="field">Tanggal mulai<input type="date" [(ngModel)]="p.startDate" [max]="today" [name]="'ps' + i"></label>
               <label class="field">Tanggal selesai<input type="date" [(ngModel)]="p.endDate" [min]="p.startDate || null" [name]="'pe' + i"></label>
               <label class="field span-2">Deskripsi proyek<textarea [(ngModel)]="p.description" [wordLimit]="80" rows="3" [name]="'pd' + i" placeholder="Apa yang Anda kerjakan dan hasilnya"></textarea></label>
-              <label class="file-field span-2">Lampiran <span class="opt">(opsional)</span> <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Lampiran proyek ' + (i + 1)" (change)="attach.emit({ event: $event, key: projectKey(p) })"><small class="field-hint">{{ docName(projectKey(p)) || 'PDF, maksimal 2 MB' }}</small></label>
+              <app-doc-file class="span-2" label="Lampiran" [optional]="true" [name]="docName(projectKey(p))" [pending]="docPending(projectKey(p))" (pick)="attach.emit({ event: $event, key: projectKey(p) })" (preview)="previewDoc.emit(projectKey(p))" (remove)="removeDoc.emit(projectKey(p))"></app-doc-file>
             </div>
           </article>
         }
@@ -112,7 +113,7 @@ export const awardDocKey = (a: { key?: string | null }) => `award:${a.key}:proof
           <label class="field">Institusi pemberi penghargaan<input [(ngModel)]="a.institution" maxlength="200" [name]="'ai' + i" placeholder="Contoh: Kementerian Pendidikan"></label>
           <label class="field">Tanggal pencapaian<input type="date" [(ngModel)]="a.achievementDate" [max]="today" [name]="'ad' + i"></label>
           <label class="field span-2">Deskripsi penghargaan<textarea [(ngModel)]="a.description" [wordLimit]="80" rows="3" [name]="'ax' + i" placeholder="Ceritakan singkat pencapaian Anda"></textarea></label>
-          <label class="file-field span-2">Sertifikat / bukti <span class="opt">(opsional)</span> <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Bukti penghargaan ' + (i + 1)" (change)="attach.emit({ event: $event, key: awardKey(a) })"><small class="field-hint">{{ docName(awardKey(a)) || 'PDF, maksimal 2 MB' }}</small></label>
+          <app-doc-file class="span-2" label="Sertifikat / bukti" [optional]="true" [name]="docName(awardKey(a))" [pending]="docPending(awardKey(a))" (pick)="attach.emit({ event: $event, key: awardKey(a) })" (preview)="previewDoc.emit(awardKey(a))" (remove)="removeDoc.emit(awardKey(a))"></app-doc-file>
         </div>
       </article>
     }
@@ -130,6 +131,9 @@ export class AchievementsEditorComponent {
   /** Nama file untuk sebuah kunci dokumen (yang baru dipilih atau yang sudah tersimpan). */
   @Input() docName: (key: string) => string = () => '';
   @Output() attach = new EventEmitter<{ event: Event; key: string }>();
+  @Input() docPending: (key: string) => boolean = () => false;
+  @Output() previewDoc = new EventEmitter<string>();
+  @Output() removeDoc = new EventEmitter<string>();
   /** Item dihapus: awalan kunci dokumen yang perlu dibuang dari antrean unggahan. */
   @Output() dropDocs = new EventEmitter<string>();
 

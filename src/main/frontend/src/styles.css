@@ -561,6 +561,32 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .crop-zoom { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 300px; color: var(--muted); }
 .crop-zoom input[type=range] { flex: 1; accent-color: var(--red); height: 20px; margin: 0; background: transparent; box-shadow: none; }
 
+/* Kolom dokumen: lihat & hapus, bukan menimpa */
+.doc-file { display: grid; gap: 6px; align-content: start; }
+.doc-file-label { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.doc-file-card { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--white); }
+.doc-file-card > .icon:first-child { color: var(--red); flex: none; }
+.doc-file-name { flex: 1; min-width: 0; display: grid; }
+.doc-file-name strong { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-file-name small { font-size: 12px; color: #9a6a00; }
+.doc-file-card .icon-btn.danger { color: var(--red); }
+.doc-file-pick { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border: 1.5px dashed var(--line-strong); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; }
+.doc-file-pick:hover, .doc-file-pick:focus-within { border-color: var(--ink-2); }
+.doc-file-pick input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.doc-file-pick > .icon { color: var(--muted); flex: none; }
+.doc-file-pick span { display: grid; }
+.doc-file-pick strong { font-size: 14px; }
+.doc-file-pick small { font-size: 12.5px; color: var(--muted); }
+.doc-file-list { display: grid; gap: 8px; }
+.file-preview-backdrop { z-index: 270; }
+.file-preview { width: min(900px, 100%); height: min(88vh, 1000px); }
+.file-preview .drawer-head { align-items: center; }
+.file-preview .drawer-head h2 { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.file-preview-body { flex: 1; min-height: 0; display: grid; place-items: center; background: var(--surface); border-radius: 0 0 var(--r-lg) var(--r-lg); overflow: auto; }
+.file-preview-body iframe { width: 100%; height: 100%; border: 0; }
+.file-preview-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.file-preview-body p { padding: 24px; }
+
 /* 10. Back office --------------------------------------------------------- */
 .bo { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--surface); }
 .bo-sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 24px; padding: 20px 14px; background: var(--white); border-right: 1px solid var(--line); }
