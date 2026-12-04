@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TalentProfileDetailsComponent } from '../../shared/talent-profile-details.component';
@@ -20,6 +21,8 @@ import { ChoiceFieldComponent } from '../../shared/choice-field.component';
 import { TagSelectComponent } from '../../shared/tag-select.component';
 import { TALENT_OPTIONS } from '../../shared/talent-options';
 import { translate } from '../../core/i18n/translator';
+import { ProfilePhotoService } from '../../core/service/profile-photo.service';
+import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
 
 type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
 
@@ -638,18 +641,29 @@ export class CandidatePortalComponent implements OnInit {
     this.applicationSubmitted = !!this.route.snapshot.queryParamMap.get('applied');
   }
 
-  ngOnInit(): void {
-    this.reload();
-    this.loadProfilePicture();
+  private readonly photo = inject(ProfilePhotoService);
+  private readonly destroyRef = inject(DestroyRef);
+  /** Bagian yang dituju dari tautan (mis. menu Lamaran saya) dan baru bisa di-scroll setelah data tampil. */
+  private pendingSection: string | null = null;
 
-    if (this.applicationSubmitted) {
-      setTimeout(() => {
-        document.getElementById('my-applications')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      }, 250);
-    }
+  ngOnInit(): void {
+    this.photo.url.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((url) => (this.profilePictureUrl = url));
+    this.photo.ensure();
+    if (this.applicationSubmitted) this.pendingSection = 'my-applications';
+    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((fragment) => {
+      if (fragment !== 'my-applications') return;
+      this.pendingSection = fragment;
+      this.scrollToPendingSection();
+    });
+    this.reload();
+  }
+
+  /** Scroll ke bagian tujuan begitu profil dan daftar lamaran sudah dirender. */
+  private scrollToPendingSection(): void {
+    if (!this.pendingSection || !this.profile || !this.applicationsLoaded) return;
+    const id = this.pendingSection;
+    this.pendingSection = null;
+    setTimeout(() => scrollToSectionBelowHeader(id), 60);
   }
 
   scrollToSection(id: string): void {
@@ -837,15 +851,7 @@ export class CandidatePortalComponent implements OnInit {
   }
 
   loadProfilePicture(): void {
-    this.portal.profilePicture().subscribe({
-      next: (blob) => {
-        if (this.profilePictureUrl) URL.revokeObjectURL(this.profilePictureUrl);
-        this.profilePictureUrl = URL.createObjectURL(blob);
-      },
-      error: () => {
-        this.profilePictureUrl = null;
-      },
-    });
+    this.photo.refresh();
   }
 
   onProfilePictureSelected(event: Event): void {
@@ -864,9 +870,15 @@ export class CandidatePortalComponent implements OnInit {
     this.profilePicturePreview = URL.createObjectURL(file);
   }
 
+  private applicationsLoaded = false;
+
   reload(): void {
-    this.portal.profile().subscribe((profile) => this.profile = profile);
-    this.portal.applications().subscribe((result) => this.applications = result?.content || []);
+    this.portal.profile().subscribe((profile) => { this.profile = profile; this.scrollToPendingSection(); });
+    this.portal.applications().subscribe((result) => {
+      this.applications = result?.content || [];
+      this.applicationsLoaded = true;
+      this.scrollToPendingSection();
+    });
     this.portal.activities().subscribe((items) => this.activities = items || []);
     this.portal.interviews().subscribe((items) => this.interviews = items || []);
   }

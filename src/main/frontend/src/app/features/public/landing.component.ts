@@ -1,6 +1,6 @@
 
 import { inject, Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CareerHeaderComponent } from '../../shared/career-header.component';
 import { CareerFooterComponent } from '../../shared/career-footer.component';
 import { IconComponent } from '../../shared/icon.component';
@@ -130,9 +130,15 @@ export class LandingComponent {
   readonly slideSeconds = LIFE_SLIDE_SECONDS;
 
   constructor(private auth: TalentAuthService, content: SiteContentService) {
+    const router = inject(Router);
+    const fragment = inject(ActivatedRoute).snapshot.fragment;
     // Tautan lama /#open-positions -> halaman lowongan tersendiri
-    if (typeof location !== 'undefined' && location.hash === '#open-positions') {
-      inject(Router).navigateByUrl('/open-positions', { replaceUrl: true });
+    if (fragment === 'open-positions' || (typeof location !== 'undefined' && location.hash === '#open-positions')) {
+      router.navigateByUrl('/open-positions', { replaceUrl: true });
+    } else if (auth.authenticated && !fragment) {
+      // Kandidat yang masih login langsung ke Profil saya (atau melanjutkan isi data). Menu Life at Sarinah dan FAQ tetap membuka landing.
+      router.navigateByUrl(this.talentPoolLink, { replaceUrl: true });
+      return;
     }
     content.landing().subscribe((site) => this.site = site);
   }
