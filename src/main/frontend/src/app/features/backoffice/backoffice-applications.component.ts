@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BackofficeLayoutComponent } from '../../shared/backoffice-layout.component';
 import { BackofficeApiService } from '../../core/service/api/backoffice-api.service';
+import { whatsappLink } from '../../shared/whatsapp';
 import { FMT } from '../../shared/labels';
 import { IconComponent } from '../../shared/icon.component';
 import { PaginationComponent } from '../../shared/pagination.component';
@@ -108,9 +109,19 @@ import { CandidateProfileSectionsComponent } from '../../shared/candidate-profil
       <div class="drawer-backdrop" (click)="$event.target === $event.currentTarget && closeProfile()">
         <aside class="drawer wide" [boOverlay]="true" (overlayClose)="closeProfile()" role="dialog" aria-modal="true" aria-labelledby="pipeline-profile-title">
           <header class="drawer-head">
-            <div>
-              <h2 id="pipeline-profile-title">{{ profile?.fullName || profileItem.candidateName }}</h2>
-              <p>{{ profileItem.jobTitle }} · {{ fmt.label(viewStage(profileItem)) }}</p>
+            <div class="candidate-sheet">
+              @if (profilePhotoUrl) {
+                <button type="button" class="avatar avatar-md avatar-btn" (click)="photoOpen = true" aria-label="Lihat foto kandidat">
+                  <img [src]="profilePhotoUrl" alt="">
+                  <span class="avatar-zoom" aria-hidden="true"><app-icon name="eye" [size]="18"></app-icon></span>
+                </button>
+              } @else {
+                <span class="avatar avatar-md">{{ fmt.initials(profile?.fullName || profileItem.candidateName) }}</span>
+              }
+              <div>
+                <h2 id="pipeline-profile-title">{{ profile?.fullName || profileItem.candidateName }}</h2>
+                <p>{{ profileItem.jobTitle }} · {{ fmt.label(viewStage(profileItem)) }}</p>
+              </div>
             </div>
             <button type="button" class="icon-btn" (click)="closeProfile()" aria-label="Tutup"><app-icon name="x"></app-icon></button>
           </header>
@@ -119,6 +130,9 @@ import { CandidateProfileSectionsComponent } from '../../shared/candidate-profil
               <div class="button-row">
                 <button class="btn btn-secondary" (click)="api.viewCv(profile.id)" [disabled]="!profile.cvOriginalName"><app-icon name="eye" [size]="16"></app-icon> Lihat CV</button>
                 <a class="btn btn-ghost" [href]="'mailto:' + profile.email"><app-icon name="mail" [size]="16"></app-icon> Email</a>
+                @if (wa(profile.phone, profile.fullName); as link) {
+                  <a class="btn btn-ghost btn-wa" [href]="link" target="_blank" rel="noopener"><app-icon name="whatsapp" [size]="16"></app-icon> WhatsApp</a>
+                }
               </div>
               @if (appliedJobs.length) {
                 <section class="drawer-section" aria-label="Lowongan kandidat">
@@ -173,6 +187,12 @@ import { CandidateProfileSectionsComponent } from '../../shared/candidate-profil
           }
         </aside>
       </div>
+      @if (photoOpen && profilePhotoUrl) {
+        <div class="modal-backdrop photo-lightbox" (click)="photoOpen = false" role="dialog" aria-modal="true" aria-label="Foto kandidat">
+          <img [src]="profilePhotoUrl" [alt]="'Foto ' + (profile?.fullName || profileItem.candidateName)" (click)="$event.stopPropagation()">
+          <button type="button" class="icon-btn photo-lightbox-close" (click)="photoOpen = false" aria-label="Tutup"><app-icon name="x"></app-icon></button>
+        </div>
+      }
     }
     @if (historyItem) {
       <div class="modal-backdrop" (click)="closeHistory()">
@@ -213,7 +233,7 @@ import { CandidateProfileSectionsComponent } from '../../shared/candidate-profil
     </app-backoffice-layout>
     `
 })
-export class BackofficeApplicationsComponent implements OnInit {
+export class BackofficeApplicationsComponent implements OnInit, OnDestroy {
   readonly fmt = FMT;
   /** Semua lamaran (maks. 500 terbaru) dimuat sekali; filter kolom dan paginasi berjalan di klien. */
   all: any[] = [];
@@ -298,6 +318,9 @@ export class BackofficeApplicationsComponent implements OnInit {
   // --- Profil kandidat + masukkan ke lowongan ---
   profileItem: any = null;
   profile: any = null;
+  profilePhotoUrl = '';
+  photoOpen = false;
+  readonly wa = (phone: string, name?: string) => whatsappLink(phone, name ? `Halo ${name}, ` : undefined);
   appliedJobs: any[] = [];
   openJobs: any[] = [];
   moveJobId = '';
@@ -321,6 +344,12 @@ export class BackofficeApplicationsComponent implements OnInit {
     this.moveError = '';
     this.moveSuccess = '';
     this.api.candidateDetail(item.candidateId).subscribe({ next: (detail) => this.profile = detail, error: () => this.closeProfile() });
+    this.clearPhoto();
+    const candidateId = item.candidateId;
+    this.api.candidatePicture(candidateId).subscribe({
+      next: (blob) => { if (blob?.size && this.profileItem?.candidateId === candidateId) this.profilePhotoUrl = URL.createObjectURL(blob); },
+      error: () => {},
+    });
     this.loadAppliedJobs(item.candidateId);
     if (!this.openJobs.length) {
       this.api.jobListings('', 0, 200).subscribe({ next: (result) => this.openJobs = (result?.content || []).filter((job: any) => job.status === 'PUBLISHED') });
@@ -334,7 +363,16 @@ export class BackofficeApplicationsComponent implements OnInit {
   closeProfile(): void {
     this.profileItem = null;
     this.profile = null;
+    this.clearPhoto();
   }
+
+  private clearPhoto(): void {
+    if (this.profilePhotoUrl) URL.revokeObjectURL(this.profilePhotoUrl);
+    this.profilePhotoUrl = '';
+    this.photoOpen = false;
+  }
+
+  ngOnDestroy(): void { this.clearPhoto(); }
 
   moveToJob(): void {
     if (!this.profile?.id || !this.moveJobId) { this.moveError = 'Pilih lowongan terlebih dahulu.'; return; }
