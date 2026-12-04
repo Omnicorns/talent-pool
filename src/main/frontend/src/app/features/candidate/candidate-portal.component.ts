@@ -163,13 +163,17 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
                     }
                     @if (educationDocuments.length) {
                       <p class="subhead">Dokumen Pendukung</p>
+                      <p class="doc-source-note">Dokumen ini berasal dari unggahan di bagian Pendidikan, Pelatihan, dan Kemampuan bahasa. Klik ikon pensil untuk mengganti file di bagian asalnya.</p>
                       <div class="doc-list">
-                        @for (doc of educationDocuments; track doc) {
-                          <button type="button" class="doc" (click)="downloadSupportingDocument(doc.key, doc.originalName)">
-                            <app-icon name="file"></app-icon>
-                            <span><strong>{{ supportingDocumentLabel(doc.key) }}</strong><small>{{ doc.originalName }}</small></span>
-                            <app-icon name="download" [size]="16"></app-icon>
-                          </button>
+                        @for (doc of educationDocuments; track doc.key) {
+                          <div class="doc doc-row">
+                            <button type="button" class="doc-main" (click)="downloadSupportingDocument(doc.key, doc.originalName)" [attr.aria-label]="'Unduh ' + supportingDocumentLabel(doc.key)">
+                              <app-icon name="file"></app-icon>
+                              <span><strong>{{ supportingDocumentLabel(doc.key) }}</strong><small>{{ supportingDocumentSource(doc.key) }} · {{ doc.originalName }}</small></span>
+                              <app-icon name="download" [size]="16"></app-icon>
+                            </button>
+                            <button type="button" class="icon-btn" (click)="editSupportingDocument(doc.key)" [attr.aria-label]="'Ganti ' + supportingDocumentLabel(doc.key)" title="Ganti file"><app-icon name="edit" [size]="16"></app-icon></button>
+                          </div>
                         }
                       </div>
                     }
@@ -516,8 +520,18 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
                     <label class="field">IPK / nilai akhir<input [(ngModel)]="editEducation.ipk" inputmode="decimal" placeholder="Contoh: 3.50"></label>
                   </div>
                   <div class="form-grid">
-                    <label class="field">Tahun mulai<input type="number" [(ngModel)]="editEducation.startYear"></label>
-                    <label class="field">Tahun selesai<input type="number" [(ngModel)]="editEducation.endYear"></label>
+                    <label class="field">Tahun mulai
+                      <select [(ngModel)]="editEducation.startYear" name="eduStartYear">
+                        <option [ngValue]="null">Pilih tahun</option>
+                        @for (y of yearOptions; track y) { <option [ngValue]="y">{{ y }}</option> }
+                      </select>
+                    </label>
+                    <label class="field">Tahun selesai
+                      <select [(ngModel)]="editEducation.endYear" name="eduEndYear">
+                        <option [ngValue]="null">Pilih tahun</option>
+                        @for (y of yearOptions; track y) { <option [ngValue]="y" [disabled]="!!editEducation.startYear && y < editEducation.startYear">{{ y }}</option> }
+                      </select>
+                    </label>
                   </div>
                   <label class="file-field">Ijazah <input type="file" accept=".pdf,application/pdf" aria-label="Ijazah" (change)="selectDocument($event, educationDocKey('diploma'))"><small class="field-hint">{{ documentName(educationDocKey('diploma')) || 'PDF, maksimal 2 MB' }}</small></label>
                   <label class="file-field">Transkrip nilai <input type="file" accept=".pdf,application/pdf" aria-label="Transkrip" (change)="selectDocument($event, educationDocKey('transcript'))"><small class="field-hint">{{ documentName(educationDocKey('transcript')) || 'PDF, maksimal 2 MB' }}</small></label>
@@ -528,8 +542,13 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
                   <label class="field">Jenis<app-choice-field [options]="trainingKindOptions" [allowOther]="false" label="Jenis" [(value)]="editEducation.level"></app-choice-field></label>
                   <label class="field">Nama pelatihan<input [(ngModel)]="editEducation.major"></label>
                   <label class="field">Penyelenggara<input [(ngModel)]="editEducation.institution"></label>
-                  <label class="field">Tahun<input type="number" [(ngModel)]="editEducation.startYear"></label>
-                  <label class="file-field">Upload sertifikat pelatihan <span class="opt">(opsional)</span> <input type="file" accept=".pdf,application/pdf" aria-label="Upload sertifikat pelatihan" (change)="selectDocument($event, educationDocKey('certificate'))"><small class="field-hint">{{ documentName(educationDocKey('certificate')) || 'PDF, maksimal 2 MB' }}</small></label>
+                  <label class="field">Tahun pelatihan
+                    <select [ngModel]="editEducation.startYear" (ngModelChange)="editEducation.startYear = $event; editEducation.endYear = $event" name="trainingYear">
+                      <option [ngValue]="null">Pilih tahun</option>
+                      @for (y of yearOptions; track y) { <option [ngValue]="y">{{ y }}</option> }
+                    </select>
+                  </label>
+                  <label class="file-field"><span>Upload sertifikat pelatihan <span class="opt">(opsional)</span></span> <input type="file" accept=".pdf,application/pdf" aria-label="Upload sertifikat pelatihan" (change)="selectDocument($event, educationDocKey('certificate'))"><small class="field-hint">{{ documentName(educationDocKey('certificate')) || 'PDF, maksimal 2 MB' }}</small></label>
                   <label class="field">Keterangan<textarea [(ngModel)]="editEducation.description" [wordLimit]="80"></textarea></label>
                 </div>
               }
@@ -838,6 +857,8 @@ export class CandidatePortalComponent implements OnInit {
     return current && !this.trainingKinds.includes(current) ? [current, ...this.trainingKinds] : this.trainingKinds;
   }
 
+  /** Pilihan tahun (terbaru di atas) untuk pendidikan dan pelatihan. */
+  readonly yearOptions: number[] = Array.from({ length: new Date().getFullYear() - 1960 + 1 }, (_, i) => new Date().getFullYear() - i);
   passwordDialogOpen = false;
   withdrawTarget: JobApplication | null = null;
   withdrawing = false;
@@ -875,6 +896,26 @@ export class CandidatePortalComponent implements OnInit {
     const education = this.profile.educations.find(item => item.clientKey && key.includes(item.clientKey));
     if (key.endsWith(':certificate')) return `Sertifikat pelatihan ${education?.major || ''}`.trim();
     return `${key.endsWith(':diploma') ? 'Ijazah' : 'Transkrip'} ${education?.institution || ''}`.trim();
+  }
+
+  /** Bagian profil tempat dokumen ini diunggah. */
+  supportingDocumentSource(key: string): string {
+    if (key.startsWith('language:')) return 'Kemampuan bahasa';
+    if (key.startsWith('certification:')) return 'Sertifikasi';
+    return key.endsWith(':certificate') ? 'Pelatihan' : 'Pendidikan';
+  }
+
+  /** Buka formulir bagian asal dokumen agar file bisa diganti. */
+  editSupportingDocument(key: string): void {
+    if (key.startsWith('language:')) { this.openDrawer('additional'); return; }
+    if (key.startsWith('certification:')) {
+      const list = this.profile.profileDetails?.trainingCertifications || [];
+      const index = list.findIndex((item) => item.key && key.includes(item.key));
+      this.openDrawer('certification', index >= 0 ? index : null);
+      return;
+    }
+    const item = this.profile.educations.find((edu) => edu.clientKey && key.includes(edu.clientKey));
+    if (item) this.openEducationDrawer(key.endsWith(':certificate') ? 'training' : 'education', item);
   }
 
   downloadSupportingDocument(key: string, name: string): void {

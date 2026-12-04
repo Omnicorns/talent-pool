@@ -266,4 +266,5 @@ export const EN_CANDIDATE: Record<string, string> = {
   'Tanggal selesai organisasi wajib diisi dan tidak boleh sebelum tanggal mulai.': 'The organization end date is required and cannot be before the start date.',
   'Deskripsi dan pencapaian organisasi maksimal 120 kata.': 'Organization description is limited to 120 words.',
   'sekarang': 'present',
+  'Tahun pelatihan *': 'Training year *', 'Pilih tahun': 'Select year',
 };

@@ -42,7 +42,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
             <div class="job-layout">
               <article class="prose">
                 <h2>Tentang posisi</h2>
-                <app-rich-text [text]="job.description || 'Deskripsi lowongan belum tersedia.'"></app-rich-text>
+                <app-rich-text [text]="job.description" fallback="Deskripsi lowongan belum tersedia."></app-rich-text>
                 @if (job.requirements) {
                   <h2>Kualifikasi</h2>
                   <app-rich-text [text]="job.requirements"></app-rich-text>
@@ -56,7 +56,6 @@ import { RichTextComponent } from '../../shared/rich-text.component';
                   <div><dt>Tipe pekerjaan</dt><dd>{{ job.employmentType ? fmt.label(job.employmentType) : '-' }}</dd></div>
                   <div><dt>Batas lamaran</dt><dd>{{ job.applicationDeadline ? fmt.fullDate(job.applicationDeadline) : 'Tanpa batas' }}</dd></div>
                 </dl>
-                <button class="btn btn-primary btn-block" (click)="startApply()">Lamar posisi ini</button>
               </aside>
             </div>
           </div>
