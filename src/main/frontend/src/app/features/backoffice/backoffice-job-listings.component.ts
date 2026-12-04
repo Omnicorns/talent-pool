@@ -266,7 +266,15 @@ const DESC_TEMPLATES = {
                               }
                             </td>
                             <td style="min-width: 120px">{{ a.candidate?.preferredLocations?.length ? a.candidate.preferredLocations.join(', ') : '-' }}</td>
-                            <td><span class="tag" [ngClass]="a.candidate?.reviewed ? 'tag-positive' : 'tag-neutral'">{{ a.candidate?.reviewed ? 'Sudah direview' : 'Belum review' }}</span></td>
+                            <td class="review-cell">
+                              <span class="tag" [ngClass]="a.candidate?.reviewed ? 'tag-positive' : 'tag-neutral'">{{ a.candidate?.reviewed ? 'Sudah direview' : 'Belum review' }}</span>
+                              @if (withdrawLabel(a); as w) {
+                                <span class="tag" [ngClass]="a.status === 'WITHDRAWN' ? 'tag-negative' : 'tag-warning'" [title]="a.withdrawnAt ? 'Ditarik ' + fmt.fullDate(a.withdrawnAt) : ''">{{ w }}</span>
+                              }
+                              @if (otherWithdrawals(a); as n) {
+                                <small class="withdraw-note">Pernah menarik {{ n }} lamaran lain</small>
+                              }
+                            </td>
                             <td>
                               <button type="button" class="potential-btn" [class.on]="a.potential" [attr.aria-pressed]="a.potential"
                                 (click)="togglePotential(a)" [disabled]="a.saving" [attr.aria-label]="(a.potential ? 'Hapus tag potensial ' : 'Tandai potensial ') + a.candidateName">
@@ -491,6 +499,18 @@ export class BackofficeJobListingsComponent implements OnInit {
     return Object.values(this.applicantFilters).some((f) => f !== null);
   }
 
+  /** Status withdraw lamaran ini: sedang ditarik, atau pernah ditarik lalu diaktifkan lagi. */
+  withdrawLabel(a: any): string {
+    if (a.status === 'WITHDRAWN') return 'Withdraw';
+    return a.withdrawnAt ? 'Pernah withdraw' : '';
+  }
+
+  /** Jumlah lamaran lain (lowongan berbeda) yang pernah ditarik kandidat ini. */
+  otherWithdrawals(a: any): number {
+    const total = Number(a.candidateWithdrawals) || 0;
+    return Math.max(0, total - (a.withdrawnAt || a.status === 'WITHDRAWN' ? 1 : 0));
+  }
+
   private applicantValues(a: any, key: AppKey): string[] {
     const c = a.candidate;
     let list: string[] = [];
@@ -499,7 +519,7 @@ export class BackofficeJobListingsComponent implements OnInit {
       case 'fungsi': list = c?.jobInterests?.length ? c.jobInterests : [c?.relatedPosition]; break;
       case 'pengalaman': list = [c?.lastExperience?.position]; break;
       case 'lokasi': list = c?.preferredLocations || []; break;
-      case 'review': list = [c?.reviewed ? 'Sudah direview' : 'Belum review']; break;
+      case 'review': list = [c?.reviewed ? 'Sudah direview' : 'Belum review', this.withdrawLabel(a), this.otherWithdrawals(a) ? 'Pernah withdraw di lowongan lain' : '']; break;
       case 'penilaian': list = [a.potential ? 'Potensial' : 'Belum ditandai']; break;
     }
     list = list.map((v) => (v || '').trim()).filter(Boolean);
@@ -507,7 +527,7 @@ export class BackofficeJobListingsComponent implements OnInit {
   }
 
   applicantOptions(key: AppKey): string[] {
-    const sig = this.applicants.map((a) => a.id + (a.potential ? 1 : 0) + (a.candidate?.reviewed ? 1 : 0)).join(',');
+    const sig = this.applicants.map((a) => a.id + (a.potential ? 1 : 0) + (a.candidate?.reviewed ? 1 : 0) + (a.status || '')).join(',');
     if (this.optionMemo.sig !== sig) this.optionMemo = { sig, map: {} };
     return this.optionMemo.map[key] ||= (() => {
       const blank = BackofficeJobListingsComponent.BLANK;

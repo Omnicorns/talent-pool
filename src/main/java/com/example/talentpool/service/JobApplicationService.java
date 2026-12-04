@@ -142,7 +142,18 @@ public class JobApplicationService {
         if (!jobListingRepository.existsById(jobListingId)) {
             throw new ResourceNotFoundException("Job listing tidak ditemukan: " + jobListingId);
         }
-        return repository.findByJobListingId(jobListingId, pageable).map(this::toResponse);
+        Page<JobApplication> page = repository.findByJobListingId(jobListingId, pageable);
+        java.util.Map<UUID, java.time.Instant> withdrawnAt = new java.util.HashMap<>();
+        java.util.Map<UUID, Long> withdrawals = new java.util.HashMap<>();
+        if (!page.isEmpty()) {
+            java.util.List<UUID> ids = page.getContent().stream().map(JobApplication::getId).toList();
+            java.util.Set<UUID> candidateIds = page.getContent().stream().map(a -> a.getCandidate().getId()).collect(java.util.stream.Collectors.toSet());
+            historyRepository.lastWithdrawnAt(ids).forEach(row -> withdrawnAt.put((UUID) row[0], (java.time.Instant) row[1]));
+            historyRepository.withdrawalCounts(candidateIds).forEach(row -> withdrawals.put((UUID) row[0], ((Number) row[1]).longValue()));
+        }
+        return page.map(application -> toResponse(application,
+                withdrawnAt.get(application.getId()),
+                withdrawals.getOrDefault(application.getCandidate().getId(), 0L)));
     }
 
     @Transactional
@@ -167,11 +178,19 @@ public class JobApplicationService {
     }
 
     public JobApplicationResponse toResponse(JobApplication application) {
+        return toResponse(application, null, 0L);
+    }
+
+    public JobApplicationResponse toResponse(JobApplication application, java.time.Instant withdrawnAt, long candidateWithdrawals) {
+        // Lamaran yang sedang berstatus WITHDRAWN tetap ditandai walau riwayatnya belum tercatat (data lama).
+        if (withdrawnAt == null && application.getStatus() == ApplicationStatus.WITHDRAWN) withdrawnAt = application.getUpdatedAt();
+        if (application.getStatus() == ApplicationStatus.WITHDRAWN) candidateWithdrawals = Math.max(1, candidateWithdrawals);
         return new JobApplicationResponse(
                 application.getId(), application.getCandidate().getId(), application.getCandidate().getFullName(),
                 application.getJobListing().getId(), application.getJobListing().getTitle(), application.getStage(),
                 application.getStatus(), application.getNotes(), application.getAppliedAt(), application.getUpdatedAt(),
-                application.isPotential(), application.isAddedByHr(), candidateMapper.toListItem(application.getCandidate())
+                application.isPotential(), application.isAddedByHr(), candidateMapper.toListItem(application.getCandidate()),
+                withdrawnAt, candidateWithdrawals
         );
     }
 

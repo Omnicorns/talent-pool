@@ -967,6 +967,9 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .add-list small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
 .source-tag { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
 .source-tag.hr { background: #eef3fb; color: #2f5fa8; border-color: #d3e0f3; }
+.review-cell { min-width: 150px; }
+.review-cell .tag { display: inline-flex; margin: 2px 4px 2px 0; }
+.withdraw-note { display: block; margin-top: 4px; font-size: 12px; color: var(--warning); }
 
 /* Menu akun di ponsel: lebar penuh layar (dengan gutter) agar tidak terpotong di tepi kiri. */
 @media (max-width: 900px) {

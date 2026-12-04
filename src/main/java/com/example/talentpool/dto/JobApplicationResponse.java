@@ -19,6 +19,10 @@ public record JobApplicationResponse(
         Instant updatedAt,
         boolean potential,
         boolean addedByHr,
-        CandidateListItemResponse candidate
+        CandidateListItemResponse candidate,
+        /** Kapan lamaran ini terakhir ditarik kandidat (null bila belum pernah). */
+        Instant withdrawnAt,
+        /** Jumlah lamaran kandidat ini (di lowongan mana pun) yang pernah ditarik. */
+        long candidateWithdrawals
 ) {
 }
