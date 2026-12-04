@@ -10,10 +10,11 @@ import { IconComponent } from '../../shared/icon.component';
 import { PaginationComponent } from '../../shared/pagination.component';
 import { ColumnFilterComponent } from '../../shared/column-filter.component';
 import { TableFilters } from '../../shared/table-filters';
+import { PickItem, SearchPickComponent } from '../../shared/search-pick.component';
 
 @Component({
     selector: 'app-backoffice-interviews',
-    imports: [CommonModule, FormsModule, BackofficeLayoutComponent, BackofficeOverlayDirective, IconComponent, PaginationComponent, ColumnFilterComponent],
+    imports: [CommonModule, FormsModule, BackofficeLayoutComponent, BackofficeOverlayDirective, IconComponent, PaginationComponent, ColumnFilterComponent, SearchPickComponent],
     template: `
     <app-backoffice-layout active="interviews">
       <div class="bo-head">
@@ -132,12 +133,8 @@ import { TableFilters } from '../../shared/table-filters';
           <div class="drawer-body">
             <div class="form-stack">
               <label class="field">Kandidat
-                <select [(ngModel)]="form.candidateId" [disabled]="!!lockedCandidateId">
-                  <option [ngValue]="null">Pilih kandidat</option>
-                  @for (candidate of candidates; track candidate) {
-                    <option [ngValue]="candidate.id">{{ candidate.fullName }}</option>
-                  }
-                </select>
+                <app-search-pick [items]="candidateItems" [(value)]="form.candidateId" [disabled]="!!lockedCandidateId"
+                  label="Kandidat" placeholder="Ketik nama atau email kandidat"></app-search-pick>
               </label>
               <label class="field">Untuk lowongan
                 <select [(ngModel)]="form.jobListingId" [disabled]="!!lockedJobId">
@@ -191,6 +188,7 @@ export class BackofficeInterviewsComponent implements OnInit {
   filter = 'upcoming';
   rows: any[] = [];
   candidates: any[] = [];
+  candidateItems: PickItem[] = [];
   jobs: any[] = [];
   loading = false;
   saving = false;
@@ -211,7 +209,10 @@ export class BackofficeInterviewsComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    this.api.candidates('', 0, 200).subscribe({ next: (result) => this.candidates = result?.content || [] });
+    this.api.candidates('', 0, 500).subscribe({ next: (result) => {
+      this.candidates = result?.content || [];
+      this.candidateItems = this.candidates.map((c: any) => ({ value: c.id, label: c.fullName, hint: [c.email, c.relatedPosition].filter(Boolean).join(' · ') }));
+    } });
     this.api.jobListings('', 0, 200).subscribe({ next: (result) => this.jobs = result?.content || [] });
 
     const candidateId = this.route.snapshot.queryParamMap.get('candidateId');

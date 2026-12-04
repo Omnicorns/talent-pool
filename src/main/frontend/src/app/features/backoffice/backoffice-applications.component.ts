@@ -9,16 +9,18 @@ import { IconComponent } from '../../shared/icon.component';
 import { PaginationComponent } from '../../shared/pagination.component';
 import { ColumnFilterComponent } from '../../shared/column-filter.component';
 import { TableFilters } from '../../shared/table-filters';
+import { BackofficeOverlayDirective } from '../../shared/backoffice-overlay.directive';
+import { CandidateProfileSectionsComponent } from '../../shared/candidate-profile-sections.component';
 
 @Component({
     selector: 'app-backoffice-applications',
-    imports: [CommonModule, FormsModule, RouterLink, BackofficeLayoutComponent, IconComponent, PaginationComponent, ColumnFilterComponent],
+    imports: [CommonModule, FormsModule, RouterLink, BackofficeLayoutComponent, IconComponent, PaginationComponent, ColumnFilterComponent, BackofficeOverlayDirective, CandidateProfileSectionsComponent],
     template: `
     <app-backoffice-layout active="applications">
       <div class="bo-head">
         <div>
           <h1>Pipeline</h1>
-          <p>Pindahkan tahap kandidat langsung dari daftar. Kandidat di tahap Interview bisa langsung dijadwalkan.</p>
+          <p>Berisi kandidat yang ditandai <strong>potensial</strong> dari daftar pelamar di menu Lowongan (atau dimasukkan HC ke lowongan). Pindahkan tahapnya langsung dari daftar; kandidat di tahap Interview bisa langsung dijadwalkan.</p>
         </div>
       </div>
     
@@ -30,7 +32,7 @@ import { TableFilters } from '../../shared/table-filters';
       </div>
     
       <section class="table-card responsive">
-        <div class="table-meta"><span><strong>{{ total }}</strong> lamaran</span>@if (loading) {
+        <div class="table-meta"><span><strong>{{ total }}</strong> kandidat potensial</span>@if (loading) {
         <span>Memuat…</span>
       }</div>
       <div class="table-wrap">
@@ -56,6 +58,7 @@ import { TableFilters } from '../../shared/table-filters';
                 <td><span class="tag" [ngClass]="'tag-' + fmt.tone(item.status)">{{ fmt.label(item.status) }}</span></td>
                 <td>{{ fmt.fullDate(item.appliedAt) }}</td>
                 <td class="actions">
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="openProfile(item)"><app-icon name="users" [size]="15"></app-icon> Lihat profil</button>
                   <button type="button" class="btn btn-ghost btn-sm" (click)="openHistory(item)" [attr.aria-label]="'Riwayat tahap ' + item.candidateName"><app-icon name="clock" [size]="15"></app-icon> Riwayat</button>
                   @if (item.stage === 'INTERVIEW') {
                     <a routerLink="/backoffice/interviews" [queryParams]="{ candidateId: item.candidateId, jobId: item.jobListingId }" class="btn btn-secondary btn-sm">
@@ -66,7 +69,7 @@ import { TableFilters } from '../../shared/table-filters';
               </tr>
             }
             @if (!visible.length && !loading) {
-              <tr><td colspan="6" class="empty-cell">{{ stageFilter ? 'Tidak ada lamaran di tahap ini.' : 'Belum ada lamaran masuk.' }}</td></tr>
+              <tr><td colspan="6" class="empty-cell">{{ stageFilter ? 'Tidak ada kandidat potensial di tahap ini.' : 'Belum ada kandidat potensial. Buka menu Lowongan, klik jumlah pelamar, lalu tandai pelamar sebagai potensial.' }}</td></tr>
             }
           </tbody>
         </table>
@@ -81,6 +84,7 @@ import { TableFilters } from '../../shared/table-filters';
             </div>
             <div class="card-meta"><div><span>Tanggal melamar</span>{{ fmt.fullDate(item.appliedAt) }}</div></div>
             <div class="card-actions">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openProfile(item)">Lihat profil</button>
               <button type="button" class="btn btn-ghost btn-sm" (click)="openHistory(item)"><app-icon name="clock" [size]="15"></app-icon> Riwayat</button>
               <select class="select-inline" [ngModel]="viewStage(item)" (ngModelChange)="changeStage(item, $event)" [attr.aria-label]="'Tahap ' + item.candidateName">
                 @for (stage of stageOptions; track stage) {
@@ -94,12 +98,82 @@ import { TableFilters } from '../../shared/table-filters';
           </article>
         }
         @if (!visible.length && !loading) {
-          <p class="muted" style="padding: 32px 18px; text-align: center">Tidak ada lamaran.</p>
+          <p class="muted" style="padding: 32px 18px; text-align: center">Belum ada kandidat potensial.</p>
         }
       </div>
     
       <app-pagination [page]="page" [size]="size" [total]="total" (pageChange)="goToPage($event)" (sizeChange)="changeSize($event)"></app-pagination>
     </section>
+    @if (profileItem) {
+      <div class="drawer-backdrop" (click)="$event.target === $event.currentTarget && closeProfile()">
+        <aside class="drawer wide" [boOverlay]="true" (overlayClose)="closeProfile()" role="dialog" aria-modal="true" aria-labelledby="pipeline-profile-title">
+          <header class="drawer-head">
+            <div>
+              <h2 id="pipeline-profile-title">{{ profile?.fullName || profileItem.candidateName }}</h2>
+              <p>{{ profileItem.jobTitle }} · {{ fmt.label(viewStage(profileItem)) }}</p>
+            </div>
+            <button type="button" class="icon-btn" (click)="closeProfile()" aria-label="Tutup"><app-icon name="x"></app-icon></button>
+          </header>
+          @if (profile) {
+            <div class="drawer-body">
+              <div class="button-row">
+                <button class="btn btn-secondary" (click)="api.viewCv(profile.id)" [disabled]="!profile.cvOriginalName"><app-icon name="eye" [size]="16"></app-icon> Lihat CV</button>
+                <a class="btn btn-ghost" [href]="'mailto:' + profile.email"><app-icon name="mail" [size]="16"></app-icon> Email</a>
+              </div>
+              @if (appliedJobs.length) {
+                <section class="drawer-section" aria-label="Lowongan kandidat">
+                  <h3>Lowongan kandidat</h3>
+                  <ul class="applied-list">
+                    @for (a of appliedJobs; track a.id) {
+                      <li>
+                        <div><strong>{{ a.jobTitle }}</strong><small>{{ a.addedByHr ? 'Ditambahkan HC' : 'Melamar' }} {{ fmt.fullDate(a.appliedAt) }}</small></div>
+                        <span class="tag tag-neutral">{{ fmt.label(a.status === 'WITHDRAWN' ? 'WITHDRAWN' : a.stage) }}</span>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+              <section class="drawer-section">
+                <h3>Masukkan ke lowongan lain</h3>
+                @if (availableJobs.length) {
+                  <div class="form-grid">
+                    <label class="field">Lowongan
+                      <select [(ngModel)]="moveJobId">
+                        <option value="">Pilih lowongan yang dibuka</option>
+                        @for (job of availableJobs; track job.id) {
+                          <option [value]="job.id">{{ job.title }}</option>
+                        }
+                      </select>
+                    </label>
+                    <label class="field">Tahap awal
+                      <select [(ngModel)]="moveStage">
+                        @for (stage of moveStages; track stage) {
+                          <option [value]="stage">{{ fmt.label(stage) }}</option>
+                        }
+                      </select>
+                    </label>
+                  </div>
+                  @if (moveError) {
+                    <div class="alert alert-error" role="alert"><app-icon name="alert"></app-icon><span>{{ moveError }}</span></div>
+                  }
+                  @if (moveSuccess) {
+                    <div class="alert alert-success" role="status"><app-icon name="check"></app-icon><span>{{ moveSuccess }}</span></div>
+                  }
+                  <div class="button-row">
+                    <button type="button" class="btn btn-primary" (click)="moveToJob()" [disabled]="moving">{{ moving ? 'Menyimpan…' : 'Masukkan ke lowongan' }}</button>
+                  </div>
+                } @else {
+                  <p class="muted" style="font-size: 14px">Tidak ada lowongan dibuka lain yang bisa dipilih untuk kandidat ini.</p>
+                }
+              </section>
+              <app-candidate-profile-sections [selected]="profile"></app-candidate-profile-sections>
+            </div>
+          } @else {
+            <div class="full-loading">Memuat profil kandidat…</div>
+          }
+        </aside>
+      </div>
+    }
     @if (historyItem) {
       <div class="modal-backdrop" (click)="closeHistory()">
         <section class="modal" role="dialog" aria-modal="true" aria-labelledby="history-title" (click)="$event.stopPropagation()" style="max-width: 520px">
@@ -219,7 +293,69 @@ export class BackofficeApplicationsComponent implements OnInit {
     return this.all.filter((r) => this.viewStage(r) === stage).length;
   }
 
-  constructor(private api: BackofficeApiService) {}
+  constructor(public api: BackofficeApiService) {}
+
+  // --- Profil kandidat + masukkan ke lowongan ---
+  profileItem: any = null;
+  profile: any = null;
+  appliedJobs: any[] = [];
+  openJobs: any[] = [];
+  moveJobId = '';
+  moveStage = 'SCREENING';
+  readonly moveStages = ['NEW_CANDIDATE', 'SCREENING', 'INTERVIEW', 'OFFER'];
+  moving = false;
+  moveError = '';
+  moveSuccess = '';
+
+  get availableJobs(): any[] {
+    const taken = new Set(this.appliedJobs.map((a) => a.jobListingId));
+    return this.openJobs.filter((job) => !taken.has(job.id));
+  }
+
+  openProfile(item: any): void {
+    this.profileItem = item;
+    this.profile = null;
+    this.appliedJobs = [];
+    this.moveJobId = '';
+    this.moveStage = 'SCREENING';
+    this.moveError = '';
+    this.moveSuccess = '';
+    this.api.candidateDetail(item.candidateId).subscribe({ next: (detail) => this.profile = detail, error: () => this.closeProfile() });
+    this.loadAppliedJobs(item.candidateId);
+    if (!this.openJobs.length) {
+      this.api.jobListings('', 0, 200).subscribe({ next: (result) => this.openJobs = (result?.content || []).filter((job: any) => job.status === 'PUBLISHED') });
+    }
+  }
+
+  private loadAppliedJobs(candidateId: string): void {
+    this.api.candidateApplications(candidateId).subscribe({ next: (list) => this.appliedJobs = list || [] });
+  }
+
+  closeProfile(): void {
+    this.profileItem = null;
+    this.profile = null;
+  }
+
+  moveToJob(): void {
+    if (!this.profile?.id || !this.moveJobId) { this.moveError = 'Pilih lowongan terlebih dahulu.'; return; }
+    this.moving = true;
+    this.moveError = '';
+    this.moveSuccess = '';
+    const title = this.openJobs.find((j) => j.id === this.moveJobId)?.title || 'lowongan';
+    this.api.moveCandidateToJobListing(this.profile.id, this.moveJobId, this.moveStage).subscribe({
+      next: () => {
+        this.moving = false;
+        this.moveSuccess = `Kandidat dimasukkan ke ${title}.`;
+        this.moveJobId = '';
+        this.loadAppliedJobs(this.profile.id);
+        this.load();
+      },
+      error: (error) => {
+        this.moving = false;
+        this.moveError = error?.error?.message || 'Kandidat belum berhasil dimasukkan ke lowongan. Coba lagi.';
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -244,7 +380,8 @@ export class BackofficeApplicationsComponent implements OnInit {
     this.loading = true;
     this.api.applications(0, 500, '').subscribe({
       next: (result) => {
-        this.all = result?.content || [];
+        // Pipeline hanya berisi kandidat potensial (ditandai dari daftar pelamar) atau yang dimasukkan HC ke lowongan.
+        this.all = (result?.content || []).filter((a: any) => a.potential || a.addedByHr);
         this.loading = false;
       },
       error: () => this.loading = false,

@@ -105,7 +105,7 @@ input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 0; 
 
 /* A field is a label wrapping its title and control. */
 .field { display: block; font-size: 14px; font-weight: 600; color: var(--ink-2); min-width: 0; }
-.field > input, .field > select, .field > textarea, .field > app-choice-field, .field > app-tag-select, .field > .password-field, .field > .input-icon { display: block; margin-top: 6px; }
+.field > input, .field > select, .field > textarea, .field > app-choice-field, .field > app-tag-select, .field > app-search-pick, .field > .password-field, .field > .input-icon { display: block; margin-top: 6px; }
 .field > app-choice-field, .field > app-tag-select { display: grid; }
 .field > small { display: block; margin-top: 6px; }
 .field > small, .field-hint { font-size: 13px; font-weight: 400; color: var(--muted); }
