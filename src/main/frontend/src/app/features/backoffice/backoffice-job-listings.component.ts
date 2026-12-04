@@ -268,11 +268,8 @@ const DESC_TEMPLATES = {
                             <td style="min-width: 120px">{{ a.candidate?.preferredLocations?.length ? a.candidate.preferredLocations.join(', ') : '-' }}</td>
                             <td class="review-cell">
                               <span class="tag" [ngClass]="a.candidate?.reviewed ? 'tag-positive' : 'tag-neutral'">{{ a.candidate?.reviewed ? 'Sudah direview' : 'Belum review' }}</span>
-                              @if (withdrawLabel(a); as w) {
-                                <span class="tag" [ngClass]="a.status === 'WITHDRAWN' ? 'tag-negative' : 'tag-warning'" [title]="a.withdrawnAt ? 'Ditarik ' + fmt.fullDate(a.withdrawnAt) : ''">{{ w }}</span>
-                              }
-                              @if (otherWithdrawals(a); as n) {
-                                <small class="withdraw-note">Pernah menarik {{ n }} lamaran lain</small>
+                              @if (a.status === 'WITHDRAWN') {
+                                <span class="tag tag-negative" [title]="a.withdrawnAt ? 'Ditarik ' + fmt.fullDate(a.withdrawnAt) : ''">Withdraw</span>
                               }
                             </td>
                             <td>
@@ -499,18 +496,6 @@ export class BackofficeJobListingsComponent implements OnInit {
     return Object.values(this.applicantFilters).some((f) => f !== null);
   }
 
-  /** Status withdraw lamaran ini: sedang ditarik, atau pernah ditarik lalu diaktifkan lagi. */
-  withdrawLabel(a: any): string {
-    if (a.status === 'WITHDRAWN') return 'Withdraw';
-    return a.withdrawnAt ? 'Pernah withdraw' : '';
-  }
-
-  /** Jumlah lamaran lain (lowongan berbeda) yang pernah ditarik kandidat ini. */
-  otherWithdrawals(a: any): number {
-    const total = Number(a.candidateWithdrawals) || 0;
-    return Math.max(0, total - (a.withdrawnAt || a.status === 'WITHDRAWN' ? 1 : 0));
-  }
-
   private applicantValues(a: any, key: AppKey): string[] {
     const c = a.candidate;
     let list: string[] = [];
@@ -519,7 +504,7 @@ export class BackofficeJobListingsComponent implements OnInit {
       case 'fungsi': list = c?.jobInterests?.length ? c.jobInterests : [c?.relatedPosition]; break;
       case 'pengalaman': list = [c?.lastExperience?.position]; break;
       case 'lokasi': list = c?.preferredLocations || []; break;
-      case 'review': list = [c?.reviewed ? 'Sudah direview' : 'Belum review', this.withdrawLabel(a), this.otherWithdrawals(a) ? 'Pernah withdraw di lowongan lain' : '']; break;
+      case 'review': list = [c?.reviewed ? 'Sudah direview' : 'Belum review', a.status === 'WITHDRAWN' ? 'Withdraw' : '']; break;
       case 'penilaian': list = [a.potential ? 'Potensial' : 'Belum ditandai']; break;
     }
     list = list.map((v) => (v || '').trim()).filter(Boolean);

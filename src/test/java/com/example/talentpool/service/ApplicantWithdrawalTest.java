@@ -14,6 +14,7 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -34,41 +35,32 @@ class ApplicantWithdrawalTest {
     }
 
     @Test
-    void applicantListMarksCurrentAndPastWithdrawals() {
+    void onlyCurrentlyWithdrawnApplicationsCarryWithdrawnAt() {
         JobApplicationRepository applications = mock(JobApplicationRepository.class);
         JobApplicationHistoryRepository history = mock(JobApplicationHistoryRepository.class);
         JobListingRepository jobs = mock(JobListingRepository.class);
-        CandidateMapper mapper = mock(CandidateMapper.class);
 
         JobListing job = new JobListing();
         ReflectionTestUtils.setField(job, "id", UUID.randomUUID());
         job.setTitle("Graphic Design");
         when(jobs.existsById(job.getId())).thenReturn(true);
 
-        Candidate nova = candidate("Nova"), rafli = candidate("Rafli"), ayu = candidate("Ayu");
-        JobApplication withdrawn = app(job, nova, HiringStage.NEW_CANDIDATE, ApplicationStatus.WITHDRAWN);
-        JobApplication reactivated = app(job, rafli, HiringStage.INTERVIEW, ApplicationStatus.ACTIVE);
-        JobApplication clean = app(job, ayu, HiringStage.SCREENING, ApplicationStatus.ACTIVE);
-        when(applications.findByJobListingId(eq(job.getId()), any())).thenReturn(new PageImpl<>(List.of(withdrawn, reactivated, clean)));
+        JobApplication withHistory = app(job, candidate("Nova"), HiringStage.NEW_CANDIDATE, ApplicationStatus.WITHDRAWN);
+        JobApplication legacy = app(job, candidate("Dimas"), HiringStage.NEW_CANDIDATE, ApplicationStatus.WITHDRAWN);
+        JobApplication reactivated = app(job, candidate("Rafli"), HiringStage.INTERVIEW, ApplicationStatus.ACTIVE);
+        when(applications.findByJobListingId(eq(job.getId()), any())).thenReturn(new PageImpl<>(List.of(withHistory, legacy, reactivated)));
 
-        Instant rafliWithdrew = Instant.parse("2026-11-20T03:00:00Z");
-        when(history.lastWithdrawnAt(anyCollection())).thenReturn(List.<Object[]>of(new Object[]{reactivated.getId(), rafliWithdrew}));
-        when(history.withdrawalCounts(anyCollection())).thenReturn(List.<Object[]>of(
-                new Object[]{nova.getId(), 1L}, new Object[]{rafli.getId(), 2L}));
+        Instant novaWithdrew = Instant.parse("2026-11-20T03:00:00Z");
+        when(history.lastWithdrawnAt(anyCollection())).thenReturn(List.<Object[]>of(new Object[]{withHistory.getId(), novaWithdrew}));
 
-        var service = new JobApplicationService(applications, history, mock(CandidateRepository.class), jobs, mapper);
+        var service = new JobApplicationService(applications, history, mock(CandidateRepository.class), jobs, mock(CandidateMapper.class));
         List<JobApplicationResponse> rows = service.listByJob(job.getId(), PageRequest.of(0, 20)).getContent();
 
-        // Sedang ditarik, tanpa catatan riwayat (data lama): pakai updatedAt.
-        assertThat(rows.get(0).status()).isEqualTo(ApplicationStatus.WITHDRAWN);
-        assertThat(rows.get(0).withdrawnAt()).isEqualTo(Instant.parse("2026-12-01T03:00:00Z"));
-        assertThat(rows.get(0).candidateWithdrawals()).isEqualTo(1);
-        // Pernah ditarik lalu diaktifkan lagi oleh HC.
-        assertThat(rows.get(1).status()).isEqualTo(ApplicationStatus.ACTIVE);
-        assertThat(rows.get(1).withdrawnAt()).isEqualTo(rafliWithdrew);
-        assertThat(rows.get(1).candidateWithdrawals()).isEqualTo(2);
-        // Tidak pernah ditarik.
+        assertThat(rows.get(0).withdrawnAt()).isEqualTo(novaWithdrew);
+        // Data lama tanpa riwayat: pakai updatedAt.
+        assertThat(rows.get(1).withdrawnAt()).isEqualTo(Instant.parse("2026-12-01T03:00:00Z"));
+        // Pernah ditarik lalu aktif lagi tidak ditandai.
         assertThat(rows.get(2).withdrawnAt()).isNull();
-        assertThat(rows.get(2).candidateWithdrawals()).isZero();
+        verify(history).lastWithdrawnAt(argThat(ids -> ids.size() == 2 && !ids.contains(reactivated.getId())));
     }
 }
