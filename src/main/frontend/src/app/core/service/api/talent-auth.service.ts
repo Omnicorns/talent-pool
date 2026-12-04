@@ -5,8 +5,7 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { TalentRegisterResult, TalentSession } from '../../models/talent.models';
 import { API_BASE } from './api-base';
-
-const SESSION_KEY = 'sarinahCandidateSession';
+import { clearCandidateSession, readCandidateSession, writeCandidateSession } from './candidate-session-store';
 
 @Injectable({ providedIn: 'root' })
 export class TalentAuthService {
@@ -82,12 +81,7 @@ export class TalentAuthService {
   }
 
   get session(): TalentSession | null {
-    try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
-      return raw ? JSON.parse(raw) as TalentSession : null;
-    } catch {
-      return null;
-    }
+    return readCandidateSession();
   }
 
   get token(): string | null {
@@ -99,12 +93,12 @@ export class TalentAuthService {
   }
 
   logout(): void {
-    sessionStorage.removeItem(SESSION_KEY);
+    clearCandidateSession();
     OnboardingDraft.clearAll();
     this.router.navigateByUrl('/');
   }
 
   private saveSession(session: TalentSession): void {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    writeCandidateSession(session);
   }
 }
