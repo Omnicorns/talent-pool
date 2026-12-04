@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { PublicJobService } from '../../core/service/api/public-job.service';
 import { TalentAuthService } from '../../core/service/api/talent-auth.service';
 import { JobListing } from '../../core/models/talent.models';
@@ -9,7 +10,7 @@ import { FMT } from '../../shared/labels';
 
 @Component({
     selector: 'app-open-positions',
-    imports: [RouterLink, IconComponent],
+    imports: [RouterLink, FormsModule, IconComponent],
     template: `
     <div class="section-head split">
       <div>
@@ -36,8 +37,35 @@ import { FMT } from '../../shared/labels';
     
     @if (!loading && !error) {
       @if (jobs.length) {
+        <form class="pos-filters" role="search" aria-label="Cari lowongan" (submit)="$event.preventDefault()">
+          <label class="pos-search">
+            <app-icon name="search" [size]="18"></app-icon>
+            <input type="search" class="pos-q" [(ngModel)]="query" name="q" placeholder="Cari nama posisi" aria-label="Cari nama posisi">
+          </label>
+          <select [(ngModel)]="category" name="category" aria-label="Kategori">
+            <option value="">Semua kategori</option>
+            @for (item of categories; track item) { <option [value]="item">{{ item }}</option> }
+          </select>
+          <select [(ngModel)]="contractType" name="contractType" aria-label="Tipe kontrak">
+            <option value="">Semua tipe kontrak</option>
+            @for (item of contractTypes; track item) { <option [value]="item">{{ fmt.label(item) }}</option> }
+          </select>
+          <select [(ngModel)]="location" name="location" aria-label="Lokasi">
+            <option value="">Semua lokasi</option>
+            @for (item of locations; track item) { <option [value]="item">{{ item }}</option> }
+          </select>
+          <button type="button" class="btn btn-secondary pos-reset" [disabled]="!filtering" (click)="resetFilters()">Reset</button>
+        </form>
+        @if (filtering) {
+          <p class="pos-result" role="status">Menampilkan {{ filteredJobs.length }} dari {{ jobs.length }} lowongan</p>
+        }
+      }
+      @if (jobs.length && !filteredJobs.length) {
+        <div class="empty empty-jobs"><span class="empty-icon"><app-icon name="search" [size]="24"></app-icon></span><strong>Tidak ada lowongan yang cocok</strong>Coba kata kunci lain atau ubah filter pencarian.<button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">Reset filter</button></div>
+      }
+      @if (filteredJobs.length) {
         <div class="pos-grid">
-          @for (job of jobs; track job) {
+          @for (job of filteredJobs; track job.id) {
             <a class="pos-card" [routerLink]="['/jobs', job.id]">
               <div class="pos-top">
                 <span class="pos-dept">{{ job.department || 'Sarinah' }}</span>
@@ -56,7 +84,8 @@ import { FMT } from '../../shared/labels';
             </a>
           }
         </div>
-      } @else {
+      }
+      @if (!jobs.length) {
         <div class="empty empty-jobs"><span class="empty-icon"><app-icon name="briefcase" [size]="24"></app-icon></span><strong>Belum ada lowongan yang dibuka</strong>Gabung ke Talent Pool agar kami bisa menghubungi Anda saat ada posisi yang sesuai.</div>
       }
     }
@@ -75,6 +104,10 @@ export class OpenPositionsComponent implements OnInit {
   jobs: JobListing[] = [];
   loading = true;
   error = '';
+  query = '';
+  category = '';
+  contractType = '';
+  location = '';
 
   constructor(private jobsApi: PublicJobService, public auth: TalentAuthService) {}
 
@@ -86,6 +119,36 @@ export class OpenPositionsComponent implements OnInit {
   get talentPoolLabel(): string {
     if (!this.auth.authenticated) return 'Gabung Talent Pool';
     return this.auth.session?.onboardingCompleted === false ? 'Lengkapi profil' : 'Lihat profil saya';
+  }
+
+  get categories(): string[] { return this.distinct((job) => job.department); }
+  get contractTypes(): string[] { return this.distinct((job) => job.employmentType); }
+  get locations(): string[] { return this.distinct((job) => job.location); }
+
+  get filtering(): boolean {
+    return !!(this.query.trim() || this.category || this.contractType || this.location);
+  }
+
+  /** Penyaringan di browser: daftar lowongan publik dimuat sekaligus (maks. 100). */
+  get filteredJobs(): JobListing[] {
+    const q = this.query.trim().toLowerCase();
+    return this.jobs.filter((job) =>
+      (!q || [job.title, job.department].some((v) => (v || '').toLowerCase().includes(q)))
+      && (!this.category || job.department === this.category)
+      && (!this.contractType || job.employmentType === this.contractType)
+      && (!this.location || job.location === this.location));
+  }
+
+  resetFilters(): void {
+    this.query = '';
+    this.category = '';
+    this.contractType = '';
+    this.location = '';
+  }
+
+  private distinct(pick: (job: JobListing) => string | null | undefined): string[] {
+    const values = new Set(this.jobs.map(pick).map((v) => (v || '').trim()).filter(Boolean));
+    return [...values].sort((a, b) => a.localeCompare(b, 'id'));
   }
 
   ngOnInit(): void {

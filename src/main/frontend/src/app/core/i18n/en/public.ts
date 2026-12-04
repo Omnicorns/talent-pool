@@ -104,5 +104,8 @@ export const EN_PUBLIC: Record<string, string> = {
   'Isi data diri, pendidikan, pengalaman kerja, dan unggah CV terbaru.': 'Fill in your personal data, education, and work experience, and upload your latest CV.',
   'Lamar dan pantau': 'Apply and track', 'Lamar lowongan yang sesuai dan pantau statusnya langsung dari portal.': 'Apply to matching jobs and track their status right from the portal.',
   'Karier': 'Careers', '{#0} posisi dibuka': '{0} open positions', 'Hingga {0}': 'Until {0}', 'Tanpa batas lamaran': 'No application deadline', 'Lihat detail': 'View details',
+  'Cari lowongan': 'Search jobs', 'Cari nama posisi': 'Search position name', 'Kategori': 'Category', 'Tipe kontrak': 'Contract type',
+  'Semua kategori': 'All categories', 'Semua tipe kontrak': 'All contract types', 'Semua lokasi': 'All locations', 'Reset': 'Reset', 'Reset filter': 'Reset filters',
+  'Menampilkan {#0} dari {#1} lowongan': 'Showing {0} of {1} jobs', 'Tidak ada lowongan yang cocok': 'No matching jobs', 'Coba kata kunci lain atau ubah filter pencarian.': 'Try another keyword or change the filters.',
   'Belum menemukan jawaban yang Anda cari? Tim Human Capital siap membantu lewat kontak di bagian bawah halaman ini.': 'Can’t find the answer you need? The Human Capital team is ready to help through the contact details at the bottom of this page.',
 };
