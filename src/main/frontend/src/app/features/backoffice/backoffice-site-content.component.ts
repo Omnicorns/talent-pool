@@ -91,7 +91,7 @@ const SCHEMAS: Record<string, Schema> = {
         <div class="language-setting">
           <div>
             <h2>Bahasa tampilan situs</h2>
-            <p class="muted">Berlaku untuk seluruh situs kandidat: landing page, lowongan, daftar/login, formulir data, dan portal. Back office tetap Bahasa Indonesia.</p>
+            <p class="muted">Bahasa bawaan untuk seluruh situs kandidat: landing page, lowongan, daftar/login, formulir data, dan portal. Pengunjung tetap dapat menggantinya lewat tombol ID/EN di header; pilihannya disimpan di browser masing-masing. Back office tetap Bahasa Indonesia.</p>
           </div>
           <div class="language-controls">
             <select [(ngModel)]="language" name="siteLanguage" aria-label="Bahasa tampilan situs">

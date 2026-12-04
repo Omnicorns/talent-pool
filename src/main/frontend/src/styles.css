@@ -189,6 +189,10 @@ app-choice-field, app-tag-select { display: grid; gap: 8px; }
 .site-nav .active { color: var(--red); }
 .site-actions { display: flex; align-items: center; gap: 16px; flex: none; }
 .site-actions .sarinah-mark { height: 34px; width: auto; }
+.lang-switch { display: inline-flex; padding: 3px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--white); flex: none; }
+.lang-switch button { min-width: 38px; padding: 5px 10px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--muted); cursor: pointer; }
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button.on { background: var(--ink); color: var(--white); }
 .menu-toggle { display: none; }
 
 .account { position: relative; }
@@ -389,6 +393,11 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
 .file-field { display: grid; gap: 6px; align-content: start; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .file-field input[type=file] { font-size: 13.5px; color: var(--muted); }
 .file-field input[type=file]::file-selector-button { margin-right: 10px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--white); font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.doc-block { display: grid; gap: 10px; align-content: start; }
+.doc-block h3 { font-size: 16px; padding-top: 0; }
+.form-grid > .doc-block { grid-template-rows: auto 1fr auto; }
+.doc-help { font-size: 13.5px; line-height: 1.55; color: var(--muted); margin: 0; }
+.doc-help ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 2px; }
 .link-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 
 /* 8. Talent profile & apply ----------------------------------------------- */

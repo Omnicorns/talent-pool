@@ -248,13 +248,29 @@
           }
           <!-- 6. CV & portofolio -->
           @if (step === 7) {
-            <label class="upload">
-              <input type="file" accept=".pdf,.doc,.docx" aria-label="Unggah CV" (change)="selectCv($event)">
-              <app-icon name="file" [size]="28" [stroke]="1.5"></app-icon>
-              <strong>{{ cvFile?.name || profile.cvOriginalName || 'Pilih file CV *' }}</strong>
-              <small>{{ cvFile || profile.cvOriginalName ? 'Klik untuk mengganti' : 'PDF, DOC, atau DOCX · maksimal 10 MB' }}</small>
-            </label>
+            <div class="doc-block">
+              <h3>CV (Curriculum Vitae) *</h3>
+              <div class="doc-help">
+                <p>Unggah CV terbaru Anda. CV ini yang dibaca recruiter dan dikirim bersama setiap lamaran. Pastikan CV memuat:</p>
+                <ul>
+                  <li>Data diri dan kontak yang aktif</li>
+                  <li>Riwayat pendidikan</li>
+                  <li>Pengalaman kerja beserta tugas dan pencapaian</li>
+                  <li>Keahlian, pelatihan, atau sertifikasi</li>
+                </ul>
+                <p>Format PDF disarankan agar tampilan tidak berubah. CV dapat diganti kapan saja dari halaman Profil saya.</p>
+              </div>
+              <label class="upload">
+                <input type="file" accept=".pdf,.doc,.docx" aria-label="Unggah CV" (change)="selectCv($event)">
+                <app-icon name="file" [size]="28" [stroke]="1.5"></app-icon>
+                <strong>{{ cvFile?.name || profile.cvOriginalName || 'Pilih file CV *' }}</strong>
+                <small>{{ cvFile || profile.cvOriginalName ? 'Klik untuk mengganti' : 'PDF, DOC, atau DOCX · maksimal 10 MB' }}</small>
+              </label>
+            </div>
             <div class="form-grid">
+              <div class="doc-block">
+              <h3>Foto profil *</h3>
+              <p class="doc-help">Foto terbaru dengan wajah terlihat jelas, latar polos, dan berpakaian rapi.</p>
               <label class="upload">
                 <input type="file" accept=".jpg,.jpeg,.png" aria-label="Foto profil" (change)="selectProfilePicture($event)">
                 @if (profilePicturePreviewUrl) {
@@ -265,12 +281,17 @@
                 <strong>{{ profilePicture?.name || (profilePicturePreviewUrl ? 'Foto profil' : 'Foto profil *') }}</strong>
                 <small>{{ profilePicturePreviewUrl ? 'Klik untuk mengganti' : 'JPG atau PNG · maksimal 10 MB' }}</small>
               </label>
+              </div>
+              <div class="doc-block">
+              <h3>Portofolio <span class="opt">(opsional)</span></h3>
+              <p class="doc-help">Contoh hasil kerja seperti desain, laporan, atau dokumentasi proyek. Boleh lebih dari satu file.</p>
               <label class="upload">
                 <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.zip" aria-label="File portofolio" (change)="selectPortfolioFiles($event)">
                 <app-icon name="upload" [size]="28" [stroke]="1.5"></app-icon>
                 <strong>{{ portfolioFiles.length ? portfolioFiles.length + ' file dipilih' : 'File portofolio (opsional)' }}</strong>
                 <small>Maksimal 10 file, 10 MB per file</small>
               </label>
+              </div>
             </div>
             @if (existingPortfolioFiles.length) {
               <div class="existing">
