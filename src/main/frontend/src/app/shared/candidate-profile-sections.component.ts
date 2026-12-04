@@ -23,8 +23,6 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
               <dl class="facts two">
                 <div><dt>Email</dt><dd>{{ selected.email || '-' }}</dd></div>
                 <div><dt>WhatsApp</dt><dd>{{ selected.phone || '-' }}</dd></div>
-                <div><dt>Tanggal lahir</dt><dd>{{ selected.birthDate ? fmt.fullDate(selected.birthDate) : '-' }}</dd></div>
-                <div><dt>Ekspektasi gaji</dt><dd>{{ fmt.salaryRange(selected.expectedSalary, selected.profileDetails?.expectedSalaryMax) }}</dd></div>
               </dl>
             </section>
             

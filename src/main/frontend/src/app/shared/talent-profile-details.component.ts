@@ -5,7 +5,7 @@ import { BackofficeAuthService } from '../core/service/api/backoffice-auth.servi
 import { CandidateProfile, TalentProfileDetails } from '../core/models/talent.models';
 import { API_BASE } from '../core/service/api/api-base';
 import { IconComponent } from './icon.component';
-import { salaryRange } from './labels';
+import { FMT, salaryRange } from './labels';
 import { socialList } from './social-accounts';
 
 @Component({
@@ -15,6 +15,9 @@ import { socialList } from './social-accounts';
   @if (profile.profileDetails; as details) {
     <div class="talent-details">
       <dl class="facts" [class.one]="!backoffice" [class.two]="backoffice">
+        @if (backoffice) {
+          <div><dt>Tanggal lahir</dt><dd>{{ birthDate(profile.birthDate) }}</dd></div>
+        }
         <div><dt>Jenis kelamin</dt><dd>{{ details.gender || '-' }}</dd></div>
         <div><dt>Agama</dt><dd>{{ profile.religion || '-' }}</dd></div>
         <div><dt>Alamat KTP</dt><dd>{{ joinParts(profile.citizenIdAddress, details.region, details.postalCode) }}</dd></div>
@@ -69,6 +72,17 @@ import { socialList } from './social-accounts';
 export class TalentProfileDetailsComponent {
   @Input({ required: true }) profile!: CandidateProfile;
   @Input() backoffice = false;
+
+  /** Tanggal lahir beserta umur, mis. "21 Okt 2000 (26 tahun)". */
+  birthDate(value: string | null | undefined): string {
+    if (!value) return '-';
+    const born = new Date(value + 'T00:00:00');
+    if (isNaN(born.getTime())) return value;
+    const now = new Date();
+    let age = now.getFullYear() - born.getFullYear();
+    if (now.getMonth() < born.getMonth() || (now.getMonth() === born.getMonth() && now.getDate() < born.getDate())) age--;
+    return `${FMT.fullDate(value)} (${age} tahun)`;
+  }
   @Input() showAdditionalInformation = true;
   @Input() showEducationInformation = true;
   error = '';
