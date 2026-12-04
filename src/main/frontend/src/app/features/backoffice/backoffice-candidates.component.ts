@@ -6,6 +6,7 @@ import { CandidateProfileSectionsComponent } from '../../shared/candidate-profil
 import { BackofficeOverlayDirective } from '../../shared/backoffice-overlay.directive';
 import { BackofficeLayoutComponent } from '../../shared/backoffice-layout.component';
 import { BackofficeApiService } from '../../core/service/api/backoffice-api.service';
+import { whatsappLink } from '../../shared/whatsapp';
 import { FMT } from '../../shared/labels';
 import { IconComponent } from '../../shared/icon.component';
 import { PaginationComponent } from '../../shared/pagination.component';
@@ -145,13 +146,14 @@ type ColKey = 'name' | 'fungsi' | 'pengalaman' | 'lokasi' | 'review';
           <header class="drawer-head">
             @if (selected) {
               <div class="candidate-sheet">
-                <span class="avatar avatar-md">
-                  @if (pictureUrls[selected.id]) {
+                @if (pictureUrls[selected.id]) {
+                  <button type="button" class="avatar avatar-md avatar-btn" (click)="photoOpen = true" aria-label="Lihat foto kandidat">
                     <img [src]="pictureUrls[selected.id]" alt="">
-                  } @else {
-                    {{ fmt.initials(selected.fullName) }}
-                  }
-                </span>
+                    <span class="avatar-zoom" aria-hidden="true"><app-icon name="eye" [size]="18"></app-icon></span>
+                  </button>
+                } @else {
+                  <span class="avatar avatar-md">{{ fmt.initials(selected.fullName) }}</span>
+                }
                 <div>
                   <h2>{{ selected.fullName }}</h2>
                   <p>{{ selected.relatedJobPositions?.join(', ') || selected.jobPosition || 'Kandidat Talent Pool' }}</p>
@@ -170,6 +172,9 @@ type ColKey = 'name' | 'fungsi' | 'pengalaman' | 'lokasi' | 'review';
                 <button class="btn btn-secondary" (click)="api.viewCv(selected.id)" [disabled]="!selected.cvOriginalName"><app-icon name="eye" [size]="16"></app-icon> Lihat CV</button>
                 <button class="btn btn-secondary" (click)="showInterviewForm = !showInterviewForm" [attr.aria-expanded]="showInterviewForm"><app-icon name="calendar" [size]="16"></app-icon> Jadwalkan interview</button>
                 <a class="btn btn-ghost" [href]="'mailto:' + selected.email"><app-icon name="mail" [size]="16"></app-icon> Email</a>
+                @if (wa(selected.phone, selected.fullName); as link) {
+                  <a class="btn btn-ghost btn-wa" [href]="link" target="_blank" rel="noopener"><app-icon name="whatsapp" [size]="16"></app-icon> WhatsApp</a>
+                }
               </div>
               @if (showInterviewForm) {
                 <section class="drawer-section">
@@ -256,6 +261,12 @@ type ColKey = 'name' | 'fungsi' | 'pengalaman' | 'lokasi' | 'review';
           }
         </aside>
       </div>
+      @if (photoOpen && selected && pictureUrls[selected.id]) {
+        <div class="modal-backdrop photo-lightbox" (click)="photoOpen = false" role="dialog" aria-modal="true" aria-label="Foto kandidat">
+          <img [src]="pictureUrls[selected.id]" [alt]="'Foto ' + selected.fullName" (click)="$event.stopPropagation()">
+          <button type="button" class="icon-btn photo-lightbox-close" (click)="photoOpen = false" aria-label="Tutup"><app-icon name="x"></app-icon></button>
+        </div>
+      }
     }
     </app-backoffice-layout>
     `
@@ -265,6 +276,8 @@ export class BackofficeCandidatesComponent implements OnInit, OnDestroy {
   rows: any[] = [];
   jobs: any[] = [];
   pictureUrls: Record<string, string> = {};
+  photoOpen = false;
+  readonly wa = (phone: string, name?: string) => whatsappLink(phone, name ? `Halo ${name}, ` : undefined);
   q = '';
   loading = false;
   drawerOpen = false;
@@ -467,6 +480,7 @@ export class BackofficeCandidatesComponent implements OnInit, OnDestroy {
 
   closeDrawer(): void {
     this.drawerOpen = false;
+    this.photoOpen = false;
     this.selected = null;
     this.showInterviewForm = false;
   }

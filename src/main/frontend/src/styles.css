@@ -74,6 +74,9 @@ button:disabled { cursor: not-allowed; }
 .btn-secondary { background: var(--white); border-color: var(--line-strong); color: var(--ink); }
 .btn-secondary:hover:not(:disabled) { border-color: var(--ink-2); }
 .btn-ghost { background: transparent; color: var(--ink-2); padding: 0 12px; }
+.btn-wa { color: #13804a; }
+.btn-wa:hover { background: #e8f6ee; color: #0f6b3d; }
+.wa-link { color: #13804a; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .btn-ghost:hover:not(:disabled) { background: var(--surface); }
 .btn-danger { background: var(--white); border-color: #efc5c2; color: var(--negative); }
 .btn-danger:hover:not(:disabled) { background: var(--negative-bg); }

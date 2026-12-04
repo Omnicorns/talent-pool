@@ -1,6 +1,7 @@
 
 import { Component, Input } from '@angular/core';
 import { FMT } from './labels';
+import { whatsappLink } from './whatsapp';
 import { IconComponent } from './icon.component';
 import { TalentProfileDetailsComponent } from './talent-profile-details.component';
 
@@ -22,7 +23,7 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
               <h3>Kontak</h3>
               <dl class="facts two">
                 <div><dt>Email</dt><dd>{{ selected.email || '-' }}</dd></div>
-                <div><dt>WhatsApp</dt><dd>{{ selected.phone || '-' }}</dd></div>
+                <div><dt>WhatsApp</dt><dd>@if (waLink; as link) {<a class="wa-link" [href]="link" target="_blank" rel="noopener" title="Chat WhatsApp">{{ selected.phone }}</a>} @else { {{ selected.phone || '-' }} }</dd></div>
               </dl>
             </section>
             
@@ -134,4 +135,5 @@ import { TalentProfileDetailsComponent } from './talent-profile-details.componen
 export class CandidateProfileSectionsComponent {
   @Input({ required: true }) selected: any;
   readonly fmt = FMT;
+  get waLink(): string | null { return whatsappLink(this.selected?.phone); }
 }
