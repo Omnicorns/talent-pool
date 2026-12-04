@@ -1,11 +1,14 @@
 
-import { Component, ElementRef, HostListener, Input } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, Input, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TalentAuthService } from '../core/service/api/talent-auth.service';
 import { IconComponent } from './icon.component';
 import { Branding, DEFAULT_BRANDING, SiteContentService } from '../core/service/api/site-content.service';
 import { initials } from './labels';
 import { I18nService } from '../core/i18n/i18n.service';
+import { ProfilePhotoService } from '../core/service/profile-photo.service';
+import { scrollToSectionBelowHeader } from './scroll-to-section';
 
 @Component({
     selector: 'app-career-header',
@@ -13,12 +16,12 @@ import { I18nService } from '../core/i18n/i18n.service';
     template: `
     <header class="site-header">
       <div class="container">
-        <a routerLink="/" class="site-brand" aria-label="Beranda Sarinah Karier">
+        <a [routerLink]="homeLink" class="site-brand" aria-label="Beranda Sarinah Karier">
           <img [src]="b.partnerLogo" alt="Danantara Indonesia">
         </a>
     
         <nav id="site-navigation" class="site-nav" [class.open]="mobileMenuOpen" aria-label="Navigasi utama">
-          <a routerLink="/" [class.active]="active === 'home' && sectionActive === ''" (click)="goHome($event)">{{ b.header.navHome }}</a>
+          <a [routerLink]="homeLink" [class.active]="(active === 'home' || (auth.authenticated && active === 'portal')) && sectionActive === ''" (click)="goHome($event)">{{ b.header.navHome }}</a>
           <button type="button" [class.active]="sectionActive === 'life'" (click)="goToSection('life')">{{ b.header.navLife }}</button>
           <a routerLink="/open-positions" [class.active]="active === 'open'" (click)="mobileMenuOpen = false">{{ b.header.navOpen }}</a>
           <button type="button" [class.active]="sectionActive === 'faq'" (click)="goToSection('faq')">{{ b.header.navFaq }}</button>
@@ -43,8 +46,8 @@ import { I18nService } from '../core/i18n/i18n.service';
               <button type="button" class="account-chip" [attr.aria-expanded]="accountMenuOpen" aria-haspopup="menu"
                 aria-label="Menu akun" (click)="toggleAccountMenu(); mobileMenuOpen = false">
                 <span class="avatar">
-                  @if (profilePictureUrl) {
-                    <img [src]="profilePictureUrl" alt="">
+                  @if (photoUrl) {
+                    <img [src]="photoUrl" alt="">
                   } @else {
                     {{ userInitials }}
                   }
@@ -61,7 +64,7 @@ import { I18nService } from '../core/i18n/i18n.service';
                   <a routerLink="/portal" role="menuitem" class="menu-item" (click)="accountMenuOpen = false">
                     <app-icon name="users"></app-icon> Profil saya
                   </a>
-                  <a routerLink="/portal" fragment="my-applications" role="menuitem" class="menu-item" (click)="accountMenuOpen = false">
+                  <a routerLink="/portal" fragment="my-applications" role="menuitem" class="menu-item" (click)="goToApplications($event)">
                     <app-icon name="clipboard"></app-icon> Lamaran saya
                   </a>
                   <button type="button" role="menuitem" class="menu-item danger" (click)="logout()">
@@ -72,7 +75,7 @@ import { I18nService } from '../core/i18n/i18n.service';
             </div>
           }
     
-          <a routerLink="/" aria-label="Sarinah" class="site-brand">
+          <a [routerLink]="homeLink" aria-label="Sarinah" class="site-brand">
             <img class="sarinah-mark" [src]="b.brandLogo" alt="Sarinah">
           </a>
     
@@ -94,8 +97,29 @@ export class CareerHeaderComponent {
 
   b: Branding = DEFAULT_BRANDING;
 
+  /** Foto profil yang dimuat bersama (semua halaman), bila halaman tidak memberikannya sendiri. */
+  private sharedPhotoUrl: string | null = null;
+  private readonly photo = inject(ProfilePhotoService);
+
   constructor(public auth: TalentAuthService, public i18n: I18nService, private router: Router, private elementRef: ElementRef<HTMLElement>, site: SiteContentService) {
     site.branding().subscribe((branding) => (this.b = branding));
+    this.photo.url.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((url) => (this.sharedPhotoUrl = url));
+    if (auth.authenticated) this.photo.ensure();
+  }
+
+  get photoUrl(): string | null {
+    return this.profilePictureUrl || this.sharedPhotoUrl;
+  }
+
+  /** Menu Lamaran saya: dari halaman lain buka Profil saya di bagian lamaran; bila sudah di sana cukup scroll. */
+  goToApplications(event: Event): void {
+    this.accountMenuOpen = false;
+    const tree = this.router.parseUrl(this.router.url);
+    const onPortal = tree.root.children['primary']?.segments.map((s) => s.path).join('/') === 'portal';
+    if (onPortal && document.getElementById('my-applications')) {
+      event.preventDefault();
+      scrollToSectionBelowHeader('my-applications');
+    }
   }
 
   @HostListener('document:click', ['$event'])
@@ -109,7 +133,7 @@ export class CareerHeaderComponent {
   @HostListener('document:keydown.escape')
   closeMenusOnEscape(): void { this.accountMenuOpen = false; this.mobileMenuOpen = false; }
   toggleAccountMenu(): void { this.accountMenuOpen = !this.accountMenuOpen; }
-  logout(): void { this.accountMenuOpen = false; this.auth.logout(); }
+  logout(): void { this.accountMenuOpen = false; this.photo.clear(); this.auth.logout(); }
 
   /** Bagian landing yang sedang terlihat (scroll-spy); '' = paling atas. */
   private spy = '';
@@ -147,9 +171,16 @@ export class CareerHeaderComponent {
     });
   }
 
+  /** Kandidat yang masih login: beranda = Profil saya (atau lanjut isi data). */
+  get homeLink(): string {
+    if (!this.auth.authenticated) return '/';
+    return this.auth.session?.onboardingCompleted === false ? '/onboarding' : '/portal';
+  }
+
   goHome(event: Event): void {
     this.mobileMenuOpen = false;
     this.navToken++;
+    if (this.auth.authenticated) return;
     const tree = this.router.parseUrl(this.router.url);
     if (!tree.root.children['primary']?.segments.length) {
       event.preventDefault();
