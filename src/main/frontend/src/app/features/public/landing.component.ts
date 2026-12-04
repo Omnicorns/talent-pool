@@ -135,8 +135,9 @@ export class LandingComponent {
     // Tautan lama /#open-positions -> halaman lowongan tersendiri
     if (fragment === 'open-positions' || (typeof location !== 'undefined' && location.hash === '#open-positions')) {
       router.navigateByUrl('/open-positions', { replaceUrl: true });
-    } else if (auth.authenticated && !fragment) {
-      // Kandidat yang masih login langsung ke Profil saya (atau melanjutkan isi data). Menu Life at Sarinah dan FAQ tetap membuka landing.
+    } else if (auth.authenticated && !fragment && !router.currentNavigation()?.extras.state?.['showLanding']) {
+      // Kandidat yang masih login langsung ke Profil saya (atau melanjutkan isi data). Menu Life at Sarinah dan FAQ,
+      // serta tautan "Kembali ke beranda" (state showLanding), tetap membuka landing.
       router.navigateByUrl(this.talentPoolLink, { replaceUrl: true });
       return;
     }
