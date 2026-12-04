@@ -166,8 +166,10 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                       <p class="muted">Belum ada pendidikan formal yang ditambahkan.</p>
                     }
                     @if (educationDocuments.length || profile.cvOriginalName) {
-                      <p class="subhead">Dokumen Pendukung</p>
-                      <p class="doc-source-note">CV beserta dokumen dari bagian Pendidikan, Pelatihan, dan Kemampuan bahasa. Klik ikon pensil untuk mengganti file.</p>
+                      <div class="doc-head">
+                        <p class="subhead">Dokumen Pendukung</p>
+                        <p class="doc-source-note">CV beserta dokumen dari bagian Pendidikan, Pelatihan, dan Kemampuan bahasa. Klik ikon pensil untuk mengganti file.</p>
+                      </div>
                       <div class="doc-list">
                         <div class="doc doc-row">
                           <button type="button" class="doc-main" (click)="downloadCv()" [disabled]="!profile.cvOriginalName" aria-label="Unduh CV">

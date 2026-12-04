@@ -85,12 +85,13 @@ public class TalentProfileValidator {
         }
         Set<String> achievementKeys=new HashSet<>();
         for(var pr:d.projects()) {
-            require(!blank(pr.name()) && TalentProfileDetails.PROJECT_CATEGORIES.contains(Objects.toString(pr.category(),"")),"Nama dan kategori proyek wajib diisi.");
+            // Kategori boleh di luar daftar (pilihan Lainnya diketik sendiri); panjang dibatasi @Size di DTO.
+            require(!blank(pr.name()) && !blank(pr.category()),"Nama dan kategori proyek wajib diisi.");
             require(pr.startDate()==null || pr.endDate()==null || !pr.endDate().isBefore(pr.startDate()),"Tanggal selesai proyek tidak boleh sebelum tanggal mulai.");
             require(!blank(pr.key()) && achievementKeys.add("project:"+pr.key()),"Proyek tidak valid.");
         }
         for(var aw:d.awards()) {
-            require(!blank(aw.name()) && TalentProfileDetails.AWARD_CATEGORIES.contains(Objects.toString(aw.category(),"")) && TalentProfileDetails.AWARD_LEVELS.contains(Objects.toString(aw.level(),"")),"Nama, kategori, dan tingkat penghargaan wajib diisi.");
+            require(!blank(aw.name()) && !blank(aw.category()) && TalentProfileDetails.AWARD_LEVELS.contains(Objects.toString(aw.level(),"")),"Nama, kategori, dan tingkat penghargaan wajib diisi.");
             require(aw.achievementDate()==null || !aw.achievementDate().isAfter(LocalDate.now()),"Tanggal penghargaan tidak boleh di masa depan.");
             require(!blank(aw.key()) && achievementKeys.add("award:"+aw.key()),"Penghargaan tidak valid.");
         }

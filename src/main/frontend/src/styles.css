@@ -447,7 +447,10 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
 .doc-row .doc-main > .icon:first-child { color: var(--red); }
 .doc-link { font-size: 14px; margin-top: 6px; border: 0; background: none; padding: 0; cursor: pointer; }
 .doc-row .doc-main:disabled { cursor: default; }
-.doc-source-note { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+.doc-head { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; margin: 22px 0 8px; }
+.doc-head .subhead { margin: 0; flex: none; }
+.doc-source-note { font-size: 13px; color: var(--muted); margin: 0; flex: 1 1 320px; }
+.doc-head + .doc-list { margin-top: 8px; }
 .subhead { font-size: 14px; font-weight: 650; color: var(--ink-2); margin: 22px 0 8px; }
 
 .side-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px 22px; }
