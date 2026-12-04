@@ -112,4 +112,8 @@ export const EN_PORTAL: Record<string, string> = {
   'Tarik lamaran?': 'Withdraw application?', 'Ya, tarik lamaran': 'Yes, withdraw', 'Menarik…': 'Withdrawing…',
   'Apakah Anda yakin ingin menarik lamaran untuk posisi': 'Are you sure you want to withdraw your application for',
   '? Lamaran yang sudah ditarik tidak dapat dikembalikan, dan posisi ini tidak dapat dilamar lagi.': '? A withdrawn application cannot be restored, and you cannot apply for this position again.',
+  'Tahun pelatihan': 'Training year',
+  'Dokumen ini berasal dari unggahan di bagian Pendidikan, Pelatihan, dan Kemampuan bahasa. Klik ikon pensil untuk mengganti file di bagian asalnya.': 'These documents come from your uploads in the Education, Training, and Language skills sections. Click the pencil icon to replace a file in its section.',
+  'Kemampuan bahasa': 'Language skills', 'Ganti file': 'Replace file', 'Unduh {0}': 'Download {0}', 'Ganti {0}': 'Replace {0}',
+  '{0} · {1}': '{0} · {1}',
 };

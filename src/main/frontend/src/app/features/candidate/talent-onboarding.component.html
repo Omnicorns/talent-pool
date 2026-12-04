@@ -99,8 +99,18 @@
                   <label class="field">Institusi *<app-search-select source="campus" [popular]="options.institutions" label="Institusi" placeholder="Ketik nama kampus, mis. Universitas Indonesia" [(value)]="edu.institution"></app-search-select></label>
                   <label class="field">Jurusan *<app-search-select source="major" [popular]="options.majors" label="Jurusan" placeholder="Ketik nama jurusan / program studi" [(value)]="edu.major"></app-search-select></label>
                   <label class="field">IPK / nilai akhir *<input type="number" min="0" step="0.01" [ngModel]="edu.ipk" (ngModelChange)="edu.ipk = $event === null ? null : '' + $event" required></label>
-                  <label class="field">Tahun masuk *<input type="number" min="1900" [max]="currentYear" [(ngModel)]="edu.startYear" required></label>
-                  <label class="field">Tahun lulus *<input type="number" [min]="edu.startYear || 1900" [max]="currentYear" [(ngModel)]="edu.endYear" required></label>
+                  <label class="field">Tahun masuk *
+                    <select [(ngModel)]="edu.startYear" required>
+                      <option [ngValue]="null">Pilih tahun</option>
+                      @for (y of yearOptions; track y) { <option [ngValue]="y">{{ y }}</option> }
+                    </select>
+                  </label>
+                  <label class="field">Tahun lulus *
+                    <select [(ngModel)]="edu.endYear" required>
+                      <option [ngValue]="null">Pilih tahun</option>
+                      @for (y of yearOptions; track y) { <option [ngValue]="y" [disabled]="!!edu.startYear && y < edu.startYear">{{ y }}</option> }
+                    </select>
+                  </label>
                   <label class="file-field">Ijazah * <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Ijazah ' + (i + 1)" (change)="selectDocument($event, educationKey(edu, 'diploma'))"><small class="field-hint">{{ documentName(educationKey(edu, 'diploma')) || 'PDF, maksimal 2 MB' }}</small></label>
                   <label class="file-field">Transkrip nilai * <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Transkrip ' + (i + 1)" (change)="selectDocument($event, educationKey(edu, 'transcript'))"><small class="field-hint">{{ documentName(educationKey(edu, 'transcript')) || 'PDF, maksimal 2 MB' }}</small></label>
                 </div>
@@ -171,7 +181,12 @@
                     </label>
                     <label class="field">Nama pelatihan *<input [(ngModel)]="t.major" maxlength="200" placeholder="Contoh: Retail Merchandising Basics"></label>
                     <label class="field">Penyelenggara *<input [(ngModel)]="t.institution" maxlength="200" placeholder="Contoh: APRINDO"></label>
-                    <label class="field">Tahun *<input type="number" min="1900" [max]="currentYear" [ngModel]="t.startYear" (ngModelChange)="t.startYear = $event; t.endYear = $event"></label>
+                    <label class="field">Tahun pelatihan *
+                      <select [ngModel]="t.startYear" (ngModelChange)="t.startYear = $event; t.endYear = $event">
+                        <option [ngValue]="null">Pilih tahun</option>
+                        @for (y of yearOptions; track y) { <option [ngValue]="y">{{ y }}</option> }
+                      </select>
+                    </label>
                     <label class="file-field span-2">Upload sertifikat pelatihan <span class="opt">(opsional)</span> <input type="file" accept=".pdf,application/pdf" [attr.aria-label]="'Upload sertifikat pelatihan ' + (i + 1)" (change)="selectDocument($event, educationKey(t, 'certificate'))"><small class="field-hint">{{ documentName(educationKey(t, 'certificate')) || 'PDF, maksimal 2 MB' }}</small></label>
                   </div>
                 </article>

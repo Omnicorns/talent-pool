@@ -9,7 +9,7 @@ import { FMT } from '../../shared/labels';
 import { IconComponent } from '../../shared/icon.component';
 import { TALENT_OPTIONS } from '../../shared/talent-options';
 import { CandidateProfileSectionsComponent } from '../../shared/candidate-profile-sections.component';
-import { RichTextComponent } from '../../shared/rich-text.component';
+import { RichTextComponent, emptySections } from '../../shared/rich-text.component';
 import { PaginationComponent } from '../../shared/pagination.component';
 import { ColumnFilterComponent, SortDir } from '../../shared/column-filter.component';
 
@@ -608,6 +608,12 @@ export class BackofficeJobListingsComponent implements OnInit {
 
     if (!this.form.openings || Number(this.form.openings) < 1) {
       this.error = 'Jumlah kebutuhan minimal 1 orang.';
+      return;
+    }
+
+    const empty = emptySections(this.form.description || '');
+    if (empty.length) {
+      this.error = `Sub-judul ${empty.map((h) => '"' + h + '"').join(', ')} di deskripsi belum ada isinya. Isi poinnya atau hapus sub-judulnya.`;
       return;
     }
 

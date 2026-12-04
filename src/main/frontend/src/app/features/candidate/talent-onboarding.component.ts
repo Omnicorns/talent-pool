@@ -26,7 +26,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   profile!:CandidateProfile; details!:TalentProfileDetails; options=TALENT_OPTIONS;
   draft!:OnboardingDraft; draftRestored=false; private autosaveTimer:ReturnType<typeof setInterval>|null=null; private lastSig=''; private lastFileSig=''; private draftReady=false;
   step=1; saving=false; editing=false; error=''; returnUrl='/portal';
-  today=new Date().toLocaleDateString('en-CA'); currentYear=new Date().getFullYear();
+  today=new Date().toLocaleDateString('en-CA'); currentYear=new Date().getFullYear(); readonly yearOptions:number[]=Array.from({length:this.currentYear-1960+1},(_,i)=>this.currentYear-i);
   cvFile:File|null=null; profilePicture:File|null=null; profilePicturePreviewUrl:string|null=null; portfolioFiles:File[]=[]; supportingUploads:SupportingUpload[]=[];
   portfolioLinks=[{title:'Portfolio',url:''}]; postalRegions:string[]=[]; postalLoading=false; postalError='';
   steps=['Data Diri','Pendidikan','Pengalaman Kerja','Organisasi','Pelatihan & Sertifikasi','Info Tambahan','Dokumen'];

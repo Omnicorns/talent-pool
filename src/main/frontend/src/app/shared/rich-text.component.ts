@@ -11,6 +11,9 @@ type Block = { kind: 'h' | 'p'; text: string } | { kind: 'ul' | 'ol'; items: str
     selector: 'app-rich-text',
     imports: [],
     template: `
+    @if (!blocks.length && fallback) {
+      <p class="rt-p">{{ fallback }}</p>
+    }
     @for (b of blocks; track b) {
       @switch (b.kind) {
         @case ('h') {
@@ -45,6 +48,8 @@ export class RichTextComponent {
   blocks: Block[] = [];
 
   @Input() set text(value: string | null | undefined) { this.blocks = parse(value || ''); }
+  /** Teks pengganti bila deskripsi kosong (atau hanya berisi sub-judul template tanpa isi). */
+  @Input() fallback = '';
 }
 
 export function parse(raw: string): Block[] {
@@ -54,6 +59,8 @@ export function parse(raw: string): Block[] {
   const flush = () => { list = null; };
   for (const line of lines) {
     if (!line) { flush(); continue; }
+    // Penanda daftar tanpa isi dari template ("-", "1.") diabaikan.
+    if (/^([-•*–]|\d{1,2}[.)])$/.test(line)) continue;
     const num = /^\d{1,2}[.)]\s+(.*)$/.exec(line);
     const dot = /^[-•*–]\s+(.*)$/.exec(line);
     if (num || dot) {
@@ -65,5 +72,25 @@ export function parse(raw: string): Block[] {
     flush();
     out.push(/^[^.!?]{2,70}:$/.test(line) ? { kind: 'h', text: line.slice(0, -1) } : { kind: 'p', text: line });
   }
-  return out;
+  // Sub-judul yang tidak punya isi di bawahnya tidak ditampilkan.
+  return out.filter((b, i) => b.kind !== 'h' || (i + 1 < out.length && out[i + 1].kind !== 'h'));
+}
+
+/** Sub-judul (mis. dari template) yang belum punya isi di bawahnya. */
+export function emptySections(raw: string): string[] {
+  const empty: string[] = [];
+  let heading: string | null = null;
+  let filled = false;
+  for (const line of raw.replace(/\r/g, '').split('\n').map((l) => l.trim())) {
+    if (!line || /^([-•*–]|\d{1,2}[.)])$/.test(line)) continue;
+    if (/^[^.!?]{2,70}:$/.test(line)) {
+      if (heading && !filled) empty.push(heading);
+      heading = line.slice(0, -1);
+      filled = false;
+    } else {
+      filled = true;
+    }
+  }
+  if (heading && !filled) empty.push(heading);
+  return empty;
 }
