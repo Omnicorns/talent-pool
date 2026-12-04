@@ -45,6 +45,14 @@ class TalentProfileReferenceTest {
         mapper.apply(c,request);var response=mapper.toDetail(c);assertThat(response.identityNumber()).startsWith("00");assertThat(response.profileDetails().socialUsername()).isEqualTo("@test");assertThat(response.educations().get(0).clientKey()).isEqualTo("edu-1");assertThat(json.write(response)).doesNotContain("storedPath");
     }
     @Test void documentsOwnedByJwtCandidateCannotBeReadByAnotherCandidate(){Candidate c=candidate(),other=new Candidate();CandidateRepository repo=mock(CandidateRepository.class);UUID otherId=UUID.randomUUID();when(repo.findById(otherId)).thenReturn(Optional.of(other));var service=new SupportingDocumentService(repo,storage,json);assertThatThrownBy(()->service.load(otherId,"education:edu-1:diploma")).isInstanceOf(ResourceNotFoundException.class);}
+    @Test void customProjectAndAwardCategoriesAreAccepted() throws Exception {
+        Candidate c=candidate();var mapper=JsonMapper.builder().build();
+        var node=(tools.jackson.databind.node.ObjectNode)mapper.readTree(c.getProfileDetails());
+        node.set("projects",mapper.readTree("[{\"key\":\"p-1\",\"name\":\"Aplikasi Koperasi\",\"category\":\"Proyek Komunitas\"}]"));
+        node.set("awards",mapper.readTree("[{\"key\":\"a-1\",\"name\":\"Juara 1\",\"category\":\"Lomba Desain\",\"level\":\"National\"}]"));
+        c.setProfileDetails(mapper.writeValueAsString(node));
+        assertThatCode(()->new TalentProfileValidator(json,new PostalCodeService()).validate(c)).doesNotThrowAnyException();
+    }
     @Test void removedDocumentKeyDropsOnlyThatDocument(){Candidate c=candidate();CandidateRepository repo=mock(CandidateRepository.class);when(repo.findById(c.getId())).thenReturn(Optional.of(c));var service=new SupportingDocumentService(repo,storage,json);service.attach(c.getId(),List.of(),List.of(),List.of("language:lang-1:certificate"));assertThat(SupportingDocumentService.documents(c,json)).extracting(SupportingDocumentService.StoredDocument::key).containsExactly("education:edu-1:diploma","education:edu-1:transcript");}
     @Test void rejectsMalformedRemovedDocumentKey(){var service=new SupportingDocumentService(mock(CandidateRepository.class),storage,json);assertThatThrownBy(()->service.validateRemovals(List.of("../etc/passwd"))).isInstanceOf(BadRequestException.class);}
     @Test void rejectsUnknownDocumentOwnerBeforeWritingFiles(){Candidate c=candidate();CandidateRepository repo=mock(CandidateRepository.class);when(repo.findById(c.getId())).thenReturn(Optional.of(c));var service=new SupportingDocumentService(repo,storage,json);assertThatThrownBy(()->service.attach(c.getId(),List.of("education:unknown:diploma"),List.of(pdf("a.pdf")))).isInstanceOf(BadRequestException.class);}

@@ -1,6 +1,7 @@
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DocFileComponent } from './doc-file.component';
+import { ChoiceFieldComponent } from './choice-field.component';
 import { FormsModule } from '@angular/forms';
 import { AwardItem, ProjectItem, TalentProfileDetails } from '../core/models/talent.models';
 import { IconComponent } from './icon.component';
@@ -12,12 +13,12 @@ const MAX_ITEMS = 20;
 /** Pemeriksaan My Achievements (opsional): bila ada item, nama dan kategori wajib terisi. Mengembalikan pesan galat atau ''. */
 export function achievementsError(details: TalentProfileDetails | null | undefined, today: string): string {
   for (const p of details?.projects || []) {
-    if (!p.name?.trim() || !p.category) return 'Nama dan kategori proyek wajib diisi, atau hapus proyek yang kosong.';
+    if (!p.name?.trim() || !p.category?.trim()) return 'Nama dan kategori proyek wajib diisi, atau hapus proyek yang kosong.';
     if (p.startDate && p.endDate && p.endDate < p.startDate) return 'Tanggal selesai proyek tidak boleh sebelum tanggal mulai.';
     if (wordCount(p.description) > 80) return 'Deskripsi proyek maksimal 80 kata.';
   }
   for (const a of details?.awards || []) {
-    if (!a.name?.trim() || !a.category || !a.level) return 'Nama, kategori, dan tingkat penghargaan wajib diisi, atau hapus penghargaan yang kosong.';
+    if (!a.name?.trim() || !a.category?.trim() || !a.level) return 'Nama, kategori, dan tingkat penghargaan wajib diisi, atau hapus penghargaan yang kosong.';
     if (a.achievementDate && a.achievementDate > today) return 'Tanggal penghargaan tidak boleh di masa depan.';
     if (wordCount(a.description) > 80) return 'Deskripsi penghargaan maksimal 80 kata.';
   }
@@ -30,7 +31,7 @@ export const awardDocKey = (a: { key?: string | null }) => `award:${a.key}:proof
 /** "My Achievements": tab Projects dan Awards, tiap item berisi kategori pilihan dan lampiran (PDF). */
 @Component({
     selector: 'app-achievements-editor',
-    imports: [FormsModule, IconComponent, WordLimitDirective, DocFileComponent],
+    imports: [FormsModule, IconComponent, WordLimitDirective, DocFileComponent, ChoiceFieldComponent],
     template: `
     <section class="ach" aria-labelledby="ach-title">
       <header class="ach-head">
@@ -62,9 +63,7 @@ export const awardDocKey = (a: { key?: string | null }) => `award:${a.key}:proof
               <div class="form-grid">
                 <label class="field span-2">Nama proyek *<input [(ngModel)]="p.name" maxlength="200" [name]="'pn' + i" placeholder="Contoh: Sistem Inventori Koperasi Kampus"></label>
                 <label class="field">Kategori proyek *
-                  <select [(ngModel)]="p.category" [name]="'pc' + i"><option value="">Pilih kategori</option>@for (c of options.projectCategories; track c) {
-                  <option [value]="c">{{ c }}</option>
-                }</select>
+                  <app-choice-field [options]="options.projectCategories" label="Kategori proyek" [(value)]="p.category"></app-choice-field>
               </label>
               <label class="field">Peran / posisi<input [(ngModel)]="p.role" maxlength="200" [name]="'pr' + i" placeholder="Contoh: Ketua tim"></label>
               <label class="field span-2">Organisasi / institusi<input [(ngModel)]="p.organization" maxlength="200" [name]="'po' + i" placeholder="Contoh: Universitas Indonesia"></label>
@@ -101,9 +100,7 @@ export const awardDocKey = (a: { key?: string | null }) => `award:${a.key}:proof
             <div class="form-grid">
               <label class="field span-2">Nama penghargaan *<input [(ngModel)]="a.name" maxlength="200" [name]="'an' + i" placeholder="Contoh: Juara 1 Lomba Business Case"></label>
               <label class="field">Kategori penghargaan *
-                <select [(ngModel)]="a.category" [name]="'ac' + i"><option value="">Pilih kategori</option>@for (c of options.awardCategories; track c) {
-                <option [value]="c">{{ c }}</option>
-              }</select>
+                <app-choice-field [options]="options.awardCategories" label="Kategori penghargaan" [(value)]="a.category"></app-choice-field>
             </label>
             <label class="field">Tingkat pencapaian *
               <select [(ngModel)]="a.level" [name]="'al' + i"><option value="">Pilih tingkat</option>@for (l of options.awardLevels; track l) {
