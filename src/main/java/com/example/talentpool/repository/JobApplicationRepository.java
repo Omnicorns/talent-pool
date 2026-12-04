@@ -26,6 +26,10 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     @Query("select a.stage, count(a) from JobApplication a group by a.stage")
     List<Object[]> countGroupedByStage();
 
+    @Query("select a from JobApplication a join fetch a.jobListing where a.appliedAt >= :from and a.appliedAt < :to")
+    List<JobApplication> findAppliedBetween(@org.springframework.data.repository.query.Param("from") java.time.Instant from,
+                                           @org.springframework.data.repository.query.Param("to") java.time.Instant to);
+
     @Query("select count(distinct a.candidate.id) from JobApplication a")
     long countDistinctCandidates();
 

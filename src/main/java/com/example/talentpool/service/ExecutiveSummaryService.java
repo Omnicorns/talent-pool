@@ -8,6 +8,11 @@ import com.example.talentpool.dto.ExecutiveSummaryResponse.PotentialCandidate;
 import com.example.talentpool.repository.CandidateRepository;
 import com.example.talentpool.repository.JobApplicationRepository;
 import com.example.talentpool.repository.RecruitmentSettingRepository;
+import com.example.talentpool.repository.JobListingRepository;
+import com.example.talentpool.domain.JobApplication;
+import com.example.talentpool.domain.JobListing;
+import com.example.talentpool.domain.JobListingStatus;
+import com.example.talentpool.dto.AnnualSummaryResponse;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -20,6 +25,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Stream;
 
 @Service
 public class ExecutiveSummaryService {
@@ -30,17 +42,82 @@ public class ExecutiveSummaryService {
     private final JobApplicationRepository applications;
     private final RecruitmentSettingRepository settings;
     private final InterviewService interviews;
+    private final JobListingRepository jobs;
 
     public ExecutiveSummaryService(
             CandidateRepository candidates,
             JobApplicationRepository applications,
             RecruitmentSettingRepository settings,
-            InterviewService interviews
+            InterviewService interviews,
+            JobListingRepository jobs
     ) {
         this.candidates = candidates;
         this.applications = applications;
         this.settings = settings;
         this.interviews = interviews;
+        this.jobs = jobs;
+    }
+
+    /**
+     * Rekap satu tahun: kandidat talent pool baru, lowongan yang dibuka (bukan draf) dan jumlah posisinya,
+     * pelamar, diterima, serta tren per bulan. jobIds (opsional) membatasi angka lowongan dan pelamar.
+     */
+    @Transactional
+    public AnnualSummaryResponse annual(Integer requestedYear, Collection<UUID> jobIds) {
+        ZoneId zone = configuredZone();
+        int currentYear = java.time.Year.now(zone).getValue();
+        int firstYear = Stream.of(candidates.findFirstCreatedAt(), jobs.findFirstCreatedAt())
+                .filter(Objects::nonNull)
+                .map(i -> i.atZone(zone).getYear())
+                .min(Integer::compare)
+                .orElse(currentYear);
+        firstYear = Math.min(firstYear, currentYear);
+        int year = requestedYear == null ? currentYear : Math.max(firstYear, Math.min(currentYear, requestedYear));
+        List<Integer> years = new ArrayList<>();
+        for (int y = currentYear; y >= firstYear; y--) years.add(y);
+
+        Instant from = YearMonth.of(year, 1).atDay(1).atStartOfDay(zone).toInstant();
+        Instant to = YearMonth.of(year + 1, 1).atDay(1).atStartOfDay(zone).toInstant();
+        Set<UUID> selected = jobIds == null ? Set.of() : new HashSet<>(jobIds);
+
+        // Lowongan yang dibuat pada tahun itu dan sudah pernah dibuka (bukan draf).
+        List<JobListing> yearJobs = jobs.findAll().stream()
+                .filter(j -> j.getCreatedAt() != null && !j.getCreatedAt().isBefore(from) && j.getCreatedAt().isBefore(to))
+                .filter(j -> j.getStatus() != JobListingStatus.DRAFT)
+                .sorted(Comparator.comparing(j -> Objects.toString(j.getTitle(), "").toLowerCase()))
+                .toList();
+        List<AnnualSummaryResponse.JobOption> options = yearJobs.stream()
+                .map(j -> new AnnualSummaryResponse.JobOption(j.getId(), j.getTitle(), j.getDepartment(), j.getStatus().name(), j.getOpenings()))
+                .toList();
+        List<JobListing> countedJobs = selected.isEmpty() ? yearJobs
+                : yearJobs.stream().filter(j -> selected.contains(j.getId())).toList();
+
+        List<JobApplication> apps = applications.findAppliedBetween(from, to).stream()
+                .filter(a -> selected.isEmpty() || (a.getJobListing() != null && selected.contains(a.getJobListing().getId())))
+                .toList();
+        List<Instant> newCandidates = candidates.findCreatedAtBetween(from, to);
+
+        long[] candidatesPerMonth = new long[12];
+        long[] applicationsPerMonth = new long[12];
+        newCandidates.forEach(i -> { if (i != null) candidatesPerMonth[i.atZone(zone).getMonthValue() - 1]++; });
+        apps.forEach(a -> { if (a.getAppliedAt() != null) applicationsPerMonth[a.getAppliedAt().atZone(zone).getMonthValue() - 1]++; });
+        List<AnnualSummaryResponse.MonthPoint> monthly = new ArrayList<>();
+        for (int m = 0; m < 12; m++) {
+            monthly.add(new AnnualSummaryResponse.MonthPoint(YearMonth.of(year, m + 1).toString(), candidatesPerMonth[m], applicationsPerMonth[m]));
+        }
+
+        return new AnnualSummaryResponse(
+                year,
+                years,
+                options,
+                newCandidates.size(),
+                countedJobs.size(),
+                countedJobs.stream().mapToLong(JobListing::getOpenings).sum(),
+                apps.stream().map(a -> a.getCandidate().getId()).distinct().count(),
+                apps.size(),
+                apps.stream().filter(a -> a.getStage() == HiringStage.HIRED).count(),
+                monthly
+        );
     }
 
     @Transactional
