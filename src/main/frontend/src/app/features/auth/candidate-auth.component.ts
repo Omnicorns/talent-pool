@@ -8,6 +8,7 @@ import { Branding, DEFAULT_BRANDING, SiteContentService } from '../../core/servi
 import { PasswordMeterComponent } from '../../shared/password-meter.component';
 import { checkPassword, generatePassword } from '../../shared/password-policy';
 import { IconComponent } from '../../shared/icon.component';
+import { highlightRequired } from '../../shared/required-fields';
 
 @Component({
     selector: 'app-candidate-auth',
@@ -63,10 +64,10 @@ import { IconComponent } from '../../shared/icon.component';
             }
             @if (mode === 'login') {
               <form class="form-stack" (ngSubmit)="login()">
-                <label class="field">Email
+                <label class="field" data-required>Email
                   <span class="lead-field"><app-icon name="mail" [size]="18"></app-icon><input type="email" [(ngModel)]="email" name="email" autocomplete="email" placeholder="nama@email.com" required></span>
                 </label>
-                <label class="field">Password
+                <label class="field" data-required>Password
                   <span class="password-field lead-field"><app-icon name="shield" [size]="18"></app-icon>
                   <input [type]="showPassword ? 'text' : 'password'" placeholder="Masukkan password" [(ngModel)]="password" name="password" autocomplete="current-password" minlength="8" required>
                   <button type="button" class="icon-btn" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Sembunyikan password' : 'Tampilkan password'">
@@ -80,18 +81,18 @@ import { IconComponent } from '../../shared/icon.component';
           }
           @if (mode === 'register') {
             <form class="form-stack" (ngSubmit)="requestRegister()">
-              <label class="field">Nama lengkap
+              <label class="field" data-required>Nama lengkap
                 <span class="lead-field"><app-icon name="users" [size]="18"></app-icon><input [(ngModel)]="fullName" name="fullName" autocomplete="name" placeholder="Masukkan nama lengkap Anda" required></span>
               </label>
               <div class="form-grid">
-                <label class="field">Email
+                <label class="field" data-required>Email
                   <span class="lead-field"><app-icon name="mail" [size]="18"></app-icon><input type="email" [(ngModel)]="email" name="registerEmail" autocomplete="email" placeholder="nama@email.com" required></span>
                 </label>
-                <label class="field">Nomor WhatsApp
+                <label class="field" data-required>Nomor WhatsApp
                   <span class="lead-field"><app-icon name="phone" [size]="18"></app-icon><input type="tel" [(ngModel)]="phone" name="phone" autocomplete="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" required></span>
                 </label>
               </div>
-              <label class="field">Password
+              <label class="field" data-required>Password
                 <span class="password-field lead-field"><app-icon name="shield" [size]="18"></app-icon>
                 <input [type]="showPassword ? 'text' : 'password'" placeholder="Buat password yang unik" [(ngModel)]="password" name="registerPassword" autocomplete="new-password" minlength="10" maxlength="72" required>
                 <button type="button" class="icon-btn" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Sembunyikan password' : 'Tampilkan password'">
@@ -101,7 +102,7 @@ import { IconComponent } from '../../shared/icon.component';
               <app-password-meter [password]="password" [email]="email" [fullName]="fullName"></app-password-meter>
               <button type="button" class="btn btn-secondary btn-sm pw-generate" (click)="suggestPassword()">Buat password acak yang kuat</button>
             </label>
-            <label class="field">Konfirmasi password
+            <label class="field" data-required>Konfirmasi password
               <span class="password-field lead-field"><app-icon name="shield" [size]="18"></app-icon>
               <input [type]="showConfirm ? 'text' : 'password'" placeholder="Ketik ulang password" [(ngModel)]="confirmPassword" name="confirmRegisterPassword" autocomplete="new-password" maxlength="72" required [attr.aria-invalid]="confirmPassword && confirmPassword !== password ? 'true' : null">
               <button type="button" class="icon-btn" (click)="showConfirm = !showConfirm" [attr.aria-label]="showConfirm ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'">
@@ -288,6 +289,11 @@ export class CandidateAuthComponent implements OnDestroy {
     this.error = '';
     this.info = '';
     this.unverifiedEmail = '';
+    if (!this.email.trim() || !this.password) {
+      this.error = 'Email dan password wajib diisi.';
+      highlightRequired(document.querySelector<HTMLElement>('form'));
+      return;
+    }
     this.loading = true;
     this.auth.login(this.email.trim().toLowerCase(), this.password).subscribe({
       next: (session) => {
@@ -320,8 +326,9 @@ export class CandidateAuthComponent implements OnDestroy {
   requestRegister(): void {
     this.error = '';
 
-    if (!this.fullName.trim() || !this.email.trim() || !this.phone.trim() || !this.password) {
+    if (!this.fullName.trim() || !this.email.trim() || !this.phone.trim() || !this.password || !this.confirmPassword) {
       this.error = 'Nama lengkap, email, WhatsApp, dan password wajib diisi.';
+      highlightRequired(document.querySelector<HTMLElement>('.auth-panel form, form'));
       return;
     }
 

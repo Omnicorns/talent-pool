@@ -22,6 +22,7 @@ import { cleanSocial, socialError } from '../../shared/social-accounts';
 import { ImageCropDialogComponent } from '../../shared/image-crop-dialog.component';
 import { DocFileComponent } from '../../shared/doc-file.component';
 import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-preview-dialog.component';
+import { clearRequired, highlightRequired } from '../../shared/required-fields';
 @Component({
     selector: 'app-talent-onboarding', imports: [FormsModule, RouterLink, ChoiceFieldComponent, TagSelectComponent, IconComponent, SearchSelectComponent, WordLimitDirective, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ImageCropDialogComponent, DocFileComponent, FilePreviewDialogComponent], templateUrl: './talent-onboarding.component.html'
 })
@@ -159,7 +160,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   selectDocument(event:Event,key:string):void{const file=this.selected(event,['pdf'],2);if(file){this.supportingUploads=this.supportingUploads.filter(u=>u.key!==key);this.supportingUploads.push({key,file});}}
   goToCompletedStep(target:number):void{if(target<this.step){this.step=target;this.error='';}}
   previous():void{this.error='';this.step=Math.max(1,this.step-1);}
-  next():void{this.error=this.validateStep(this.step);if(!this.error)this.step=Math.min(7,this.step+1);}
+  next():void{this.error=this.validateStep(this.step);const form=document.querySelector<HTMLElement>('.onboard-card');if(this.error){highlightRequired(form);return;}clearRequired(form);this.step=Math.min(7,this.step+1);}
   private text(value:unknown):boolean{return typeof value==='string' && !!value.trim();}
   private number(value:unknown):boolean{return value!==null && value!==undefined && value!=='' && Number.isFinite(Number(value)) && Number(value)>=0;}
   private url(value:string):boolean{try{return ['http:','https:'].includes(new URL(value).protocol);}catch{return false;}}
@@ -213,7 +214,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   /** Judul tautan tidak lagi diisi pengguna; dipakai nama situsnya agar tetap terbaca di back office. */
   private linkTitle(url:string):string{try{return new URL(url).hostname.replace(/^www\./,'').slice(0,200)||'Portofolio';}catch{return 'Portofolio';}}
   finish():void {
-    if(this.saving)return;for(let step=1;step<=7;step++){const error=this.validateStep(step);if(error){this.step=step;this.error=error;return;}}
+    if(this.saving)return;for(let step=1;step<=7;step++){const error=this.validateStep(step);if(error){this.step=step;this.error=error;setTimeout(()=>highlightRequired(document.querySelector<HTMLElement>('.onboard-card')));return;}}
     this.error='';this.saving=true;this.profile.portfolios=[...this.profile.portfolios.filter(p=>p.type!=='LINK'),...this.portfolioLinks.filter(p=>p.url.trim()).map(p=>({type:'LINK',title:this.linkTitle(p.url.trim()),url:p.url.trim()}))];
     this.profile.tools=Array.from(new Set(this.profile.workExperiences.flatMap(exp=>this.workDetails(exp).tools))).slice(0,20);
     this.profile.relatedIndustries=Array.from(new Set(this.profile.workExperiences.map(exp=>this.workDetails(exp).industry))).slice(0,3);

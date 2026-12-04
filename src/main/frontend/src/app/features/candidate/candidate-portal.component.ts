@@ -26,6 +26,7 @@ import { ChangePasswordDialogComponent } from '../../shared/change-password-dial
 import { ImageCropDialogComponent } from '../../shared/image-crop-dialog.component';
 import { DocFileComponent } from '../../shared/doc-file.component';
 import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-preview-dialog.component';
+import { clearRequired, highlightRequired } from '../../shared/required-fields';
 import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
 
 type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
@@ -478,9 +479,9 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                       }
                     </div>
                   </div>
-                  <label class="field">Nama lengkap<input [(ngModel)]="profile.fullName"></label>
+                  <label class="field">Nama lengkap <span class="req" aria-hidden="true">*</span><input [(ngModel)]="profile.fullName"></label>
                   <label class="field">Email<input [ngModel]="profile.email" disabled><small>Email dipakai untuk masuk dan tidak dapat diubah.</small></label>
-                  <label class="field">Nomor WhatsApp<input type="tel" [(ngModel)]="profile.phone"></label>
+                  <label class="field">Nomor WhatsApp <span class="req" aria-hidden="true">*</span><input type="tel" [(ngModel)]="profile.phone"></label>
                 </div>
               }
               @if (drawerSection === 'personal') {
@@ -493,7 +494,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                   (postalCodeChange)="setDetail('postalCode', $event)" (regionChange)="setDetail('region', $event)"></app-postal-region-field>
                   <label class="check"><input type="checkbox" [(ngModel)]="profile.sameAsCitizenIdAddress"> Alamat domisili sama dengan alamat KTP</label>
                   @if (!profile.sameAsCitizenIdAddress) {
-                    <label class="field">Alamat domisili<textarea rows="3" [(ngModel)]="profile.residentialAddress" [wordLimit]="40"></textarea></label>
+                    <label class="field">Alamat domisili <span class="req" aria-hidden="true">*</span><textarea rows="3" [(ngModel)]="profile.residentialAddress" [wordLimit]="40"></textarea></label>
                   }
                   @if (!profile.sameAsCitizenIdAddress) {
                     <app-postal-region-field codeLabel="Kode pos domisili" regionLabel="Kelurahan, kecamatan, kota domisili"
@@ -505,7 +506,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
               }
               @if (drawerSection === 'interest') {
                 <div class="form-stack">
-                  <label class="field">Fungsi yang diminati<app-tag-select [options]="options.functions" label="Fungsi" [limit]="3" [(value)]="profile.jobInterests"></app-tag-select><small>Pilih maksimal 3 fungsi.</small></label>
+                  <label class="field">Fungsi yang diminati <span class="req" aria-hidden="true">*</span><app-tag-select [options]="options.functions" label="Fungsi" [limit]="3" [(value)]="profile.jobInterests"></app-tag-select><small>Pilih maksimal 3 fungsi.</small></label>
                 </div>
               }
               @if (drawerSection === 'cv') {
@@ -532,64 +533,64 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
               }
               @if (drawerSection === 'experience' && editExperience) {
                 <div class="form-stack">
-                  <label class="field">Posisi<input [(ngModel)]="editExperience.position"></label>
-                  <label class="field">Perusahaan<input [(ngModel)]="editExperience.companyName"></label>
+                  <label class="field">Posisi <span class="req" aria-hidden="true">*</span><input [(ngModel)]="editExperience.position"></label>
+                  <label class="field">Perusahaan <span class="req" aria-hidden="true">*</span><input [(ngModel)]="editExperience.companyName"></label>
                   <div class="form-grid">
-                    <label class="field">Status kepegawaian<app-choice-field [options]="options.employmentTypes" [allowOther]="false" label="Status kepegawaian" [(value)]="expDetails.employmentType"></app-choice-field></label>
-                    <label class="field">Industri<app-choice-field [options]="options.industries" label="Industri" [(value)]="expDetails.industry"></app-choice-field></label>
+                    <label class="field">Status kepegawaian <span class="req" aria-hidden="true">*</span><app-choice-field [options]="options.employmentTypes" [allowOther]="false" label="Status kepegawaian" [(value)]="expDetails.employmentType"></app-choice-field></label>
+                    <label class="field">Industri <span class="req" aria-hidden="true">*</span><app-choice-field [options]="options.industries" label="Industri" [(value)]="expDetails.industry"></app-choice-field></label>
                   </div>
                   <fieldset class="period">
                     <legend>Periode kerja</legend>
                     <label class="switch-row"><input type="checkbox" class="switch" role="switch" [(ngModel)]="editExperience.currentJob" (ngModelChange)="$event && (editExperience.endDate = null)"> Saya masih bekerja di sini</label>
                     <div class="form-grid">
-                      <label class="field">Mulai bekerja<input type="month" [ngModel]="editExperience.startDate?.slice(0, 7)" (ngModelChange)="editExperience.startDate = $event ? $event + '-01' : ''" [max]="thisMonth"></label>
+                      <label class="field">Mulai bekerja <span class="req" aria-hidden="true">*</span><input type="month" [ngModel]="editExperience.startDate?.slice(0, 7)" (ngModelChange)="editExperience.startDate = $event ? $event + '-01' : ''" [max]="thisMonth"></label>
                       @if (editExperience.currentJob) {
                         <div class="field">Selesai bekerja<span class="period-now">Sekarang (masih bekerja)</span></div>
                       } @else {
-                        <label class="field">Selesai bekerja<input type="month" [ngModel]="editExperience.endDate?.slice(0, 7)" (ngModelChange)="editExperience.endDate = $event ? $event + '-01' : null" [min]="editExperience.startDate?.slice(0, 7) || null" [max]="thisMonth"></label>
+                        <label class="field">Selesai bekerja <span class="req" aria-hidden="true">*</span><input type="month" [ngModel]="editExperience.endDate?.slice(0, 7)" (ngModelChange)="editExperience.endDate = $event ? $event + '-01' : null" [min]="editExperience.startDate?.slice(0, 7) || null" [max]="thisMonth"></label>
                       }
                     </div>
                   </fieldset>
-                  <label class="field">Tugas dan pencapaian<textarea rows="5" [(ngModel)]="editExperience.description" [wordLimit]="120"></textarea></label>
-                  <label class="field">Keahlian<app-tag-select [options]="options.skills" label="Keahlian" [(value)]="expDetails.skills"></app-tag-select></label>
-                  <label class="field">Tools<app-tag-select [options]="options.tools" label="Tools" [(value)]="expDetails.tools"></app-tag-select></label>
+                  <label class="field">Tugas dan pencapaian <span class="req" aria-hidden="true">*</span><textarea rows="5" [(ngModel)]="editExperience.description" [wordLimit]="120"></textarea></label>
+                  <label class="field">Keahlian <span class="req" aria-hidden="true">*</span><app-tag-select [options]="options.skills" label="Keahlian" [(value)]="expDetails.skills"></app-tag-select></label>
+                  <label class="field">Tools <span class="req" aria-hidden="true">*</span><app-tag-select [options]="options.tools" label="Tools" [(value)]="expDetails.tools"></app-tag-select></label>
                   @if (!editExperience.currentJob) {
-                    <label class="field">Alasan berhenti<textarea rows="2" [(ngModel)]="expDetails.resignReason" [wordLimit]="50"></textarea></label>
+                    <label class="field">Alasan berhenti <span class="req" aria-hidden="true">*</span><textarea rows="2" [(ngModel)]="expDetails.resignReason" [wordLimit]="50"></textarea></label>
                   }
                 </div>
               }
               @if (drawerSection === 'education' && editEducation) {
                 <div class="form-stack">
-                  <label class="field">Institusi<app-search-select source="campus" [popular]="options.institutions" label="Institusi" placeholder="Ketik nama kampus, mis. Universitas Indonesia" [(value)]="editEducation.institution"></app-search-select></label>
-                  <label class="field">Jurusan<app-search-select source="major" [popular]="options.majors" label="Jurusan" placeholder="Ketik nama jurusan / program studi" [(value)]="editEducation.major"></app-search-select></label>
+                  <label class="field">Institusi <span class="req" aria-hidden="true">*</span><app-search-select source="campus" [popular]="options.institutions" label="Institusi" placeholder="Ketik nama kampus, mis. Universitas Indonesia" [(value)]="editEducation.institution"></app-search-select></label>
+                  <label class="field">Jurusan <span class="req" aria-hidden="true">*</span><app-search-select source="major" [popular]="options.majors" label="Jurusan" placeholder="Ketik nama jurusan / program studi" [(value)]="editEducation.major"></app-search-select></label>
                   <div class="form-grid">
-                    <label class="field">Jenjang<app-choice-field [options]="educationLevelOptions" [allowOther]="false" label="Jenjang" [(value)]="editEducation.level"></app-choice-field></label>
-                    <label class="field">IPK / nilai akhir<input [(ngModel)]="editEducation.ipk" inputmode="decimal" placeholder="Contoh: 3.50"></label>
+                    <label class="field">Jenjang <span class="req" aria-hidden="true">*</span><app-choice-field [options]="educationLevelOptions" [allowOther]="false" label="Jenjang" [(value)]="editEducation.level"></app-choice-field></label>
+                    <label class="field">IPK / nilai akhir <span class="req" aria-hidden="true">*</span><input [(ngModel)]="editEducation.ipk" inputmode="decimal" placeholder="Contoh: 3.50"></label>
                   </div>
                   <div class="form-grid">
-                    <label class="field">Tahun mulai
+                    <label class="field">Tahun mulai <span class="req" aria-hidden="true">*</span>
                       <select [(ngModel)]="editEducation.startYear" name="eduStartYear">
                         <option [ngValue]="null">Pilih tahun</option>
                         @for (y of yearOptions; track y) { <option [ngValue]="y">{{ y }}</option> }
                       </select>
                     </label>
-                    <label class="field">Tahun selesai
+                    <label class="field">Tahun selesai <span class="req" aria-hidden="true">*</span>
                       <select [(ngModel)]="editEducation.endYear" name="eduEndYear">
                         <option [ngValue]="null">Pilih tahun</option>
                         @for (y of yearOptions; track y) { <option [ngValue]="y" [disabled]="!!editEducation.startYear && y < editEducation.startYear">{{ y }}</option> }
                       </select>
                     </label>
                   </div>
-                  <app-doc-file label="Ijazah" [name]="documentName(educationDocKey('diploma'))" [pending]="isPendingDoc(educationDocKey('diploma'))" (pick)="selectDocument($event, educationDocKey('diploma'))" (preview)="previewDocument(educationDocKey('diploma'))" (remove)="removeDocument(educationDocKey('diploma'))"></app-doc-file>
-                  <app-doc-file label="Transkrip nilai" [name]="documentName(educationDocKey('transcript'))" [pending]="isPendingDoc(educationDocKey('transcript'))" (pick)="selectDocument($event, educationDocKey('transcript'))" (preview)="previewDocument(educationDocKey('transcript'))" (remove)="removeDocument(educationDocKey('transcript'))"></app-doc-file>
+                  <app-doc-file label="Ijazah" [required]="true" [name]="documentName(educationDocKey('diploma'))" [pending]="isPendingDoc(educationDocKey('diploma'))" (pick)="selectDocument($event, educationDocKey('diploma'))" (preview)="previewDocument(educationDocKey('diploma'))" (remove)="removeDocument(educationDocKey('diploma'))"></app-doc-file>
+                  <app-doc-file label="Transkrip nilai" [required]="true" [name]="documentName(educationDocKey('transcript'))" [pending]="isPendingDoc(educationDocKey('transcript'))" (pick)="selectDocument($event, educationDocKey('transcript'))" (preview)="previewDocument(educationDocKey('transcript'))" (remove)="removeDocument(educationDocKey('transcript'))"></app-doc-file>
                 </div>
               }
               @if (drawerSection === 'training' && editEducation) {
                 <div class="form-stack">
-                  <label class="field">Jenis<app-choice-field [options]="trainingKindOptions" [allowOther]="false" label="Jenis" [(value)]="editEducation.level"></app-choice-field></label>
-                  <label class="field">Nama pelatihan<input [(ngModel)]="editEducation.major"></label>
-                  <label class="field">Penyelenggara<input [(ngModel)]="editEducation.institution"></label>
-                  <label class="field">Tahun pelatihan
+                  <label class="field">Jenis <span class="req" aria-hidden="true">*</span><app-choice-field [options]="trainingKindOptions" [allowOther]="false" label="Jenis" [(value)]="editEducation.level"></app-choice-field></label>
+                  <label class="field">Nama pelatihan <span class="req" aria-hidden="true">*</span><input [(ngModel)]="editEducation.major"></label>
+                  <label class="field">Penyelenggara <span class="req" aria-hidden="true">*</span><input [(ngModel)]="editEducation.institution"></label>
+                  <label class="field">Tahun pelatihan <span class="req" aria-hidden="true">*</span>
                     <select [ngModel]="editEducation.startYear" (ngModelChange)="editEducation.startYear = $event; editEducation.endYear = $event" name="trainingYear">
                       <option [ngValue]="null">Pilih tahun</option>
                       @for (y of yearOptions; track y) { <option [ngValue]="y">{{ y }}</option> }
@@ -601,14 +602,14 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
               }
               @if (drawerSection === 'certification' && editCert) {
                 <div class="form-stack">
-                  <label class="field">Nama sertifikasi<input [(ngModel)]="editCert.name"></label>
-                  <label class="field">Nomor sertifikat<input [(ngModel)]="editCert.credentialId"></label>
-                  <label class="field">Penyelenggara / institusi yang mengeluarkan<input [(ngModel)]="editCert.issuingOrganization"></label>
+                  <label class="field">Nama sertifikasi <span class="req" aria-hidden="true">*</span><input [(ngModel)]="editCert.name"></label>
+                  <label class="field">Nomor sertifikat <span class="req" aria-hidden="true">*</span><input [(ngModel)]="editCert.credentialId"></label>
+                  <label class="field">Penyelenggara / institusi yang mengeluarkan <span class="req" aria-hidden="true">*</span><input [(ngModel)]="editCert.issuingOrganization"></label>
                   <div class="form-grid">
-                    <label class="field">Masa berlaku: mulai<input type="date" [(ngModel)]="editCert.issueDate"></label>
-                    <label class="field">Masa berlaku: sampai<input type="date" [(ngModel)]="editCert.expiryDate"></label>
+                    <label class="field">Masa berlaku: mulai <span class="req" aria-hidden="true">*</span><input type="date" [(ngModel)]="editCert.issueDate"></label>
+                    <label class="field">Masa berlaku: sampai <span class="req" aria-hidden="true">*</span><input type="date" [(ngModel)]="editCert.expiryDate"></label>
                   </div>
-                  <app-doc-file label="Upload sertifikat" [name]="documentName(certDocKey())" [pending]="isPendingDoc(certDocKey())" (pick)="selectDocument($event, certDocKey())" (preview)="previewDocument(certDocKey())" (remove)="removeDocument(certDocKey())"></app-doc-file>
+                  <app-doc-file label="Upload sertifikat" [required]="true" [name]="documentName(certDocKey())" [pending]="isPendingDoc(certDocKey())" (pick)="selectDocument($event, certDocKey())" (preview)="previewDocument(certDocKey())" (remove)="removeDocument(certDocKey())"></app-doc-file>
                 </div>
               }
               @if (drawerSection === 'organizations') {
@@ -626,11 +627,11 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                   <fieldset class="field-group">
                     <legend>Ekspektasi gaji per bulan</legend>
                     <div class="form-grid">
-                      <label class="field">Minimum<input type="number" min="0" step="1" [(ngModel)]="profile.expectedSalary" placeholder="Contoh: 8000000"></label>
-                      <label class="field">Maksimum<input type="number" [min]="profile.expectedSalary || 0" step="1" [ngModel]="profile.profileDetails?.expectedSalaryMax" (ngModelChange)="setSalaryMax($event)" placeholder="Contoh: 10000000"></label>
+                      <label class="field">Minimum <span class="req" aria-hidden="true">*</span><input type="number" min="0" step="1" [(ngModel)]="profile.expectedSalary" placeholder="Contoh: 8000000"></label>
+                      <label class="field">Maksimum <span class="req" aria-hidden="true">*</span><input type="number" [min]="profile.expectedSalary || 0" step="1" [ngModel]="profile.profileDetails?.expectedSalaryMax" (ngModelChange)="setSalaryMax($event)" placeholder="Contoh: 10000000"></label>
                     </div>
                   </fieldset>
-                  <label class="field">Lokasi kerja yang diminati<app-tag-select [options]="options.locations" label="Lokasi" [limit]="3" [(value)]="profile.preferredLocations"></app-tag-select></label>
+                  <label class="field">Lokasi kerja yang diminati <span class="req" aria-hidden="true">*</span><app-tag-select [options]="options.locations" label="Lokasi" [limit]="3" [(value)]="profile.preferredLocations"></app-tag-select></label>
                   <fieldset class="field-group language-edit">
                     <legend>Bahasa</legend>
                     <label class="check"><input type="checkbox" [ngModel]="profile.profileDetails?.noLanguage" (ngModelChange)="toggleNoLanguage($event)"> Saya tidak memiliki keahlian berbahasa</label>
@@ -644,8 +645,8 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                             }
                           </div>
                           <div class="form-grid">
-                            <label class="field">Bahasa<app-choice-field [options]="options.languages" label="Bahasa" [(value)]="language.name"></app-choice-field></label>
-                            <label class="field">Tingkat penguasaan<app-choice-field [options]="options.proficiency" [allowOther]="false" label="Tingkat" [(value)]="language.proficiency"></app-choice-field></label>
+                            <label class="field">Bahasa <span class="req" aria-hidden="true">*</span><app-choice-field [options]="options.languages" label="Bahasa" [(value)]="language.name"></app-choice-field></label>
+                            <label class="field">Tingkat penguasaan <span class="req" aria-hidden="true">*</span><app-choice-field [options]="options.proficiency" [allowOther]="false" label="Tingkat" [(value)]="language.proficiency"></app-choice-field></label>
                             <label class="check span-2"><input type="checkbox" [ngModel]="hasLanguageCertificate(language)" (ngModelChange)="setLanguageCertificate(language, $event)"> Saya memiliki sertifikat bahasa ini</label>
                             @if (hasLanguageCertificate(language)) {
                               <app-doc-file class="span-2" label="Sertifikat bahasa" [required]="true" [name]="documentName(languageDocKey(language))" [pending]="isPendingDoc(languageDocKey(language))" (pick)="selectDocument($event, languageDocKey(language))" (preview)="previewDocument(languageDocKey(language))" (remove)="removeDocument(languageDocKey(language))"></app-doc-file>
@@ -1384,7 +1385,9 @@ export class CandidatePortalComponent implements OnInit {
 
   saveDrawer(): void {
     this.drawerError = this.validateDrawer();
-    if (this.drawerError) return;
+    const drawer = document.querySelector<HTMLElement>('.drawer');
+    if (this.drawerError) { highlightRequired(drawer); return; }
+    clearRequired(drawer);
     if (this.drawerSection === 'experience' && this.editExperience) {
       if (this.drawerIndex == null) this.profile.workExperiences = [...this.profile.workExperiences, this.editExperience];
       else this.profile.workExperiences[this.drawerIndex] = this.editExperience;

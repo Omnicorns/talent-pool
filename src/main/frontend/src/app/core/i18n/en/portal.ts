@@ -137,4 +137,6 @@ export const EN_PORTAL: Record<string, string> = {
   'Dokumen gagal dibuka. Silakan coba lagi.': 'The document could not be opened. Please try again.', 'CV wajib ada. Pilih file CV baru.': 'A CV is required. Choose a new CV file.',
   'Untuk mengganti CV, hapus file lama lalu pilih file baru. Format PDF disarankan agar tampilan tidak berubah.': 'To replace your CV, delete the old file and choose a new one. PDF is recommended so the layout stays the same.',
   'Upload sertifikat pelatihan': 'Training certificate', 'Lampiran': 'Attachment', 'Sertifikat / bukti': 'Certificate / proof', 'CV': 'CV',
+  'Wajib diisi': 'Required', 'Email dan password wajib diisi.': 'Email and password are required.',
+  'Tingkat penguasaan': 'Proficiency level',
 };
