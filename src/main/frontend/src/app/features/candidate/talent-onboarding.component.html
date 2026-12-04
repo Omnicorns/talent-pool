@@ -136,10 +136,19 @@
                     <label class="field">Posisi *<input [(ngModel)]="exp.position" maxlength="200" required></label>
                     <label class="field">Status kepegawaian *<app-choice-field [options]="options.employmentTypes" [allowOther]="false" label="Status kepegawaian" [(value)]="workDetails(exp).employmentType"></app-choice-field></label>
                     <label class="field">Industri *<app-choice-field [options]="options.industries" label="Industri" [(value)]="workDetails(exp).industry"></app-choice-field></label>
-                    <label class="field">Mulai bekerja *<input type="month" [ngModel]="exp.startDate.slice(0, 7)" (ngModelChange)="exp.startDate = $event ? $event + '-01' : ''" [max]="today.slice(0, 7)" required></label>
-                    <label class="field">Selesai bekerja {{ exp.currentJob ? '' : '*' }}<input type="month" [ngModel]="exp.endDate?.slice(0, 7)" (ngModelChange)="exp.endDate = $event ? $event + '-01' : null" [max]="today.slice(0, 7)" [disabled]="exp.currentJob"></label>
                   </div>
-                  <label class="check"><input type="checkbox" [(ngModel)]="exp.currentJob" (ngModelChange)="exp.currentJob && (exp.endDate = null)"> Saya masih bekerja di sini</label>
+                  <fieldset class="period">
+                    <legend>Periode kerja *</legend>
+                    <label class="switch-row"><input type="checkbox" class="switch" role="switch" [(ngModel)]="exp.currentJob" (ngModelChange)="exp.currentJob && (exp.endDate = null)"> Saya masih bekerja di sini</label>
+                    <div class="form-grid">
+                      <label class="field">Mulai bekerja *<input type="month" [ngModel]="exp.startDate.slice(0, 7)" (ngModelChange)="exp.startDate = $event ? $event + '-01' : ''" [max]="today.slice(0, 7)" required></label>
+                      @if (exp.currentJob) {
+                        <div class="field">Selesai bekerja<span class="period-now">Sekarang (masih bekerja)</span></div>
+                      } @else {
+                        <label class="field">Selesai bekerja *<input type="month" [ngModel]="exp.endDate?.slice(0, 7)" (ngModelChange)="exp.endDate = $event ? $event + '-01' : null" [min]="exp.startDate.slice(0, 7) || null" [max]="today.slice(0, 7)"></label>
+                      }
+                    </div>
+                  </fieldset>
                   <label class="field">Tugas dan pencapaian *<textarea [(ngModel)]="exp.description" [wordLimit]="120" rows="4" required></textarea></label>
                   <div class="form-grid">
                     <label class="field">Keahlian *<app-tag-select [options]="options.skills" label="Keahlian" [(value)]="workDetails(exp).skills"></app-tag-select></label>
@@ -357,4 +366,7 @@
       <strong role="alert">{{ error }}</strong><button type="button" class="btn btn-secondary" (click)="ngOnInit()">Coba lagi</button>
     }
   </div>
+}
+@if (cropSource) {
+  <app-image-crop-dialog [file]="cropSource" (cropped)="applyCroppedPhoto($event)" (cancelled)="cropSource = null"></app-image-crop-dialog>
 }

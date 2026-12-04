@@ -121,4 +121,14 @@ export const EN_PORTAL: Record<string, string> = {
   'Pilih file CV terlebih dahulu.': 'Choose a CV file first.', 'CV harus berformat PDF, DOC, atau DOCX.': 'The CV must be a PDF, DOC, or DOCX file.',
   'Ukuran CV maksimal 10 MB.': 'The CV must be 10 MB or smaller.', 'CV gagal diunduh. Silakan coba lagi.': 'The CV could not be downloaded. Please try again.',
   'PDF, DOC, atau DOCX · maksimal 10 MB. Format PDF disarankan agar tampilan tidak berubah.': 'PDF, DOC, or DOCX · maximum 10 MB. PDF is recommended so the layout stays the same.',
+  // Periode masih bekerja / masih aktif
+  'Periode kerja': 'Employment period', 'Periode kerja *': 'Employment period *', 'Mulai bekerja': 'Start', 'Sekarang (masih bekerja)': 'Present (currently working here)',
+  'Periode keanggotaan *': 'Membership period *', 'Saya masih aktif di organisasi ini': 'I am still active in this organization', 'Sekarang (masih aktif)': 'Present (still active)', 'Tanggal selesai *': 'End date *',
+  // Foto profil
+  'Lihat foto': 'View photo', 'Ganti foto': 'Change photo', 'Lihat foto profil': 'View profile photo', 'Foto baru siap disimpan.': 'New photo is ready to save.',
+  'JPG atau PNG, maksimal 10 MB. Setelah dipilih, foto bisa dipotong dan diatur posisinya.': 'JPG or PNG, maximum 10 MB. After choosing, you can crop and position the photo.',
+  'Foto profil harus berformat JPG atau PNG.': 'The profile photo must be a JPG or PNG file.', 'Ukuran foto profil maksimal 10 MB.': 'The profile photo must be 10 MB or smaller.',
+  'Atur foto profil': 'Adjust profile photo', 'Geser foto untuk mengatur posisi, lalu atur zoom.': 'Drag the photo to position it, then adjust the zoom.',
+  'Pakai foto ini': 'Use this photo', 'Memproses…': 'Processing…', 'Zoom': 'Zoom',
+  'Area potong foto. Gunakan tombol panah untuk menggeser.': 'Photo crop area. Use the arrow keys to move the photo.',
 };
