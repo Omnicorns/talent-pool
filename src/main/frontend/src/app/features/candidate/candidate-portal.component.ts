@@ -22,13 +22,14 @@ import { TagSelectComponent } from '../../shared/tag-select.component';
 import { TALENT_OPTIONS } from '../../shared/talent-options';
 import { translate } from '../../core/i18n/translator';
 import { ProfilePhotoService } from '../../core/service/profile-photo.service';
+import { ChangePasswordDialogComponent } from '../../shared/change-password-dialog.component';
 import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
 
 type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
 
 @Component({
     selector: 'app-candidate-portal',
-    imports: [CommonModule, FormsModule, RouterLink, CareerHeaderComponent, TalentProfileDetailsComponent, IconComponent, ChoiceFieldComponent, SearchSelectComponent, WordLimitDirective, TagSelectComponent, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent],
+    imports: [CommonModule, FormsModule, RouterLink, CareerHeaderComponent, TalentProfileDetailsComponent, IconComponent, ChoiceFieldComponent, SearchSelectComponent, WordLimitDirective, TagSelectComponent, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ChangePasswordDialogComponent],
     template: `
     @if (profile) {
       <div class="site">
@@ -64,6 +65,7 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
               </div>
               <div class="profile-head-actions">
                 <button class="btn btn-secondary" (click)="openDrawer('header')"><app-icon name="edit" [size]="16"></app-icon> Ubah profil</button>
+                <button class="btn btn-secondary" (click)="passwordDialogOpen = true"><app-icon name="shield" [size]="16"></app-icon> Ubah password</button>
               </div>
             </section>
             <div class="profile-layout">
@@ -293,7 +295,7 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
                         <div class="app-actions">
                           <button type="button" class="btn btn-ghost btn-sm" (click)="openApplicationHistory(app)"><app-icon name="history" [size]="16"></app-icon> Riwayat</button>
                           @if (canWithdraw(app)) {
-                            <button type="button" class="btn btn-danger btn-sm" (click)="withdrawApplication(app)">Tarik lamaran</button>
+                            <button type="button" class="btn btn-danger btn-sm" (click)="withdrawTarget = app">Tarik lamaran</button>
                           }
                         </div>
                         @if (app.status !== 'REJECTED' && app.status !== 'WITHDRAWN') {
@@ -387,6 +389,30 @@ type DrawerSection = 'header' | 'personal' | 'interest' | 'about' | 'experience'
               }
             </div>
           </aside>
+        </div>
+      }
+      @if (passwordDialogOpen) {
+        <app-change-password-dialog [email]="profile.email" [fullName]="profile.fullName" (closed)="passwordDialogOpen = false"></app-change-password-dialog>
+      }
+      @if (withdrawTarget) {
+        <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && !withdrawing && (withdrawTarget = null)">
+          <section class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="withdraw-title" aria-describedby="withdraw-desc">
+            <div class="modal-body confirm-body">
+              <span class="confirm-icon"><app-icon name="alert" [size]="22"></app-icon></span>
+              <h2 id="withdraw-title">Tarik lamaran?</h2>
+              <p id="withdraw-desc">Apakah Anda yakin ingin menarik lamaran untuk posisi <strong>{{ withdrawTarget.jobTitle }}</strong>? Lamaran yang sudah ditarik tidak dapat dikembalikan, dan posisi ini tidak dapat dilamar lagi.</p>
+              @if (withdrawError) {
+                <div class="alert alert-error" role="alert"><app-icon name="alert"></app-icon><span>{{ withdrawError }}</span></div>
+              }
+            </div>
+            <footer class="modal-foot">
+              <span></span>
+              <div class="button-row">
+                <button type="button" class="btn btn-secondary" (click)="withdrawTarget = null" [disabled]="withdrawing">Batal</button>
+                <button type="button" class="btn btn-danger" (click)="confirmWithdraw()" [disabled]="withdrawing">{{ withdrawing ? 'Menarik…' : 'Ya, tarik lamaran' }}</button>
+              </div>
+            </footer>
+          </section>
         </div>
       }
       @if (drawerOpen) {
@@ -655,6 +681,10 @@ export class CandidatePortalComponent implements OnInit {
       this.pendingSection = fragment;
       this.scrollToPendingSection();
     });
+    if (this.route.snapshot.queryParamMap.get('password') === '1') {
+      this.passwordDialogOpen = true;
+      this.router.navigate([], { queryParams: { password: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
     this.reload();
   }
 
@@ -808,16 +838,27 @@ export class CandidatePortalComponent implements OnInit {
     return current && !this.trainingKinds.includes(current) ? [current, ...this.trainingKinds] : this.trainingKinds;
   }
 
-  withdrawApplication(app: JobApplication): void {
-    if (!window.confirm(`Tarik lamaran untuk "${app.jobTitle}"?`)) return;
+  passwordDialogOpen = false;
+  withdrawTarget: JobApplication | null = null;
+  withdrawing = false;
+  withdrawError = '';
 
+  /** Dipanggil setelah kandidat menyetujui pop-up konfirmasi. */
+  confirmWithdraw(): void {
+    const app = this.withdrawTarget;
+    if (!app || this.withdrawing) return;
+    this.withdrawing = true;
+    this.withdrawError = '';
     this.portal.withdraw(app.id).subscribe({
       next: (updated: any) => {
         app.status = updated.status;
         app.stage = updated.stage;
+        this.withdrawing = false;
+        this.withdrawTarget = null;
       },
       error: (error) => {
-        window.alert(translate(error?.error?.message || 'Lamaran tidak dapat ditarik.'));
+        this.withdrawing = false;
+        this.withdrawError = error?.error?.message || 'Lamaran tidak dapat ditarik.';
       },
     });
   }

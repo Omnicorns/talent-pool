@@ -96,4 +96,20 @@ export const EN_PORTAL: Record<string, string> = {
   'Siap memulai karier Anda?': 'Ready to start your career?',
   'Temukan peluang karier terbaru dan jadilah bagian dari perjalanan Sarinah.': 'Discover the latest career opportunities and become part of the Sarinah journey.',
   'Lihat lowongan': 'View open positions',
+
+  // Ubah password dari Profil saya
+  'Ubah password': 'Change password', 'Password saat ini': 'Current password', 'Konfirmasi password baru': 'Confirm new password',
+  'Lupa password saat ini? Kirim tautan atur ulang ke email': 'Forgot your current password? Send a reset link to your email',
+  'Tautan atur ulang password telah dikirim ke {0}. Tautan berlaku 30 menit.': 'A password reset link has been sent to {0}. The link is valid for 30 minutes.',
+  'Simpan password': 'Save password', 'Password berhasil diubah': 'Password changed', 'Gunakan password baru saat masuk berikutnya.': 'Use your new password the next time you sign in.',
+  'Isi password saat ini.': 'Enter your current password.', 'Konfirmasi password tidak sama dengan password baru.': 'The confirmation does not match the new password.',
+  'Password baru harus berbeda dari password saat ini.': 'The new password must be different from the current password.',
+  'Password belum berhasil diubah. Coba lagi.': 'The password could not be changed. Please try again.',
+  'Tautan atur ulang belum terkirim. Coba lagi.': 'The reset link could not be sent. Please try again.',
+  'Password saat ini tidak valid': 'The current password is incorrect',
+  // Konfirmasi tarik lamaran
+  'Mengirim…': 'Sending…', 'Menyimpan…': 'Saving…',
+  'Tarik lamaran?': 'Withdraw application?', 'Ya, tarik lamaran': 'Yes, withdraw', 'Menarik…': 'Withdrawing…',
+  'Apakah Anda yakin ingin menarik lamaran untuk posisi': 'Are you sure you want to withdraw your application for',
+  '? Lamaran yang sudah ditarik tidak dapat dikembalikan, dan posisi ini tidak dapat dilamar lagi.': '? A withdrawn application cannot be restored, and you cannot apply for this position again.',
 };

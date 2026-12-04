@@ -67,6 +67,9 @@ import { scrollToSectionBelowHeader } from './scroll-to-section';
                   <a routerLink="/portal" fragment="my-applications" role="menuitem" class="menu-item" (click)="goToApplications($event)">
                     <app-icon name="clipboard"></app-icon> Lamaran saya
                   </a>
+                  <a routerLink="/portal" [queryParams]="{ password: 1 }" role="menuitem" class="menu-item" (click)="accountMenuOpen = false">
+                    <app-icon name="shield"></app-icon> Ubah password
+                  </a>
                   <button type="button" role="menuitem" class="menu-item danger" (click)="logout()">
                     <app-icon name="logout"></app-icon> Keluar
                   </button>
