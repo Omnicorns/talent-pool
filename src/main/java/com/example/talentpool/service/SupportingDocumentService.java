@@ -22,6 +22,7 @@ public class SupportingDocumentService {
         this.repository=repository; this.storage=storage; this.json=json;
     }
     // Internal paths are never included in CandidateResponse.
+    private static final String KEY_PATTERN = "(education:[a-zA-Z0-9-]{1,80}:(diploma|transcript|certificate)|language:[a-zA-Z0-9-]{1,80}:certificate|certification:[a-zA-Z0-9-]{1,80}:certificate|project:[a-zA-Z0-9-]{1,80}:attachment|award:[a-zA-Z0-9-]{1,80}:proof)";
     public record StoredDocument(String key, String originalName, String storedPath) {}
     public static List<StoredDocument> documents(Candidate candidate, ProfileJson json) {
         return candidate.getSupportingDocuments() == null ? List.of()
@@ -33,10 +34,17 @@ public class SupportingDocumentService {
         if (keys.size()!=files.size() || keys.size()>60 || new HashSet<>(keys).size()!=keys.size())
             throw new BadRequestException("Daftar dokumen tidak valid");
         for (int i=0;i<keys.size();i++) {
-            if (!keys.get(i).matches("(education:[a-zA-Z0-9-]{1,80}:(diploma|transcript|certificate)|language:[a-zA-Z0-9-]{1,80}:certificate|certification:[a-zA-Z0-9-]{1,80}:certificate|project:[a-zA-Z0-9-]{1,80}:attachment|award:[a-zA-Z0-9-]{1,80}:proof)"))
+            if (!keys.get(i).matches(KEY_PATTERN))
                 throw new BadRequestException("Jenis dokumen tidak valid");
             storage.validateSupportingDocument(files.get(i));
         }
+    }
+    /** Kunci dokumen yang dihapus kandidat: formatnya sama dengan kunci unggahan. */
+    public void validateRemovals(List<String> keys) {
+        if (keys == null) return;
+        if (keys.size()>60) throw new BadRequestException("Daftar dokumen tidak valid");
+        for (String key : keys)
+            if (key == null || !key.matches(KEY_PATTERN)) throw new BadRequestException("Jenis dokumen tidak valid");
     }
     public void validateOwners(com.example.talentpool.dto.CandidateUpsertRequest request,List<String> keys) {
         if (keys==null || keys.isEmpty()) return;
@@ -55,6 +63,10 @@ public class SupportingDocumentService {
     }
     @Transactional
     public void attach(UUID candidateId, List<String> keys, List<MultipartFile> files) {
+        attach(candidateId, keys, files, null);
+    }
+    @Transactional
+    public void attach(UUID candidateId, List<String> keys, List<MultipartFile> files, List<String> removedKeys) {
         Candidate candidate=repository.findById(candidateId).orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan"));
         Set<String> owners=new HashSet<>();
         candidate.getEducations().forEach(e -> { if(e.getClientKey()!=null) owners.add("education:"+e.getClientKey()); });
@@ -71,6 +83,11 @@ public class SupportingDocumentService {
         // Old editors leave profileDetails intact. Deleted entries no longer keep orphaned attachments.
         docs.removeIf(d -> { boolean stale=!owners.contains(d.key().substring(0,d.key().lastIndexOf(':')));
             if(stale) removed.add(d.storedPath()); return stale; });
+        // Dokumen yang dihapus kandidat (tanpa pengganti).
+        if (removedKeys != null && !removedKeys.isEmpty()) {
+            Set<String> drop=new HashSet<>(removedKeys);
+            docs.removeIf(d -> { boolean gone=drop.contains(d.key()); if(gone) removed.add(d.storedPath()); return gone; });
+        }
         if (keys != null) for(String key:keys) {
             if (!owners.contains(key.substring(0,key.lastIndexOf(':')))) throw new BadRequestException("Pemilik dokumen tidak ditemukan");
         }
