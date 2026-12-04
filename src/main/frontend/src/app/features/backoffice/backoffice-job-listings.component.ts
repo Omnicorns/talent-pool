@@ -266,7 +266,12 @@ const DESC_TEMPLATES = {
                               }
                             </td>
                             <td style="min-width: 120px">{{ a.candidate?.preferredLocations?.length ? a.candidate.preferredLocations.join(', ') : '-' }}</td>
-                            <td><span class="tag" [ngClass]="a.candidate?.reviewed ? 'tag-positive' : 'tag-neutral'">{{ a.candidate?.reviewed ? 'Sudah direview' : 'Belum review' }}</span></td>
+                            <td class="review-cell">
+                              <span class="tag" [ngClass]="a.candidate?.reviewed ? 'tag-positive' : 'tag-neutral'">{{ a.candidate?.reviewed ? 'Sudah direview' : 'Belum review' }}</span>
+                              @if (a.status === 'WITHDRAWN') {
+                                <span class="tag tag-negative" [title]="a.withdrawnAt ? 'Ditarik ' + fmt.fullDate(a.withdrawnAt) : ''">Withdraw</span>
+                              }
+                            </td>
                             <td>
                               <button type="button" class="potential-btn" [class.on]="a.potential" [attr.aria-pressed]="a.potential"
                                 (click)="togglePotential(a)" [disabled]="a.saving" [attr.aria-label]="(a.potential ? 'Hapus tag potensial ' : 'Tandai potensial ') + a.candidateName">
@@ -499,7 +504,7 @@ export class BackofficeJobListingsComponent implements OnInit {
       case 'fungsi': list = c?.jobInterests?.length ? c.jobInterests : [c?.relatedPosition]; break;
       case 'pengalaman': list = [c?.lastExperience?.position]; break;
       case 'lokasi': list = c?.preferredLocations || []; break;
-      case 'review': list = [c?.reviewed ? 'Sudah direview' : 'Belum review']; break;
+      case 'review': list = [c?.reviewed ? 'Sudah direview' : 'Belum review', a.status === 'WITHDRAWN' ? 'Withdraw' : '']; break;
       case 'penilaian': list = [a.potential ? 'Potensial' : 'Belum ditandai']; break;
     }
     list = list.map((v) => (v || '').trim()).filter(Boolean);
@@ -507,7 +512,7 @@ export class BackofficeJobListingsComponent implements OnInit {
   }
 
   applicantOptions(key: AppKey): string[] {
-    const sig = this.applicants.map((a) => a.id + (a.potential ? 1 : 0) + (a.candidate?.reviewed ? 1 : 0)).join(',');
+    const sig = this.applicants.map((a) => a.id + (a.potential ? 1 : 0) + (a.candidate?.reviewed ? 1 : 0) + (a.status || '')).join(',');
     if (this.optionMemo.sig !== sig) this.optionMemo = { sig, map: {} };
     return this.optionMemo.map[key] ||= (() => {
       const blank = BackofficeJobListingsComponent.BLANK;

@@ -142,7 +142,14 @@ public class JobApplicationService {
         if (!jobListingRepository.existsById(jobListingId)) {
             throw new ResourceNotFoundException("Job listing tidak ditemukan: " + jobListingId);
         }
-        return repository.findByJobListingId(jobListingId, pageable).map(this::toResponse);
+        Page<JobApplication> page = repository.findByJobListingId(jobListingId, pageable);
+        java.util.List<UUID> withdrawnIds = page.getContent().stream()
+                .filter(a -> a.getStatus() == ApplicationStatus.WITHDRAWN).map(JobApplication::getId).toList();
+        java.util.Map<UUID, java.time.Instant> withdrawnAt = new java.util.HashMap<>();
+        if (!withdrawnIds.isEmpty()) {
+            historyRepository.lastWithdrawnAt(withdrawnIds).forEach(row -> withdrawnAt.put((UUID) row[0], (java.time.Instant) row[1]));
+        }
+        return page.map(application -> toResponse(application, withdrawnAt.get(application.getId())));
     }
 
     @Transactional
@@ -167,11 +174,19 @@ public class JobApplicationService {
     }
 
     public JobApplicationResponse toResponse(JobApplication application) {
+        return toResponse(application, null);
+    }
+
+    public JobApplicationResponse toResponse(JobApplication application, java.time.Instant withdrawnAt) {
+        // Hanya lamaran yang sedang ditarik; data lama tanpa riwayat memakai updatedAt.
+        if (application.getStatus() != ApplicationStatus.WITHDRAWN) withdrawnAt = null;
+        else if (withdrawnAt == null) withdrawnAt = application.getUpdatedAt();
         return new JobApplicationResponse(
                 application.getId(), application.getCandidate().getId(), application.getCandidate().getFullName(),
                 application.getJobListing().getId(), application.getJobListing().getTitle(), application.getStage(),
                 application.getStatus(), application.getNotes(), application.getAppliedAt(), application.getUpdatedAt(),
-                application.isPotential(), application.isAddedByHr(), candidateMapper.toListItem(application.getCandidate())
+                application.isPotential(), application.isAddedByHr(), candidateMapper.toListItem(application.getCandidate()),
+                withdrawnAt
         );
     }
 
