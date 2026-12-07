@@ -16,7 +16,10 @@ public record DemographicsResponse(
         List<Bucket> university,
         List<Integer> years,
         List<String> categories,
-        List<JobOption> jobs
+        List<JobOption> jobs,
+        /** Semua area dan universitas (urut jumlah kandidat terbanyak) untuk pilihan filter. */
+        List<String> areaOptions,
+        List<String> universityOptions
 ) {
     public record Bucket(String label, long count) {
     }

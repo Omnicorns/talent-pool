@@ -30,10 +30,11 @@ public class ExecutiveSummaryController {
             @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> education,
             @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> gender,
             @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> age,
-            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> area
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> area,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> university
     ) {
         return demographics.demographics(new com.example.talentpool.service.DemographicsService.Filter(
-                year, categories, jobStatus, jobIds, education, gender, age, area));
+                year, categories, jobStatus, jobIds, education, gender, age, area, university));
     }
 
     @GetMapping

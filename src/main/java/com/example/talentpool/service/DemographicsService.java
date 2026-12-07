@@ -49,8 +49,13 @@ public class DemographicsService {
      * education/gender/age/area: saring silang antar-grafik (label sama seperti di grafik).
      */
     public record Filter(Integer year, Collection<String> categories, String jobStatus, Collection<UUID> jobIds,
-                         Collection<String> education, Collection<String> gender, Collection<String> age, Collection<String> area) {
-        static Filter none() { return new Filter(null, null, null, null, null, null, null, null); }
+                         Collection<String> education, Collection<String> gender, Collection<String> age, Collection<String> area,
+                         Collection<String> university) {
+        public Filter(Integer year, Collection<String> categories, String jobStatus, Collection<UUID> jobIds,
+                      Collection<String> education, Collection<String> gender, Collection<String> age, Collection<String> area) {
+            this(year, categories, jobStatus, jobIds, education, gender, age, area, null);
+        }
+        static Filter none() { return new Filter(null, null, null, null, null, null, null, null, null); }
     }
 
     /** Atribut demografi satu kandidat. */
@@ -107,12 +112,14 @@ public class DemographicsService {
         }
 
         Set<String> eduF = exact(f.education()), genderF = exact(f.gender()), ageF = exact(f.age()), areaF = exact(f.area());
+        Set<String> uniF = lower(f.university());
         // Tiap grafik memakai semua filter silang kecuali miliknya sendiri.
-        List<Row> forEducation = filter(rows, null, genderF, ageF, areaF);
-        List<Row> forGender = filter(rows, eduF, null, ageF, areaF);
-        List<Row> forAge = filter(rows, eduF, genderF, null, areaF);
-        List<Row> forArea = filter(rows, eduF, genderF, ageF, null);
-        List<Row> selected = filter(rows, eduF, genderF, ageF, areaF);
+        List<Row> forEducation = filter(rows, null, genderF, ageF, areaF, uniF);
+        List<Row> forGender = filter(rows, eduF, null, ageF, areaF, uniF);
+        List<Row> forAge = filter(rows, eduF, genderF, null, areaF, uniF);
+        List<Row> forArea = filter(rows, eduF, genderF, ageF, null, uniF);
+        List<Row> forUniversity = filter(rows, eduF, genderF, ageF, areaF, null);
+        List<Row> selected = filter(rows, eduF, genderF, ageF, areaF, uniF);
 
         return new DemographicsResponse(
                 selected.size(),
@@ -120,10 +127,12 @@ public class DemographicsService {
                 top(count(forArea, Row::area), TOP_AREAS, Function.identity(), countEmpty(forArea, Row::area)),
                 ordered(forAge, Row::age, AGE_GROUPS),
                 ordered(forGender, Row::gender, List.of("Laki-laki", "Perempuan")),
-                universities(selected),
+                universities(forUniversity),
                 new ArrayList<>(yearSet),
                 categoryOptions,
-                jobOptions
+                jobOptions,
+                optionList(rows, Row::area),
+                optionList(rows, r -> r.university() == null ? null : r.university())
         );
     }
 
@@ -142,10 +151,27 @@ public class DemographicsService {
                 city(details == null ? null : details.region()));
     }
 
-    private static List<Row> filter(List<Row> rows, Set<String> edu, Set<String> gender, Set<String> age, Set<String> area) {
+    private static List<Row> filter(List<Row> rows, Set<String> edu, Set<String> gender, Set<String> age, Set<String> area, Set<String> uni) {
         return rows.stream()
                 .filter(r -> matches(edu, r.education()) && matches(gender, r.gender()) && matches(age, r.age()) && matches(area, r.area()))
+                .filter(r -> uni == null || uni.isEmpty() || (r.university() != null && uni.contains(r.university().toLowerCase(Locale.ROOT))))
                 .toList();
+    }
+
+    /** Nilai unik (tanpa beda huruf besar) urut jumlah terbanyak, untuk pilihan dropdown filter. */
+    private static List<String> optionList(List<Row> rows, Function<Row, String> key) {
+        Map<String, Long> counts = new HashMap<>();
+        Map<String, String> names = new HashMap<>();
+        for (Row r : rows) {
+            String v = key.apply(r);
+            if (v == null) continue;
+            String k = v.toLowerCase(Locale.ROOT);
+            names.putIfAbsent(k, v);
+            counts.merge(k, 1L, Long::sum);
+        }
+        return counts.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(e -> names.get(e.getKey())))
+                .map(e -> names.get(e.getKey())).toList();
     }
 
     private static boolean matches(Set<String> wanted, String value) {

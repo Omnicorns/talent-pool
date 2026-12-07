@@ -4,20 +4,21 @@ import { BackofficeApiService } from '../core/service/api/backoffice-api.service
 import { IconComponent } from './icon.component';
 
 interface Bucket { label: string; count: number; }
-interface JobOption { id: string; title: string; department: string | null; status: string; }
 interface Demo {
   total: number; education: Bucket[]; area: Bucket[]; age: Bucket[]; gender: Bucket[]; university: Bucket[];
-  years: number[]; categories: string[]; jobs: JobOption[];
+  years: number[]; categories: string[]; jobs: unknown[]; areaOptions?: string[]; universityOptions?: string[];
 }
-type Dim = 'education' | 'gender' | 'age' | 'area';
+type Dim = 'education' | 'gender' | 'age' | 'area' | 'university';
 
-const DIM_LABEL: Record<Dim, string> = { education: 'Pendidikan', gender: 'Gender', age: 'Usia', area: 'Area' };
+const DIM_LABEL: Record<Dim, string> = { education: 'Pendidikan', gender: 'Gender', age: 'Usia', area: 'Area', university: 'Universitas' };
+const LEVELS = ['SMA/SMK', 'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'S3', 'Tidak diisi'];
+const AGES = ['< 20', '20–24', '25–29', '30–34', '35–39', '40+', 'Tidak diisi'];
 const GENDER_COLOR: Record<string, string> = { 'Laki-laki': '#1d5fa8', 'Perempuan': '#b91c24' };
 const NOT_CLICKABLE = new Set(['Lainnya']);
 
 /**
- * Demografi kandidat Talent Pool dengan filter: tahun bergabung, kategori/status/lowongan,
- * dan saring silang (klik batang di grafik Pendidikan, Gender, Usia, atau Area).
+ * Demografi kandidat Talent Pool dengan filter: tahun bergabung, pendidikan, gender, usia, area, universitas.
+ * Filter juga bisa dipilih dengan mengklik batang grafik (saring silang, bisa lebih dari satu).
  */
 @Component({
   selector: 'app-demographics-panel',
@@ -27,7 +28,7 @@ const NOT_CLICKABLE = new Set(['Lainnya']);
     <div class="dg-head">
       <div>
         <h2 id="dg-title">Demografi Kandidat</h2>
-        <p class="dg-sub">{{ num(data?.total) }} kandidat{{ hasFilter ? ' sesuai filter' : ' di Talent Pool' }} · klik batang grafik untuk menyaring</p>
+        <p class="dg-sub">{{ num(data?.total) }} kandidat{{ hasFilter ? ' sesuai filter' : ' di Talent Pool' }} · pilih filter atau klik batang grafik</p>
       </div>
       <div class="dg-filters">
         <label>Tahun bergabung
@@ -36,25 +37,15 @@ const NOT_CLICKABLE = new Set(['Lainnya']);
             @for (y of data?.years || []; track y) { <option [ngValue]="y">{{ y }}</option> }
           </select>
         </label>
-        <label>Kategori lowongan
-          <select [ngModel]="category" (ngModelChange)="category = $event; dropJob(); load()" aria-label="Kategori lowongan">
-            <option value="">Semua kategori</option>
-            @for (c of data?.categories || []; track c) { <option [value]="c">{{ c }}</option> }
-          </select>
-        </label>
-        <label>Status lowongan
-          <select [ngModel]="jobStatus" (ngModelChange)="jobStatus = $event; dropJob(); load()" aria-label="Status lowongan">
-            <option value="">Semua status</option>
-            <option value="PUBLISHED">Dibuka</option>
-            <option value="CLOSED">Ditutup</option>
-          </select>
-        </label>
-        <label>Lowongan
-          <select [ngModel]="jobId" (ngModelChange)="jobId = $event; load()" aria-label="Lowongan">
-            <option value="">Semua lowongan</option>
-            @for (j of scopedJobs; track j.id) { <option [value]="j.id">{{ j.title }}</option> }
-          </select>
-        </label>
+        @for (f of filterDefs; track f.dim) {
+          <label>{{ f.label }}
+            <select [ngModel]="selectValue(f.dim)" (ngModelChange)="pick(f.dim, $event)" [attr.aria-label]="f.label">
+              <option value="">Semua</option>
+              @if (picked[f.dim].size > 1) { <option value="__multi" disabled>{{ picked[f.dim].size }} dipilih</option> }
+              @for (o of options(f.dim); track o) { <option [value]="o">{{ o }}{{ f.dim === 'age' && o !== 'Tidak diisi' ? ' tahun' : '' }}</option> }
+            </select>
+          </label>
+        }
       </div>
     </div>
 
@@ -161,11 +152,12 @@ const NOT_CLICKABLE = new Set(['Lainnya']);
             <ul class="dg-bars two">
               @for (b of data.university; track b.label) {
                 <li>
-                  <div class="dg-row" [class.muted]="b.label === 'Lainnya'">
+                  <button type="button" class="uni-row" [class.on]="isOn('university', b.label)" [class.dim]="dimmed('university', b.label)" [class.muted]="b.label === 'Lainnya'"
+                    [disabled]="notClickable(b.label)" (click)="toggle('university', b.label)" [attr.aria-pressed]="isOn('university', b.label)">
                     <span class="dg-label" [title]="b.label">{{ b.label }}</span>
                     <span class="dg-track"><span class="dg-fill uni" [style.width.%]="pct(b.count, data.university)"></span></span>
                     <b>{{ b.count }}</b>
-                  </div>
+                  </button>
                 </li>
               }
             </ul>
@@ -183,7 +175,10 @@ const NOT_CLICKABLE = new Set(['Lainnya']);
     .dg-sub { margin: 2px 0 0; font-size: 13px; color: #6f6561; }
     .dg-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
     .dg-filters label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: #5b524e; }
-    .dg-filters select { min-height: 40px; min-width: 150px; max-width: 220px; }
+    .dg-filters select { min-height: 40px; min-width: 130px; max-width: 200px; }
+    .dg-head { flex-direction: column; }
+    .dg-filters { width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .dg-filters select { width: 100%; max-width: none; min-width: 0; }
     .dg-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
     .dg-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px 5px 12px; border: 1px solid #b91c24; color: #8a1118; background: #fdf0f0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .dg-reset { border: 0; background: none; color: #b91c24; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px; }
@@ -238,8 +233,10 @@ const NOT_CLICKABLE = new Set(['Lainnya']);
     .muted .dg-fill { background: #d6d3d1; }
     button:focus-visible { outline: 2px solid #b91c24; outline-offset: 1px; }
     @media (prefers-reduced-motion: reduce) { .dg-colbar, .dg-fill, .dg-grid { transition: none; } }
+    @media (max-width: 1100px) { .dg-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 900px) { .dg-grid { grid-template-columns: 1fr; } .dg-bars.two { grid-template-columns: 1fr; } }
-    @media (max-width: 480px) { .dg-filters label, .dg-filters select { width: 100%; max-width: none; } .dg-cols { gap: 2px; } .dg-col small { font-size: 10.5px; } }
+    @media (max-width: 560px) { .dg-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .dg-cols { gap: 2px; } .dg-col small { font-size: 10.5px; } }
   `],
 })
 export class DemographicsPanelComponent implements OnInit {
@@ -247,10 +244,14 @@ export class DemographicsPanelComponent implements OnInit {
   error = '';
   loading = false;
   year: number | null = null;
-  category = '';
-  jobStatus = '';
-  jobId = '';
-  picked: Record<Dim, Set<string>> = { education: new Set(), gender: new Set(), age: new Set(), area: new Set() };
+  picked: Record<Dim, Set<string>> = { education: new Set(), gender: new Set(), age: new Set(), area: new Set(), university: new Set() };
+  readonly filterDefs: { dim: Dim; label: string }[] = [
+    { dim: 'education', label: 'Pendidikan' },
+    { dim: 'gender', label: 'Gender' },
+    { dim: 'age', label: 'Usia' },
+    { dim: 'area', label: 'Area' },
+    { dim: 'university', label: 'Universitas' },
+  ];
   private seq = 0;
 
   constructor(private api: BackofficeApiService) {}
@@ -262,22 +263,39 @@ export class DemographicsPanelComponent implements OnInit {
     this.loading = true;
     this.error = '';
     this.api.demographics({
-      year: this.year, categories: this.category ? [this.category] : [], jobStatus: this.jobStatus, jobIds: this.jobId ? [this.jobId] : [],
+      year: this.year,
       education: [...this.picked.education], gender: [...this.picked.gender], age: [...this.picked.age], area: [...this.picked.area],
+      university: [...this.picked.university],
     }).subscribe({
       next: (data: Demo) => { if (id === this.seq) { this.data = data; this.loading = false; } },
       error: () => { if (id === this.seq) { this.loading = false; this.error = 'Demografi gagal dimuat. Coba muat ulang halaman.'; } },
     });
   }
 
-  get scopedJobs(): JobOption[] {
-    return (this.data?.jobs || []).filter((j) => (!this.category || (j.department || '').trim().toLowerCase() === this.category.toLowerCase())
-      && (!this.jobStatus || j.status === this.jobStatus));
+
+  /** Pilihan dropdown tiap dimensi. */
+  options(dim: Dim): string[] {
+    switch (dim) {
+      case 'education': return LEVELS;
+      case 'age': return AGES;
+      case 'gender': return ['Laki-laki', 'Perempuan', 'Tidak diisi'];
+      case 'area': return [...(this.data?.areaOptions || []), 'Tidak diisi'];
+      case 'university': return this.data?.universityOptions || [];
+    }
   }
-  dropJob(): void { if (this.jobId && !this.scopedJobs.some((j) => j.id === this.jobId)) this.jobId = ''; }
+  selectValue(dim: Dim): string {
+    const set = this.picked[dim];
+    return set.size === 0 ? '' : set.size === 1 ? [...set][0] : '__multi';
+  }
+  /** Dropdown memilih satu nilai (menggantikan pilihan dari klik grafik pada dimensi itu). */
+  pick(dim: Dim, value: string): void {
+    if (value === '__multi') return;
+    this.picked = { ...this.picked, [dim]: value ? new Set([value]) : new Set<string>() };
+    this.load();
+  }
 
   get hasFilter(): boolean {
-    return this.year != null || !!this.category || !!this.jobStatus || !!this.jobId || this.chips.length > 0;
+    return this.year != null || this.chips.length > 0;
   }
 
   get chips(): { dim: Dim; value: string; text: string }[] {
@@ -294,8 +312,8 @@ export class DemographicsPanelComponent implements OnInit {
   }
 
   resetAll(): void {
-    this.year = null; this.category = ''; this.jobStatus = ''; this.jobId = '';
-    this.picked = { education: new Set(), gender: new Set(), age: new Set(), area: new Set() };
+    this.year = null;
+    this.picked = { education: new Set(), gender: new Set(), age: new Set(), area: new Set(), university: new Set() };
     this.load();
   }
 
