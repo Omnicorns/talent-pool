@@ -130,7 +130,8 @@ public class JobListingService {
         return new JobListingResponse(
                 job.getId(), job.getTitle(), job.getDepartment(), job.getLocation(), job.getEmploymentType(),
                 job.getDescription(), job.getOpenings(), job.getApplicationDeadline(), job.getStatus(),
-                applicationRepository.countByJobListingId(job.getId()), job.getCreatedAt(), job.getUpdatedAt()
+                applicationRepository.countByJobListingId(job.getId()),
+                applicationRepository.countByJobListingIdAndAddedByHrTrue(job.getId()), job.getCreatedAt(), job.getUpdatedAt()
         );
     }
 
