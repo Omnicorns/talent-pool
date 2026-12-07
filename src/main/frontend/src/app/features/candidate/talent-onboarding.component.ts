@@ -22,7 +22,7 @@ import { cleanSocial, socialError } from '../../shared/social-accounts';
 import { ImageCropDialogComponent } from '../../shared/image-crop-dialog.component';
 import { DocFileComponent } from '../../shared/doc-file.component';
 import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-preview-dialog.component';
-import { clearRequired, highlightRequired } from '../../shared/required-fields';
+import { clearFieldErrors, clearRequired, highlightRequired, showFieldError } from '../../shared/required-fields';
 @Component({
     selector: 'app-talent-onboarding', imports: [FormsModule, RouterLink, ChoiceFieldComponent, TagSelectComponent, IconComponent, SearchSelectComponent, WordLimitDirective, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ImageCropDialogComponent, DocFileComponent, FilePreviewDialogComponent], templateUrl: './talent-onboarding.component.html'
 })
@@ -160,23 +160,50 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   selectDocument(event:Event,key:string):void{const file=this.selected(event,['pdf'],2);if(file){this.supportingUploads=this.supportingUploads.filter(u=>u.key!==key);this.supportingUploads.push({key,file});}}
   goToCompletedStep(target:number):void{if(target<this.step){this.step=target;this.error='';}}
   previous():void{this.error='';this.step=Math.max(1,this.step-1);}
-  next():void{this.error=this.validateStep(this.step);const form=document.querySelector<HTMLElement>('.onboard-card');if(this.error){highlightRequired(form);return;}clearRequired(form);this.step=Math.min(7,this.step+1);}
+  next():void{const message=this.validateStep(this.step);const form=document.querySelector<HTMLElement>('.onboard-card');if(message){this.showError(message);return;}this.error='';clearRequired(form);clearFieldErrors(form);this.step=Math.min(7,this.step+1);}
   private text(value:unknown):boolean{return typeof value==='string' && !!value.trim();}
   private number(value:unknown):boolean{return value!==null && value!==undefined && value!=='' && Number.isFinite(Number(value)) && Number(value)>=0;}
   private url(value:string):boolean{try{return ['http:','https:'].includes(new URL(value).protocol);}catch{return false;}}
+  /** Kolom yang salah pada validasi terakhir (nilai data-field di template), untuk menampilkan pesan di kolom itu. */
+  errorField='';
+  private bad(field:string,message:string):string{this.errorField=field;return message;}
+  /** Pesan kesalahan tampil langsung di kolom yang salah; bila kolomnya tak ditemukan, tampil di bawah formulir. */
+  private showError(message:string):void{
+    const form=document.querySelector<HTMLElement>('.onboard-card');
+    highlightRequired(form,!this.errorField);
+    if(this.errorField && showFieldError(form,this.errorField,message)){this.error='';return;}
+    this.error=message;
+    if(this.errorField)highlightRequired(form);
+  }
   validateStep(step:number):string {
-    const p=this.profile,d=this.details;
+    const p=this.profile,d=this.details;this.errorField='';
     if(step===1){
-      if(!this.text(p.fullName) || !this.text(p.email) || !/^\d{8,15}$/.test(p.phone||''))return 'Nama lengkap, email, dan WhatsApp wajib diisi. WhatsApp harus 8–15 digit angka.';
-      if(wordCount(p.citizenIdAddress)>40 || wordCount(p.residentialAddress)>40)return 'Alamat maksimal 40 kata.';
-      if(!/^\d{16}$/.test((p.identityNumber||'').trim()))return 'Nomor KTP (NIK) wajib diisi dan harus 16 digit angka.';
-      if(!d.gender || !p.religion || this.age===null || this.age>=120)return 'Jenis kelamin, agama, dan tanggal lahir yang valid wajib diisi.';
-      if(!this.text(p.citizenIdAddress) || !/^\d{5}$/.test(d.postalCode) || !this.text(d.region) || !this.postalRegions.includes(d.region))return 'Lengkapi alamat KTP, kode pos, dan pilihan wilayah.';
-      if(!p.sameAsCitizenIdAddress && !this.text(p.residentialAddress))return 'Alamat domisili wajib diisi.';
+      if(!this.text(p.fullName))return this.bad('fullName','Nama lengkap wajib diisi.');
+      if(!this.text(p.email))return 'Email wajib diisi.';
+      if(!this.text(p.phone))return this.bad('phone','Nomor WhatsApp wajib diisi.');
+      if(!/^\d{8,15}$/.test(String(p.phone).trim()))return this.bad('phone','Nomor WhatsApp harus 8–15 digit angka, tanpa spasi atau tanda +.');
+      const nik=String(p.identityNumber??'').replace(/\s/g,'');
+      if(!nik)return this.bad('nik','Nomor KTP (NIK) wajib diisi.');
+      if(!/^\d+$/.test(nik))return this.bad('nik','NIK hanya boleh berisi angka.');
+      if(nik.length!==16)return this.bad('nik','NIK harus 16 digit (sekarang '+nik.length+' digit).');
+      p.identityNumber=nik;
+      if(!d.gender)return this.bad('gender','Jenis kelamin wajib dipilih.');
+      if(!p.religion)return this.bad('religion','Agama wajib dipilih.');
+      if(!p.birthDate || this.age===null)return this.bad('birthDate','Tanggal lahir wajib diisi.');
+      if(p.birthDate>this.today)return this.bad('birthDate','Tanggal lahir tidak boleh di masa depan.');
+      if(this.age<17)return this.bad('birthDate','Usia minimal 17 tahun. Periksa kembali tanggal lahir Anda.');
+      if(this.age>=100)return this.bad('birthDate','Periksa kembali tahun lahir Anda.');
+      if(d.linkedinUrl && !this.url(d.linkedinUrl))return this.bad('linkedin','URL LinkedIn harus diawali https:// atau http://.');
+      if(!this.text(p.citizenIdAddress))return this.bad('citizenIdAddress','Alamat sesuai KTP wajib diisi.');
+      if(wordCount(p.citizenIdAddress)>40)return this.bad('citizenIdAddress','Alamat maksimal 40 kata.');
+      if(!/^\d{5}$/.test(d.postalCode||''))return this.bad('postalCode','Kode pos harus 5 digit angka.');
+      if(!this.text(d.region) || !this.postalRegions.includes(d.region))return this.bad('region','Pilih kelurahan, kecamatan, dan kota sesuai kode pos.');
+      if(!p.sameAsCitizenIdAddress && !this.text(p.residentialAddress))return this.bad('residentialAddress','Alamat domisili wajib diisi.');
+      if(!p.sameAsCitizenIdAddress && wordCount(p.residentialAddress)>40)return this.bad('residentialAddress','Alamat maksimal 40 kata.');
       if(!p.sameAsCitizenIdAddress && (!/^\d{5}$/.test(d.residentialPostalCode||'') || !this.text(d.residentialRegion||'')))return 'Lengkapi kode pos dan pilihan wilayah domisili.';
-      if(!this.text(d.socialPlatform) || !this.text(d.socialUsername))return 'Media sosial dan username wajib diisi.';
+      if(!this.text(d.socialPlatform))return this.bad('socialPlatform','Platform media sosial wajib dipilih.');
+      if(!this.text(d.socialUsername))return this.bad('socialUsername','Username media sosial wajib diisi.');
       cleanSocial(d);const socialProblem=socialError(d);if(socialProblem)return socialProblem;
-      if(d.linkedinUrl && !this.url(d.linkedinUrl))return 'URL LinkedIn harus diawali https:// atau http://.';
     }
     if(step===2){const achievements=achievementsError(d,this.today);if(achievements)return achievements;if(!this.formalEducations.length)return 'Tambahkan pendidikan terakhir.';for(const e of this.formalEducations){
       if(wordCount(e.description)>80)return 'Proyek atau penghargaan maksimal 80 kata.';
@@ -207,14 +234,14 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
         }
       }
     }
-    if(step===6){if(wordCount(p.about)>150)return 'Ringkasan profil maksimal 150 kata.';if(!this.number(p.expectedSalary) || !this.number(d.expectedSalaryMax) || Number(d.expectedSalaryMax)<Number(p.expectedSalary) || p.currentSalary!=null && !this.number(p.currentSalary))return 'Isi rentang ekspektasi gaji yang valid. Maksimum harus sama atau lebih besar dari minimum.';if(!p.jobInterests.length || !p.preferredLocations.length || !this.text(p.source))return 'Fungsi, lokasi yang diminati, dan sumber informasi wajib diisi.';if(!d.noLanguage && (!d.languageSkills.length || d.languageSkills.some(l=>!this.text(l.name) || !l.proficiency)))return 'Bahasa dan tingkat penguasaan wajib diisi, atau centang tidak memiliki keahlian berbahasa.';if(!d.noLanguage && d.languageSkills.some(l=>this.hasLanguageCertificate(l) && !this.documentName('language:'+l.key+':certificate')))return 'Upload sertifikat bahasa untuk bahasa yang dicentang memiliki sertifikat (PDF, maks. 2 MB), atau hilangkan centangnya.';if(!p.termsAccepted)return 'Syarat dan ketentuan harus disetujui.';}
+    if(step===6){if(wordCount(p.about)>150)return 'Ringkasan profil maksimal 150 kata.';if(!this.number(p.expectedSalary))return this.bad('salaryMin','Isi ekspektasi gaji minimum.');if(!this.number(d.expectedSalaryMax))return this.bad('salaryMax','Isi ekspektasi gaji maksimum.');if(Number(d.expectedSalaryMax)<Number(p.expectedSalary))return this.bad('salaryMax','Gaji maksimum harus sama atau lebih besar dari minimum.');if(p.currentSalary!=null && !this.number(p.currentSalary))return 'Isi rentang ekspektasi gaji yang valid. Maksimum harus sama atau lebih besar dari minimum.';if(!p.jobInterests.length || !p.preferredLocations.length || !this.text(p.source))return 'Fungsi, lokasi yang diminati, dan sumber informasi wajib diisi.';if(!d.noLanguage && (!d.languageSkills.length || d.languageSkills.some(l=>!this.text(l.name) || !l.proficiency)))return 'Bahasa dan tingkat penguasaan wajib diisi, atau centang tidak memiliki keahlian berbahasa.';if(!d.noLanguage && d.languageSkills.some(l=>this.hasLanguageCertificate(l) && !this.documentName('language:'+l.key+':certificate')))return 'Upload sertifikat bahasa untuk bahasa yang dicentang memiliki sertifikat (PDF, maks. 2 MB), atau hilangkan centangnya.';if(!p.termsAccepted)return this.bad('terms','Centang persetujuan syarat dan ketentuan untuk melanjutkan.');}
     if(step===7){if(!this.cvFile && (!p.cvOriginalName || this.cvRemoved))return 'Upload CV terlebih dahulu.';if(!this.profilePicture && !p.profilePictureOriginalName)return 'Foto profil wajib diunggah (JPG atau PNG, maks. 10 MB).';if(this.portfolioLinks.some(l=>l.url.trim() && !this.url(l.url.trim())))return 'URL tautan portofolio harus diawali http:// atau https://.';}
     return '';
   }
   /** Judul tautan tidak lagi diisi pengguna; dipakai nama situsnya agar tetap terbaca di back office. */
   private linkTitle(url:string):string{try{return new URL(url).hostname.replace(/^www\./,'').slice(0,200)||'Portofolio';}catch{return 'Portofolio';}}
   finish():void {
-    if(this.saving)return;for(let step=1;step<=7;step++){const error=this.validateStep(step);if(error){this.step=step;this.error=error;setTimeout(()=>highlightRequired(document.querySelector<HTMLElement>('.onboard-card')));return;}}
+    if(this.saving)return;for(let step=1;step<=7;step++){const error=this.validateStep(step);if(error){const field=this.errorField;this.step=step;this.error='';setTimeout(()=>{this.errorField=field;this.showError(error);});return;}}
     this.error='';this.saving=true;this.profile.portfolios=[...this.profile.portfolios.filter(p=>p.type!=='LINK'),...this.portfolioLinks.filter(p=>p.url.trim()).map(p=>({type:'LINK',title:this.linkTitle(p.url.trim()),url:p.url.trim()}))];
     this.profile.tools=Array.from(new Set(this.profile.workExperiences.flatMap(exp=>this.workDetails(exp).tools))).slice(0,20);
     this.profile.relatedIndustries=Array.from(new Set(this.profile.workExperiences.map(exp=>this.workDetails(exp).industry))).slice(0,3);
