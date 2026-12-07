@@ -502,6 +502,15 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
 .checklist > div + div { border-top: 1px solid var(--line); }
 .checklist .icon { margin-top: 1px; color: var(--warning); }
 .checklist .ok .icon { color: var(--positive); }
+.checklist .cv-toggle { margin-left: auto; align-self: center; flex: none; }
+.checklist > .cv-preview { display: grid; align-items: stretch; }
+.checklist .btn .icon, .cv-preview .icon { color: inherit; margin-top: 0; }
+.cv-preview { border-top: 1px solid var(--line); padding: 14px 16px 16px; background: var(--surface); display: grid; gap: 12px; }
+.cv-preview iframe { width: 100%; height: min(70vh, 640px); border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+.cv-preview img { max-width: 100%; max-height: 70vh; border-radius: 10px; border: 1px solid var(--line); justify-self: center; }
+.cv-nopreview { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 14px; }
+.cv-preview-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.cv-preview-actions a:not(.btn) { color: var(--red); font-weight: 600; }
 .checklist strong { display: block; font-size: 14px; }
 .checklist small { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
 .apply-steps { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); margin-top: 18px; }

@@ -289,4 +289,12 @@ export const EN_CANDIDATE: Record<string, string> = {
   'Isi ekspektasi gaji maksimum.': 'Enter your maximum expected salary.',
   'Gaji maksimum harus sama atau lebih besar dari minimum.': 'Maximum salary must be equal to or greater than the minimum.',
   'Centang persetujuan syarat dan ketentuan untuk melanjutkan.': 'Tick the terms and conditions agreement to continue.',
+  'Lihat CV': 'View CV',
+  'Tutup pratinjau': 'Close preview',
+  'Memuat…': 'Loading…',
+  'Layar penuh': 'Full screen',
+  'Pastikan CV ini yang ingin Anda kirim. Untuk menggantinya,': 'Make sure this is the CV you want to send. To replace it,',
+  'ubah di Profil saya': 'edit it in My profile',
+  'Pratinjau tidak tersedia untuk format ini. Unduh file untuk memeriksanya.': 'Preview is not available for this format. Download the file to check it.',
+  'CV belum bisa ditampilkan. Coba lagi.': 'The CV could not be shown. Please try again.',
 };
