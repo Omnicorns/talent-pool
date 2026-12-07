@@ -243,7 +243,7 @@ export class BackofficeApplicationsComponent implements OnInit, OnDestroy {
   page = 0;
   size = 10;
   /** Tahap akhir "tidak lanjut" dipisah: Ditolak (REJECTED) dan Mengundurkan Diri (status WITHDRAWN). */
-  stageOptions = ['NEW_CANDIDATE','SCREENING','INTERVIEW','OFFER','HIRED','REJECTED','WITHDRAWN'];
+  stageOptions = ['NEW_CANDIDATE','SCREENING','ASSESSMENT','INTERVIEW','OFFER','HIRED','REJECTED','WITHDRAWN'];
 
   viewStage(item: any): string {
     return item.status === 'WITHDRAWN' ? 'WITHDRAWN' : item.stage;
@@ -325,7 +325,7 @@ export class BackofficeApplicationsComponent implements OnInit, OnDestroy {
   openJobs: any[] = [];
   moveJobId = '';
   moveStage = 'SCREENING';
-  readonly moveStages = ['NEW_CANDIDATE', 'SCREENING', 'INTERVIEW', 'OFFER'];
+  readonly moveStages = ['NEW_CANDIDATE', 'SCREENING', 'ASSESSMENT', 'INTERVIEW', 'OFFER'];
   moving = false;
   moveError = '';
   moveSuccess = '';
