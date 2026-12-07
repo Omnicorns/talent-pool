@@ -50,25 +50,25 @@
           <!-- 1. Informasi pribadi -->
           @if (step === 1) {
             <div class="form-grid">
-              <label class="field">Nama lengkap *<input [(ngModel)]="profile.fullName" maxlength="200" autocomplete="name" required></label>
+              <label class="field" data-field="fullName">Nama lengkap *<input [(ngModel)]="profile.fullName" maxlength="200" autocomplete="name" required></label>
               <label class="field">Email<input type="email" [ngModel]="profile.email" disabled></label>
-              <label class="field">Nomor WhatsApp *<input type="tel" [(ngModel)]="profile.phone" inputmode="numeric" maxlength="15" placeholder="08xxxxxxxxxx" required></label>
-              <label class="field">Nomor KTP (NIK) *<input [(ngModel)]="profile.identityNumber" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" placeholder="16 digit NIK"></label>
-              <label class="field">Jenis kelamin *<app-choice-field [options]="options.genders" [allowOther]="false" label="Jenis kelamin" [(value)]="details.gender"></app-choice-field></label>
-              <label class="field">Agama *<app-choice-field [options]="options.religions" [allowOther]="false" label="Agama" [(value)]="profile.religion"></app-choice-field></label>
-              <label class="field">Tanggal lahir *<input type="date" [(ngModel)]="profile.birthDate" [max]="today" required>@if (age !== null) {
+              <label class="field" data-field="phone">Nomor WhatsApp *<input type="tel" [(ngModel)]="profile.phone" inputmode="numeric" maxlength="15" placeholder="08xxxxxxxxxx" required></label>
+              <label class="field" data-field="nik">Nomor KTP (NIK) *<input [(ngModel)]="profile.identityNumber" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" placeholder="16 digit NIK"></label>
+              <label class="field" data-field="gender">Jenis kelamin *<app-choice-field [options]="options.genders" [allowOther]="false" label="Jenis kelamin" [(value)]="details.gender"></app-choice-field></label>
+              <label class="field" data-field="religion">Agama *<app-choice-field [options]="options.religions" [allowOther]="false" label="Agama" [(value)]="profile.religion"></app-choice-field></label>
+              <label class="field" data-field="birthDate">Tanggal lahir *<input type="date" [(ngModel)]="profile.birthDate" [max]="today" required>@if (age !== null) {
                 <small>Usia {{ age }} tahun</small>
               }</label>
-              <label class="field">LinkedIn <span class="opt">(opsional)</span><input type="url" [(ngModel)]="details.linkedinUrl" maxlength="500" placeholder="https://www.linkedin.com/in/…"></label>
+              <label class="field" data-field="linkedin">LinkedIn <span class="opt">(opsional)</span><input type="url" [(ngModel)]="details.linkedinUrl" maxlength="500" placeholder="https://www.linkedin.com/in/…"></label>
             </div>
             <h3>Alamat</h3>
-            <label class="field">Alamat sesuai KTP *<textarea [(ngModel)]="profile.citizenIdAddress" [wordLimit]="40" rows="3" placeholder="Nama jalan, nomor rumah, RT/RW" required></textarea></label>
+            <label class="field" data-field="citizenIdAddress">Alamat sesuai KTP *<textarea [(ngModel)]="profile.citizenIdAddress" [wordLimit]="40" rows="3" placeholder="Nama jalan, nomor rumah, RT/RW" required></textarea></label>
             <div class="form-grid">
-              <label class="field">Kode pos KTP *
+              <label class="field" data-field="postalCode">Kode pos KTP *
                 <input [ngModel]="details.postalCode" (ngModelChange)="postalCodeChanged($event)" inputmode="numeric" maxlength="5" placeholder="5 digit">
                 <small [class.field-error]="!!postalError">{{ postalLoading ? 'Mencari wilayah…' : postalError }}</small>
               </label>
-              <label class="field">Kelurahan, kecamatan, kota *
+              <label class="field" data-field="region">Kelurahan, kecamatan, kota *
                 <select [(ngModel)]="details.region" [disabled]="postalLoading || !postalRegions.length">
                   <option value="">{{ postalRegions.length ? 'Pilih wilayah' : 'Isi kode pos terlebih dahulu' }}</option>
                   @for (region of postalRegions; track region) {
@@ -79,7 +79,7 @@
             </div>
             <label class="check"><input type="checkbox" [(ngModel)]="profile.sameAsCitizenIdAddress"> Alamat domisili sama dengan alamat KTP</label>
             @if (!profile.sameAsCitizenIdAddress) {
-              <label class="field">Alamat domisili *<textarea [(ngModel)]="profile.residentialAddress" [wordLimit]="40" rows="3" required></textarea></label>
+              <label class="field" data-field="residentialAddress">Alamat domisili *<textarea [(ngModel)]="profile.residentialAddress" [wordLimit]="40" rows="3" required></textarea></label>
             }
             @if (!profile.sameAsCitizenIdAddress) {
               <app-postal-region-field codeLabel="Kode pos domisili *" regionLabel="Kelurahan, kecamatan, kota domisili *"
@@ -265,14 +265,14 @@
             <fieldset>
               <legend>Ekspektasi gaji per bulan *</legend>
               <div class="form-grid">
-                <label class="field">Minimum<input type="number" min="0" step="1" [(ngModel)]="profile.expectedSalary" placeholder="Contoh: 8000000" required></label>
-                <label class="field">Maksimum<input type="number" [min]="profile.expectedSalary || 0" step="1" [(ngModel)]="details.expectedSalaryMax" placeholder="Contoh: 10000000" required></label>
+                <label class="field" data-field="salaryMin">Minimum<input type="number" min="0" step="1" [(ngModel)]="profile.expectedSalary" placeholder="Contoh: 8000000" required></label>
+                <label class="field" data-field="salaryMax">Maksimum<input type="number" [min]="profile.expectedSalary || 0" step="1" [(ngModel)]="details.expectedSalaryMax" placeholder="Contoh: 10000000" required></label>
               </div>
             </fieldset>
             <h3>Tentang Anda</h3>
             <label class="field">Ringkasan profil <span class="opt">(opsional)</span><textarea rows="4" [(ngModel)]="profile.about" [wordLimit]="150" maxlength="4000" placeholder="Ceritakan pengalaman dan tujuan karier Anda dalam beberapa kalimat"></textarea></label>
             <label class="field">Dari mana Anda tahu lowongan ini? *<app-choice-field [options]="options.sources" label="Sumber" [(value)]="profile.source"></app-choice-field></label>
-            <label class="check"><input type="checkbox" [(ngModel)]="profile.termsAccepted"> Saya menyetujui syarat dan ketentuan Talent Pool Sarinah. *</label>
+            <label class="check" data-field="terms"><input type="checkbox" [(ngModel)]="profile.termsAccepted"> Saya menyetujui syarat dan ketentuan Talent Pool Sarinah. *</label>
           }
           <!-- 6. CV & portofolio -->
           @if (step === 7) {

@@ -116,3 +116,49 @@ function mark(field: HTMLElement, invalid: boolean): void {
     msg.remove();
   }
 }
+
+const BAD_CLASS = 'field-bad';
+const BAD_MSG_CLASS = 'field-bad-msg';
+
+/**
+ * Menampilkan pesan kesalahan langsung di bawah satu kolom (mis. "NIK harus 16 digit"), dengan garis merah,
+ * lalu menggulir ke kolom itu. Kolom dicari lewat atribut data-field="<nama>".
+ * Pesan hilang sendiri begitu isi kolom itu diubah. Mengembalikan false bila kolomnya tidak ditemukan.
+ */
+export function showFieldError(root: HTMLElement | null | undefined, field: string, message: string): boolean {
+  const target = root?.querySelector<HTMLElement>(`[data-field="${field}"]`);
+  if (!root || !target || !isVisible(target)) return false;
+  clearFieldErrors(root);
+  target.classList.add(BAD_CLASS, 'field-invalid');
+  // Pesan "Wajib diisi" diganti pesan yang lebih spesifik.
+  target.querySelector(`:scope > .${MSG_CLASS}`)?.remove();
+  target.querySelectorAll('input, select, textarea').forEach((el) => el.setAttribute('aria-invalid', 'true'));
+  const msg = document.createElement('small');
+  msg.className = `field-error ${BAD_MSG_CLASS}`;
+  msg.setAttribute('role', 'alert');
+  msg.textContent = translate(message);
+  target.appendChild(msg);
+  const clear = () => {
+    setTimeout(() => {
+      target.classList.remove(BAD_CLASS, 'field-invalid');
+      target.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
+      msg.remove();
+    }, 0);
+    target.removeEventListener('input', clear, true);
+    target.removeEventListener('change', clear, true);
+  };
+  target.addEventListener('input', clear, true);
+  target.addEventListener('change', clear, true);
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const control = focusable(target);
+  setTimeout(() => control?.focus({ preventScroll: true }), 300);
+  return true;
+}
+
+export function clearFieldErrors(root: HTMLElement | null | undefined): void {
+  root?.querySelectorAll<HTMLElement>(`.${BAD_CLASS}`).forEach((f) => {
+    f.classList.remove(BAD_CLASS, 'field-invalid');
+    f.querySelectorAll(`.${BAD_MSG_CLASS}`).forEach((m) => m.remove());
+    f.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
+  });
+}

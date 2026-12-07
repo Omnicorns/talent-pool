@@ -14,8 +14,8 @@ import { TALENT_OPTIONS } from './talent-options';
     template: `
     <div class="form-stack">
       <div class="form-grid">
-        <label class="field">Platform *<app-choice-field [options]="options.socialPlatforms" label="Platform" [(value)]="details.socialPlatform"></app-choice-field></label>
-        <label class="field">Username *<input [(ngModel)]="details.socialUsername" name="socialUsername" maxlength="100" placeholder="@username"></label>
+        <label class="field" data-field="socialPlatform">Platform *<app-choice-field [options]="options.socialPlatforms" label="Platform" [(value)]="details.socialPlatform"></app-choice-field></label>
+        <label class="field" data-field="socialUsername">Username *<input [(ngModel)]="details.socialUsername" name="socialUsername" maxlength="100" placeholder="@username"></label>
       </div>
     
       @for (account of extras; track account; let i = $index) {

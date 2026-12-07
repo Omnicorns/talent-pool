@@ -602,6 +602,11 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .field-invalid .lead-field input, .field-invalid .doc-file-pick { border-color: var(--red) !important; background-color: #fff7f7; }
 .field-invalid > input:focus, .field-invalid > select:focus, .field-invalid > textarea:focus { box-shadow: 0 0 0 3px rgba(200, 16, 46, .12); }
 .field-required-msg { display: block; margin-top: 4px; color: var(--red) !important; font-size: 12.5px; font-weight: 600; }
+.field-bad-msg { display: block; margin-top: 4px; color: var(--red) !important; font-size: 12.5px; font-weight: 600; animation: field-bad-in .2s ease-out; }
+.check.field-bad { color: var(--red); flex-wrap: wrap; }
+.check.field-bad .field-bad-msg { flex-basis: 100%; margin-left: 28px; }
+@keyframes field-bad-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .field-bad-msg { animation: none; } }
 
 /* 10. Back office --------------------------------------------------------- */
 .bo { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--surface); }
