@@ -10,9 +10,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/backoffice/executive-summary")
 public class ExecutiveSummaryController {
     private final ExecutiveSummaryService service;
+    private final com.example.talentpool.service.DemographicsService demographics;
 
-    public ExecutiveSummaryController(ExecutiveSummaryService service) {
+    public ExecutiveSummaryController(ExecutiveSummaryService service, com.example.talentpool.service.DemographicsService demographics) {
         this.service = service;
+        this.demographics = demographics;
+    }
+
+    /** Demografi kandidat Talent Pool: pendidikan, area, usia, jenis kelamin, universitas. */
+    @GetMapping("/demographics")
+    public com.example.talentpool.dto.DemographicsResponse demographics() {
+        return demographics.demographics();
     }
 
     @GetMapping
