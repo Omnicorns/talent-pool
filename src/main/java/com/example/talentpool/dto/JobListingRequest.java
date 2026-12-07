@@ -17,6 +17,12 @@ public record JobListingRequest(
         String description,
         @Min(1) int openings,
         LocalDate applicationDeadline,
-        @NotNull JobListingStatus status
+        @NotNull JobListingStatus status,
+        /** Terbuka untuk penyandang disabilitas; null dianggap false. */
+        Boolean disabilityFriendly
 ) {
+    public JobListingRequest(String title, String department, String location, EmploymentType employmentType, String description,
+                             int openings, LocalDate applicationDeadline, JobListingStatus status) {
+        this(title, department, location, employmentType, description, openings, applicationDeadline, status, null);
+    }
 }

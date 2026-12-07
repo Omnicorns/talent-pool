@@ -38,8 +38,10 @@ class BackofficeReviewTagApiTest {
                 .andReturn().getResponse().getContentAsString()).get("candidateId").asText();
 
         String jobId = mapper.readTree(mvc.perform(post("/api/backoffice/job-listings").with(hc).contentType("application/json").content(mapper.writeValueAsString(
-                Map.of("title", "HC Strategy", "employmentType", "FULL_TIME", "openings", 1, "status", "PUBLISHED"))))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asText();
+                Map.of("title", "HC Strategy", "employmentType", "FULL_TIME", "openings", 1, "status", "PUBLISHED", "disabilityFriendly", true))))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.disabilityFriendly").value(true))
+                .andReturn().getResponse().getContentAsString()).get("id").asText();
+        mvc.perform(get("/api/public/job-listings/" + jobId)).andExpect(status().isOk()).andExpect(jsonPath("$.disabilityFriendly").value(true));
 
         String applicationId = mapper.readTree(mvc.perform(post("/api/backoffice/job-listings/" + jobId + "/candidates/" + candidateId).with(hc))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.potential").value(false)).andExpect(jsonPath("$.addedByHr").value(true)).andReturn().getResponse().getContentAsString()).get("id").asText();

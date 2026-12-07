@@ -69,6 +69,9 @@ const DESC_TEMPLATES = {
             <div class="job-card-head">
               <h2><button type="button" class="job-title-link" (click)="openApplicants(job)">{{ job.title }}</button></h2>
               <p class="dept">{{ job.department || 'Sarinah' }}@if (job.location) { · {{ job.location }}}</p>
+              @if (job.disabilityFriendly) {
+                <span class="tag-disability"><app-icon name="accessible" [size]="14"></app-icon> Ramah disabilitas</span>
+              }
             </div>
             <dl class="job-meta">
               <div><dt>Kebutuhan</dt><dd>{{ job.openings || 0 }} orang</dd></div>
@@ -153,6 +156,11 @@ const DESC_TEMPLATES = {
                   </label>
                   <label class="field">Jumlah kebutuhan<input type="number" min="1" [(ngModel)]="form.openings"></label>
                   <label class="field">Batas lamaran<input type="date" [(ngModel)]="form.applicationDeadline"></label>
+                  <label class="check disability-check">
+                    <input type="checkbox" [(ngModel)]="form.disabilityFriendly">
+                    <span><strong><app-icon name="accessible" [size]="16"></app-icon> Terbuka untuk penyandang disabilitas</strong>
+                      <small>Lowongan ditandai "Ramah disabilitas" di halaman karier dan bisa dicari lewat filter.</small></span>
+                  </label>
                   <label class="field">Status
                     <select [(ngModel)]="form.status">
                       <option value="DRAFT">Private</option>
@@ -428,6 +436,7 @@ export class BackofficeJobListingsComponent implements OnInit {
       openings: Number(job.openings || 1),
       applicationDeadline: job.applicationDeadline || '',
       status: job.status || 'DRAFT',
+      disabilityFriendly: !!job.disabilityFriendly,
     };
     this.error = '';
     this.drawerOpen = true;
@@ -656,6 +665,7 @@ export class BackofficeJobListingsComponent implements OnInit {
       openings: Number(this.form.openings),
       applicationDeadline: this.form.applicationDeadline || null,
       status: this.form.status,
+      disabilityFriendly: !!this.form.disabilityFriendly,
     };
 
     this.saving = true;
@@ -713,6 +723,7 @@ export class BackofficeJobListingsComponent implements OnInit {
       openings: 1,
       applicationDeadline: '',
       status: 'DRAFT',
+      disabilityFriendly: false,
     };
   }
 }

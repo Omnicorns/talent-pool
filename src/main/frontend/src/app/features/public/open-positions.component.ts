@@ -54,6 +54,10 @@ import { FMT } from '../../shared/labels';
             <option value="">Semua lokasi</option>
             @for (item of locations; track item) { <option [value]="item">{{ item }}</option> }
           </select>
+          <label class="pos-disability">
+            <input type="checkbox" [(ngModel)]="disabilityOnly" name="disabilityOnly">
+            <app-icon name="accessible" [size]="16"></app-icon> Ramah disabilitas
+          </label>
           <button type="button" class="btn btn-secondary pos-reset" [disabled]="!filtering" (click)="resetFilters()">Reset</button>
         </form>
         @if (filtering) {
@@ -75,6 +79,9 @@ import { FMT } from '../../shared/labels';
                 <span><app-icon name="pin" [size]="15"></app-icon>{{ job.location || 'Jakarta' }}</span>
                 @if (job.employmentType) {
                   <span><app-icon name="briefcase" [size]="15"></app-icon>{{ fmt.label(job.employmentType) }}</span>
+                }
+                @if (job.disabilityFriendly) {
+                  <span class="tag-disability"><app-icon name="accessible" [size]="15"></app-icon>Ramah disabilitas</span>
                 }
               </div>
               <div class="pos-foot">
@@ -108,6 +115,7 @@ export class OpenPositionsComponent implements OnInit {
   category = '';
   contractType = '';
   location = '';
+  disabilityOnly = false;
 
   constructor(private jobsApi: PublicJobService, public auth: TalentAuthService) {}
 
@@ -126,7 +134,7 @@ export class OpenPositionsComponent implements OnInit {
   get locations(): string[] { return this.distinct((job) => job.location); }
 
   get filtering(): boolean {
-    return !!(this.query.trim() || this.category || this.contractType || this.location);
+    return !!(this.query.trim() || this.category || this.contractType || this.location || this.disabilityOnly);
   }
 
   /** Penyaringan di browser: daftar lowongan publik dimuat sekaligus (maks. 100). */
@@ -136,7 +144,8 @@ export class OpenPositionsComponent implements OnInit {
       (!q || [job.title, job.department].some((v) => (v || '').toLowerCase().includes(q)))
       && (!this.category || job.department === this.category)
       && (!this.contractType || job.employmentType === this.contractType)
-      && (!this.location || job.location === this.location));
+      && (!this.location || job.location === this.location)
+      && (!this.disabilityOnly || !!job.disabilityFriendly));
   }
 
   resetFilters(): void {
@@ -144,6 +153,7 @@ export class OpenPositionsComponent implements OnInit {
     this.category = '';
     this.contractType = '';
     this.location = '';
+    this.disabilityOnly = false;
   }
 
   private distinct(pick: (job: JobListing) => string | null | undefined): string[] {

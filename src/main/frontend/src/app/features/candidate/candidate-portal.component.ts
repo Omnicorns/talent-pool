@@ -320,20 +320,13 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                             <button type="button" class="btn btn-danger btn-sm" (click)="withdrawTarget = app">Tarik lamaran</button>
                           }
                         </div>
-                        @if (app.status !== 'REJECTED' && app.status !== 'WITHDRAWN') {
-                          <div class="stage-track"
-                            [style.gridTemplateColumns]="'repeat(' + visibleStages(app).length + ', minmax(0, 1fr))'"
-                            [attr.aria-label]="'Tahap saat ini: ' + applicationStages[applicationStageIndex(app.stage)].label">
-                            @for (stage of visibleStages(app); track stage; let i = $index) {
-                              <div
-                                [class.done]="applicationStageIndex(app.stage) > i || app.status === 'HIRED'"
-                                [class.current]="applicationStageIndex(app.stage) === i && app.status !== 'HIRED'">
-                                <i></i><span>{{ stage.label }}</span>
-                              </div>
-                            }
+                        @if (app.status !== 'WITHDRAWN') {
+                          <!-- Kandidat hanya melihat status Submitted; tahap internal rekrutmen tidak ditampilkan. -->
+                          <div class="stage-track submitted-only" aria-label="Status lamaran: Submitted">
+                            <div class="current"><i></i><span><app-icon name="check" [size]="14"></app-icon> Submitted · lamaran terkirim</span></div>
                           </div>
                         } @else {
-                          <p class="app-ended"><app-icon name="info" [size]="16"></app-icon>{{ app.status === 'REJECTED' ? 'Lamaran tidak dilanjutkan ke tahap berikutnya.' : 'Anda telah menarik lamaran ini.' }}</p>
+                          <p class="app-ended"><app-icon name="info" [size]="16"></app-icon>Anda telah menarik lamaran ini.</p>
                         }
                       </article>
                     }
@@ -729,14 +722,6 @@ export class CandidatePortalComponent implements OnInit {
   applicationHistoryLoading = false;
   applicationHistory: any[] = [];
   selectedApplication: JobApplication | null = null;
-  applicationStages = [
-    { value: 'NEW_CANDIDATE', label: 'Dikirim' },
-    { value: 'SCREENING', label: 'Screening' },
-    { value: 'ASSESSMENT', label: 'Assessment' },
-    { value: 'INTERVIEW', label: 'Interview' },
-    { value: 'OFFER', label: 'Penawaran' },
-    { value: 'HIRED', label: 'Diterima' },
-  ];
 
   constructor(
     public auth: TalentAuthService,
@@ -849,7 +834,8 @@ export class CandidatePortalComponent implements OnInit {
 
     this.portal.applicationHistory(app.id).subscribe({
       next: (items) => {
-        this.applicationHistory = items || [];
+        // Kandidat hanya melihat riwayat yang ia lakukan sendiri: lamaran dikirim dan (bila ada) ditarik.
+        this.applicationHistory = (items || []).filter((item: any) => item.eventType === 'APPLIED' || item.eventType === 'WITHDRAWN');
         this.applicationHistoryLoading = false;
       },
       error: () => {
@@ -894,17 +880,6 @@ export class CandidatePortalComponent implements OnInit {
     if (item.stage === 'HIRED') return 'Proses rekrutmen untuk lowongan ini telah selesai.';
     if (item.stage === 'REJECTED') return 'Lamaran tidak dilanjutkan ke tahap berikutnya.';
     return item.notes || 'Tim rekrutmen memperbarui proses lamaran Anda.';
-  }
-
-  applicationStageIndex(stage: string | null | undefined): number {
-    const index = this.applicationStages.findIndex((item) => item.value === stage);
-    return index < 0 ? 0 : index;
-  }
-
-  /** Tahap tampil satu per satu: hanya sampai tahap yang sudah dicapai lamaran. */
-  visibleStages(app: JobApplication) {
-    const reached = app.status === 'HIRED' ? this.applicationStages.length : this.applicationStageIndex(app.stage) + 1;
-    return this.applicationStages.slice(0, reached);
   }
 
   canWithdraw(app: JobApplication): boolean {

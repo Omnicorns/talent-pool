@@ -144,6 +144,7 @@ export interface JobListing {
   requirements?: string | null;
   applicationDeadline?: string | null;
   status?: string | null;
+  disabilityFriendly?: boolean;
 }
 
 export interface JobApplication {
