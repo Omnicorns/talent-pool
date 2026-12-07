@@ -59,8 +59,8 @@ const DESC_TEMPLATES = {
           <article class="job-card">
             <div class="job-card-top">
               <span class="tag" [ngClass]="'tag-' + fmt.tone(job.status)">{{ fmt.label(job.status) }}</span>
-              <button type="button" class="applicant-link" (click)="openApplicants(job)" [disabled]="!job.applicationCount" [attr.aria-label]="'Lihat ' + (job.applicationCount || 0) + ' pelamar untuk ' + job.title">
-                <app-icon name="users" [size]="14"></app-icon> {{ job.applicationCount || 0 }} pelamar
+              <button type="button" class="applicant-link" (click)="openApplicants(job)" [disabled]="!job.applicationCount" [attr.aria-label]="'Lihat ' + (job.applicationCount || 0) + ' kandidat untuk ' + job.title">
+                <app-icon name="users" [size]="14"></app-icon> {{ job.applicationCount || 0 }} kandidat
               </button>
             </div>
             <div class="job-card-head">
@@ -69,6 +69,8 @@ const DESC_TEMPLATES = {
             </div>
             <dl class="job-meta">
               <div><dt>Kebutuhan</dt><dd>{{ job.openings || 0 }} orang</dd></div>
+              <div><dt>Melamar sendiri</dt><dd [class.empty-val]="!selfApplied(job)">{{ selfApplied(job) }} orang</dd></div>
+              <div><dt>Ditambahkan HC</dt><dd [class.empty-val]="!job.addedByHrCount">{{ job.addedByHrCount || 0 }} orang</dd></div>
               <div><dt>Tipe</dt><dd [class.empty-val]="!job.employmentType">{{ job.employmentType ? fmt.label(job.employmentType) : 'Belum diisi' }}</dd></div>
               <div><dt>Batas lamaran</dt>
                 <dd [class.empty-val]="!job.applicationDeadline" [class.overdue]="deadlinePassed(job)">
@@ -199,7 +201,7 @@ const DESC_TEMPLATES = {
               <div>
                 <h2 id="applicants-title">{{ reviewing ? reviewing.candidateName : 'Pelamar ' + applicantsJob.title }}</h2>
                 @if (!reviewing) {
-                  <p>{{ applicants.length }} pelamar · {{ potentialCount }} ditandai potensial</p>
+                  <p>{{ applicants.length }} kandidat: {{ applicantsBySource(false) }} melamar sendiri, {{ applicantsBySource(true) }} ditambahkan HC · {{ potentialCount }} ditandai potensial</p>
                 }
                 @if (reviewing) {
                   <p>Review pelamar · {{ applicantsJob.title }}</p>
@@ -262,7 +264,7 @@ const DESC_TEMPLATES = {
                       <tbody>
                         @for (a of visibleApplicants; track a) {
                           <tr>
-                            <td style="min-width: 160px"><strong>{{ a.candidateName }}</strong><small>{{ a.candidate?.email }}</small><small>{{ a.addedByHr ? 'Ditambahkan' : 'Melamar' }} {{ fmt.fullDate(a.appliedAt) }} · {{ fmt.label(a.stage) }}</small><span class="source-tag" [class.hr]="a.addedByHr">{{ a.addedByHr ? 'Ditambahkan HC' : 'Dilamar sendiri' }}</span></td>
+                            <td style="min-width: 160px"><strong>{{ a.candidateName }}</strong><small>{{ a.candidate?.email }}</small><small>{{ a.addedByHr ? 'Ditambahkan' : 'Melamar' }} {{ fmt.fullDate(a.appliedAt) }} · {{ fmt.label(a.stage) }}</small><span class="source-tag" [class.hr]="a.addedByHr">{{ a.addedByHr ? 'Ditambahkan HC' : 'Melamar sendiri' }}</span></td>
                             <td style="min-width: 140px">{{ a.candidate?.jobInterests?.length ? a.candidate.jobInterests.join(', ') : (a.candidate?.relatedPosition || '-') }}</td>
                             <td style="min-width: 170px">
                               @if (a.candidate?.lastExperience; as exp) {
@@ -440,6 +442,15 @@ export class BackofficeJobListingsComponent implements OnInit {
   applicants: any[] = [];
   applicantsLoading = false;
   applicantsError = '';
+
+  applicantsBySource(byHr: boolean): number {
+    return this.applicants.filter((a) => !!a.addedByHr === byHr).length;
+  }
+
+  /** Kandidat yang melamar sendiri lewat portal (total dikurangi yang ditambahkan HC). */
+  selfApplied(job: any): number {
+    return Math.max(0, (Number(job.applicationCount) || 0) - (Number(job.addedByHrCount) || 0));
+  }
 
   /** Batas lamaran sudah lewat (lowongan masih dibuka). */
   deadlinePassed(job: any): boolean {

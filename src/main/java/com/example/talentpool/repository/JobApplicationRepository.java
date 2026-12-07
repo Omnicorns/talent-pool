@@ -19,6 +19,8 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     Page<JobApplication> findByStage(HiringStage stage, Pageable pageable);
     Page<JobApplication> findByJobListingId(UUID jobListingId, Pageable pageable);
     long countByJobListingId(UUID jobListingId);
+
+    long countByJobListingIdAndAddedByHrTrue(UUID jobListingId);
     long countByStage(HiringStage stage);
     boolean existsByJobListingId(UUID jobListingId);
     void deleteByCandidateId(UUID candidateId);
