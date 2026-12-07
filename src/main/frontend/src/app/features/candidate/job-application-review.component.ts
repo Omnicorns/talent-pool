@@ -1,16 +1,18 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CareerHeaderComponent } from '../../shared/career-header.component';
 import { CandidateProfile, JobApplication, JobListing } from '../../core/models/talent.models';
 import { TalentPortalService } from '../../core/service/api/talent-portal.service';
+import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-preview-dialog.component';
+import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { FMT } from '../../shared/labels';
 import { IconComponent } from '../../shared/icon.component';
 
 @Component({
     selector: 'app-job-application-review',
-    imports: [FormsModule, RouterLink, CareerHeaderComponent, IconComponent],
+    imports: [FormsModule, RouterLink, CareerHeaderComponent, IconComponent, FilePreviewDialogComponent],
     template: `
     <div class="site">
       <app-career-header active="portal"></app-career-header>
@@ -39,7 +41,33 @@ import { IconComponent } from '../../shared/icon.component';
                   <div [class.ok]="!!profile.cvOriginalName">
                     <app-icon [name]="profile.cvOriginalName ? 'check' : 'alert'"></app-icon>
                     <div><strong>CV</strong><small>{{ profile.cvOriginalName || 'Belum ada CV. Unggah CV di profil sebelum melamar.' }}</small></div>
+                    @if (profile.cvOriginalName) {
+                      <button type="button" class="btn btn-secondary btn-sm cv-toggle" (click)="toggleCv()" [disabled]="cvLoading" [attr.aria-expanded]="cvOpen" aria-controls="cv-preview">
+                        <app-icon [name]="cvOpen ? 'chevron-up' : 'eye'" [size]="16"></app-icon> {{ cvLoading ? 'Memuat…' : cvOpen ? 'Tutup pratinjau' : 'Lihat CV' }}
+                      </button>
+                    }
                   </div>
+                  @if (cvOpen && cvFile) {
+                    <div class="cv-preview" id="cv-preview">
+                      @if (cvIsPdf) {
+                        <iframe [src]="cvFrameUrl" [title]="'Pratinjau ' + cvFile.name"></iframe>
+                      } @else if (cvIsImage) {
+                        <img [src]="cvSafeUrl" [alt]="'Pratinjau ' + cvFile.name">
+                      } @else {
+                        <p class="cv-nopreview"><app-icon name="info" [size]="16"></app-icon> Pratinjau tidak tersedia untuk format ini. Unduh file untuk memeriksanya.</p>
+                      }
+                      <div class="cv-preview-actions">
+                        <span>Pastikan CV ini yang ingin Anda kirim. Untuk menggantinya, <a routerLink="/portal">ubah di Profil saya</a>.</span>
+                        <div class="button-row">
+                          @if (cvIsPdf || cvIsImage) {
+                            <button type="button" class="btn btn-ghost btn-sm" (click)="cvFull = true"><app-icon name="maximize" [size]="16"></app-icon> Layar penuh</button>
+                          }
+                          <a class="btn btn-ghost btn-sm" [href]="cvSafeUrl" [download]="cvFile.name"><app-icon name="download" [size]="16"></app-icon> Unduh</a>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  @if (cvError) { <p class="field-error" role="alert">{{ cvError }}</p> }
                   <div [class.ok]="!!profile.phone">
                     <app-icon [name]="profile.phone ? 'check' : 'alert'"></app-icon>
                     <div><strong>Nomor WhatsApp</strong><small>{{ profile.phone || 'Tambahkan nomor WhatsApp di profil agar recruiter bisa menghubungi Anda.' }}</small></div>
@@ -79,11 +107,14 @@ import { IconComponent } from '../../shared/icon.component';
     } @else {
       <div class="full-loading">{{ error || 'Menyiapkan lamaran…' }}</div>
     }
+    @if (cvFull && cvFile) {
+      <app-file-preview-dialog [preview]="cvFile" (closed)="cvFull = false"></app-file-preview-dialog>
+    }
     
     </div>
     `
 })
-export class JobApplicationReviewComponent implements OnInit {
+export class JobApplicationReviewComponent implements OnInit, OnDestroy {
   readonly fmt = FMT;
   job: JobListing | null = null;
   profile: CandidateProfile | null = null;
@@ -92,12 +123,48 @@ export class JobApplicationReviewComponent implements OnInit {
   confirmed = false;
   submitting = false;
   error = '';
+  cvOpen = false;
+  cvFull = false;
+  cvLoading = false;
+  cvError = '';
+  cvFile: FilePreview | null = null;
+  cvIsPdf = false;
+  cvIsImage = false;
+  cvSafeUrl: SafeUrl | null = null;
+  cvFrameUrl: SafeResourceUrl | null = null;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private portal: TalentPortalService
+    private portal: TalentPortalService,
+    private sanitizer: DomSanitizer
   ) {}
+
+  /** Pratinjau CV yang akan dikirim; file diunduh sekali lalu dipakai ulang. */
+  toggleCv(): void {
+    if (this.cvOpen) { this.cvOpen = false; return; }
+    if (this.cvFile) { this.cvOpen = true; return; }
+    this.cvLoading = true;
+    this.cvError = '';
+    this.portal.cv().subscribe({
+      next: (blob: Blob) => {
+        const name = this.profile?.cvOriginalName || 'CV';
+        const type = blob.type && blob.type !== 'application/octet-stream' ? blob.type
+          : name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : blob.type;
+        const url = URL.createObjectURL(type !== blob.type ? new Blob([blob], { type }) : blob);
+        this.cvFile = { url, name, type };
+        this.cvIsImage = type.startsWith('image/') || (!type && /\.(png|jpe?g|webp)$/i.test(name));
+        this.cvIsPdf = !this.cvIsImage && (type === 'application/pdf' || name.toLowerCase().endsWith('.pdf'));
+        this.cvSafeUrl = this.sanitizer.bypassSecurityTrustUrl(url);
+        this.cvFrameUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+        this.cvLoading = false;
+        this.cvOpen = true;
+      },
+      error: () => { this.cvLoading = false; this.cvError = 'CV belum bisa ditampilkan. Coba lagi.'; },
+    });
+  }
+
+  ngOnDestroy(): void { if (this.cvFile) URL.revokeObjectURL(this.cvFile.url); }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
