@@ -237,7 +237,7 @@ public class JobApplicationService {
             // yang sudah final (diterima/ditolak) dikosongkan lagi agar lamaran baru dinilai ulang.
             case NEW_CANDIDATE -> current == CandidateStatus.HIRED || current == CandidateStatus.REJECTED || current == CandidateStatus.WITHDRAWN ? null : current;
             case SCREENING -> CandidateStatus.SCREENED;
-            case INTERVIEW, OFFER -> CandidateStatus.AVAILABLE;
+            case ASSESSMENT, INTERVIEW, OFFER -> CandidateStatus.AVAILABLE;
             case HIRED -> CandidateStatus.HIRED;
             case REJECTED -> applicationStatus == ApplicationStatus.WITHDRAWN ? CandidateStatus.WITHDRAWN : CandidateStatus.REJECTED;
         });

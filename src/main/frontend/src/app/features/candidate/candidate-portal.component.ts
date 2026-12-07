@@ -732,6 +732,7 @@ export class CandidatePortalComponent implements OnInit {
   applicationStages = [
     { value: 'NEW_CANDIDATE', label: 'Dikirim' },
     { value: 'SCREENING', label: 'Screening' },
+    { value: 'ASSESSMENT', label: 'Assessment' },
     { value: 'INTERVIEW', label: 'Interview' },
     { value: 'OFFER', label: 'Penawaran' },
     { value: 'HIRED', label: 'Diterima' },
@@ -875,6 +876,7 @@ export class CandidatePortalComponent implements OnInit {
     if (item.eventType === 'APPLIED') return 'Lamaran dikirim';
     if (item.eventType === 'WITHDRAWN') return 'Lamaran ditarik';
     if (item.stage === 'SCREENING') return 'Masuk tahap screening';
+    if (item.stage === 'ASSESSMENT') return 'Masuk tahap assessment';
     if (item.stage === 'INTERVIEW') return 'Masuk tahap interview';
     if (item.stage === 'OFFER') return 'Masuk tahap offer';
     if (item.stage === 'HIRED') return 'Proses selesai';
@@ -886,6 +888,7 @@ export class CandidatePortalComponent implements OnInit {
     if (item.eventType === 'APPLIED') return 'Lamaran Anda telah diterima oleh sistem.';
     if (item.eventType === 'WITHDRAWN') return 'Anda menarik lamaran ini.';
     if (item.stage === 'SCREENING') return 'Profil dan CV sedang ditinjau oleh tim rekrutmen.';
+    if (item.stage === 'ASSESSMENT') return 'Lamaran dilanjutkan ke tahap tes / assessment. Tim rekrutmen akan menghubungi Anda.';
     if (item.stage === 'INTERVIEW') return 'Lamaran dilanjutkan ke proses interview.';
     if (item.stage === 'OFFER') return 'Lamaran telah masuk ke tahap penawaran.';
     if (item.stage === 'HIRED') return 'Proses rekrutmen untuk lowongan ini telah selesai.';
