@@ -132,6 +132,13 @@ class DemographicsServiceTest {
         assertThat(women.total()).isEqualTo(2);
         assertThat(women.education()).contains(new DemographicsResponse.Bucket("S1", 1), new DemographicsResponse.Bucket("D3", 1));
         assertThat(women.gender()).contains(new DemographicsResponse.Bucket("Laki-laki", 1), new DemographicsResponse.Bucket("Perempuan", 2));
+
+        // Filter universitas (tanpa beda huruf besar) dan pilihan dropdown.
+        DemographicsResponse ui = service.demographics(new DemographicsService.Filter(null, null, null, null, null, null, null, null, List.of("ui")));
+        assertThat(ui.total()).isEqualTo(1);
+        assertThat(ui.university()).extracting(DemographicsResponse.Bucket::label).containsExactlyInAnyOrder("UI", "Poltek", "ITB");
+        assertThat(all.areaOptions()).containsExactly("Bandung", "Jakarta Barat");
+        assertThat(all.universityOptions()).containsExactlyInAnyOrder("UI", "Poltek", "ITB");
     }
 
     private TalentProfileDetails details(String gender, String region) {
