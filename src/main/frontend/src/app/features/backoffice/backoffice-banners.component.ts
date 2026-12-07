@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BackofficeLayoutComponent } from '../../shared/backoffice-layout.component';
 import { BackofficeOverlayDirective } from '../../shared/backoffice-overlay.directive';
@@ -112,9 +112,17 @@ import { DEFAULT_LIFE_PROGRAMS } from '../public/site-defaults';
                     <span class="opt">(kosongkan untuk tetap memakai gambar saat ini)</span>
                   }</span>
                   <input type="file" accept="image/jpeg,image/png,image/webp" (change)="pick($event)" aria-label="Pilih gambar">
-                  <small class="muted">JPG, PNG, atau WebP, maksimal 5 MB. Foto Life at Sarinah paling pas rasio 3:2 (mis. 1200 × 800 px); hero rasio sekitar 4:3. Logo paling pas PNG transparan; bila ada beberapa logo aktif di kategori yang sama, yang urutannya terkecil dipakai.</small>
+                  <small class="muted">JPG, PNG, atau WebP, maksimal 5 MB. Foto Life at Sarinah paling pas rasio 3:2, minimal 1800 × 1200 px agar tidak buram; hero rasio sekitar 4:3, minimal 1600 px lebarnya. Unggah file asli dari kamera/Drive, bukan hasil screenshot atau foto dari WhatsApp. Logo paling pas PNG transparan; bila ada beberapa logo aktif di kategori yang sama, yang urutannya terkecil dipakai.</small>
                   @if (previewUrl) {
                     <img class="banner-preview" [src]="previewUrl" alt="Pratinjau gambar">
+                    @if (pickedSize) {
+                      <small class="muted">Ukuran gambar: {{ pickedSize.w }} × {{ pickedSize.h }} px</small>
+                    }
+                  }
+                  @if (lowRes(); as minW) {
+                    <div class="alert alert-warning" role="status"><app-icon name="alert"></app-icon>
+                      <span>Gambar ini kecil ({{ pickedSize!.w }} px lebarnya), jadi akan terlihat buram di landing page. Sebaiknya pakai file asli minimal {{ minW }} px lebarnya.</span>
+                    </div>
                   }
                 </div>
               </div>
@@ -174,6 +182,7 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
   form = this.blankForm();
   file: File | null = null;
   previewUrl = '';
+  pickedSize: { w: number; h: number } | null = null;
   formError = '';
   saving = false;
   viewing: any = null;
@@ -181,7 +190,7 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
   deleteError = '';
   deleting = false;
 
-  constructor(private api: BackofficeApiService) {}
+  constructor(private api: BackofficeApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.load();
@@ -265,6 +274,20 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
   private setPreview(file: File | null): void {
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
     this.previewUrl = file ? URL.createObjectURL(file) : '';
+    this.pickedSize = null;
+    if (this.previewUrl) {
+      const url = this.previewUrl;
+      const img = new Image();
+      img.onload = () => { if (this.previewUrl === url) { this.pickedSize = { w: img.naturalWidth, h: img.naturalHeight }; this.cdr.markForCheck(); } };
+      img.src = url;
+    }
+  }
+
+  /** Lebar minimum (px) supaya gambar tetap tajam di landing page; null bila gambar sudah cukup besar. */
+  lowRes(): number | null {
+    if (!this.pickedSize) return null;
+    const min = this.form.category === 'LIFE' ? 1800 : this.form.category === 'HERO' || this.form.category === 'LOGIN_IMAGE' ? 1600 : 0;
+    return min && this.pickedSize.w < min ? min : null;
   }
 
   save(): void {
