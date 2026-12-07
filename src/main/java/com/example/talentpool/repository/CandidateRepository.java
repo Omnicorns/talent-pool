@@ -22,6 +22,10 @@ public interface CandidateRepository extends JpaRepository<Candidate, UUID>, Jpa
     @Query("select count(c) from Candidate c where " + VISIBLE)
     long countVisible();
 
+    /** Semua kandidat yang tampil di back office beserta pendidikannya (untuk demografi di Ringkasan). */
+    @Query("select distinct c from Candidate c left join fetch c.educations where " + VISIBLE)
+    List<Candidate> findAllVisibleWithEducations();
+
     @Query("select count(c) from Candidate c where c.status = :status and " + VISIBLE)
     long countByStatus(@org.springframework.data.repository.query.Param("status") CandidateStatus status);
 

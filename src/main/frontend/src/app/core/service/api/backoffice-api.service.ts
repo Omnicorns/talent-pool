@@ -21,6 +21,10 @@ export class BackofficeApiService {
   }
 
   /** Rekap tahunan (Ringkasan): tahun dan daftar id lowongan opsional. */
+  demographics() {
+    return this.http.get<any>(`${API_BASE}/backoffice/executive-summary/demographics`, { headers: this.headers });
+  }
+
   annualSummary(year: number | null, jobIds: string[] = [], categories: string[] = [], jobStatus = '') {
     let params = new HttpParams();
     if (year) params = params.set('year', String(year));

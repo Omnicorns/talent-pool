@@ -84,7 +84,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/talent/**").hasRole("TALENT")
 
                         // Ringkasan eksekutif: satu-satunya endpoint backoffice untuk akun VIEWER.
-                        .requestMatchers(HttpMethod.GET, "/api/backoffice/executive-summary", "/api/backoffice/executive-summary/annual")
+                        .requestMatchers(HttpMethod.GET, "/api/backoffice/executive-summary", "/api/backoffice/executive-summary/annual", "/api/backoffice/executive-summary/demographics")
                         .hasAnyRole("ADMIN", "RECRUITER", "VIEWER")
 
                         .requestMatchers("/api/backoffice/**")

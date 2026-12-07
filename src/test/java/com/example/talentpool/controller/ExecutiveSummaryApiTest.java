@@ -36,6 +36,14 @@ class ExecutiveSummaryApiTest {
                 .andExpect(jsonPath("$.unreviewedCandidates").value(0))
                 .andExpect(jsonPath("$.monthlyGrowth.length()").value(6));
 
+        mvc.perform(get("/api/backoffice/executive-summary/demographics").with(viewer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.education.length()").value(8))
+                .andExpect(jsonPath("$.age.length()").value(6))
+                .andExpect(jsonPath("$.gender.length()").value(2))
+                .andExpect(jsonPath("$.university.length()").value(0));
+
         mvc.perform(get("/api/backoffice/dashboard").with(viewer)).andExpect(status().isForbidden());
         mvc.perform(get("/api/backoffice/candidates").with(viewer)).andExpect(status().isForbidden());
         mvc.perform(get("/api/backoffice/interviews").with(viewer)).andExpect(status().isForbidden());
