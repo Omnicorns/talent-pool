@@ -63,27 +63,33 @@ const DESC_TEMPLATES = {
                 <app-icon name="users" [size]="14"></app-icon> {{ job.applicationCount || 0 }} pelamar
               </button>
             </div>
-            <div>
+            <div class="job-card-head">
               <h2><button type="button" class="job-title-link" (click)="openApplicants(job)">{{ job.title }}</button></h2>
-              <p class="dept">{{ job.department || 'Sarinah' }} · {{ job.location || '-' }}</p>
+              <p class="dept">{{ job.department || 'Sarinah' }}@if (job.location) { · {{ job.location }}}</p>
             </div>
-            <dl class="facts">
-              <div><dt>Kebutuhan</dt><dd>{{ job.openings }} orang</dd></div>
-              <div><dt>Tipe</dt><dd>{{ fmt.label(job.employmentType) }}</dd></div>
-              <div><dt>Batas lamaran</dt><dd>{{ job.applicationDeadline ? fmt.fullDate(job.applicationDeadline) : '-' }}</dd></div>
+            <dl class="job-meta">
+              <div><dt>Kebutuhan</dt><dd>{{ job.openings || 0 }} orang</dd></div>
+              <div><dt>Tipe</dt><dd [class.empty-val]="!job.employmentType">{{ job.employmentType ? fmt.label(job.employmentType) : 'Belum diisi' }}</dd></div>
+              <div><dt>Batas lamaran</dt>
+                <dd [class.empty-val]="!job.applicationDeadline" [class.overdue]="deadlinePassed(job)">
+                  {{ job.applicationDeadline ? fmt.fullDate(job.applicationDeadline) : 'Belum diisi' }}@if (deadlinePassed(job)) { <small>· lewat</small>}
+                </dd>
+              </div>
             </dl>
             <div class="job-card-actions">
-              <button class="btn btn-ghost btn-sm danger-text" (click)="askDelete(job)" [attr.aria-label]="'Hapus ' + job.title"><app-icon name="trash" [size]="15"></app-icon> Hapus</button>
-              <button class="btn btn-secondary btn-sm" (click)="openEdit(job)"><app-icon name="edit" [size]="15"></app-icon> Ubah</button>
-              @if (job.status === 'DRAFT') {
-                <button class="btn btn-primary btn-sm" (click)="changeStatus(job, 'PUBLISHED')">Buka lowongan</button>
-              }
-              @if (job.status === 'PUBLISHED') {
-                <button class="btn btn-secondary btn-sm" (click)="changeStatus(job, 'CLOSED')">Tutup lowongan</button>
-              }
-              @if (job.status === 'CLOSED') {
-                <button class="btn btn-secondary btn-sm" (click)="changeStatus(job, 'DRAFT')"><app-icon name="undo" [size]="15"></app-icon> Jadikan private</button>
-              }
+              <button class="icon-btn job-delete" (click)="askDelete(job)" [attr.aria-label]="'Hapus ' + job.title" title="Hapus lowongan"><app-icon name="trash" [size]="17"></app-icon></button>
+              <div class="job-card-main-actions">
+                <button class="btn btn-secondary btn-sm" (click)="openEdit(job)"><app-icon name="edit" [size]="15"></app-icon> Ubah</button>
+                @if (job.status === 'DRAFT') {
+                  <button class="btn btn-primary btn-sm" (click)="changeStatus(job, 'PUBLISHED')">Buka lowongan</button>
+                }
+                @if (job.status === 'PUBLISHED') {
+                  <button class="btn btn-secondary btn-sm" (click)="changeStatus(job, 'CLOSED')">Tutup lowongan</button>
+                }
+                @if (job.status === 'CLOSED') {
+                  <button class="btn btn-secondary btn-sm" (click)="changeStatus(job, 'DRAFT')"><app-icon name="undo" [size]="15"></app-icon> Jadikan private</button>
+                }
+              </div>
             </div>
           </article>
         }
@@ -434,6 +440,13 @@ export class BackofficeJobListingsComponent implements OnInit {
   applicants: any[] = [];
   applicantsLoading = false;
   applicantsError = '';
+
+  /** Batas lamaran sudah lewat (lowongan masih dibuka). */
+  deadlinePassed(job: any): boolean {
+    if (!job.applicationDeadline || job.status !== 'PUBLISHED') return false;
+    const end = new Date(job.applicationDeadline + (String(job.applicationDeadline).length <= 10 ? 'T23:59:59' : ''));
+    return !isNaN(end.getTime()) && end.getTime() < Date.now();
+  }
 
   openApplicants(job: any): void {
     this.applicantsJob = job;
