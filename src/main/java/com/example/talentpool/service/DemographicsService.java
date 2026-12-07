@@ -31,61 +31,175 @@ public class DemographicsService {
 
     private final CandidateRepository candidates;
     private final ProfileJson json;
+    private final com.example.talentpool.repository.JobApplicationRepository applications;
+    private final com.example.talentpool.repository.JobListingRepository jobs;
 
-    public DemographicsService(CandidateRepository candidates, ProfileJson json) {
+    public DemographicsService(CandidateRepository candidates, ProfileJson json,
+                               com.example.talentpool.repository.JobApplicationRepository applications,
+                               com.example.talentpool.repository.JobListingRepository jobs) {
         this.candidates = candidates;
         this.json = json;
+        this.applications = applications;
+        this.jobs = jobs;
+    }
+
+    /**
+     * Filter demografi. Semua opsional.
+     * year: tahun kandidat bergabung. categories/jobStatus/jobIds: hanya kandidat yang melamar/dimasukkan ke lowongan itu.
+     * education/gender/age/area: saring silang antar-grafik (label sama seperti di grafik).
+     */
+    public record Filter(Integer year, Collection<String> categories, String jobStatus, Collection<UUID> jobIds,
+                         Collection<String> education, Collection<String> gender, Collection<String> age, Collection<String> area) {
+        static Filter none() { return new Filter(null, null, null, null, null, null, null, null); }
+    }
+
+    /** Atribut demografi satu kandidat. */
+    record Row(String education, String university, String age, String gender, String area) {
     }
 
     @Transactional(readOnly = true)
     public DemographicsResponse demographics() {
+        return demographics(Filter.none());
+    }
+
+    @Transactional(readOnly = true)
+    public DemographicsResponse demographics(Filter f) {
+        ZoneId zone = ZoneId.of("Asia/Jakarta");
+        LocalDate today = LocalDate.now(zone);
         List<Candidate> all = candidates.findAllVisibleWithEducations();
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Jakarta"));
 
-        Map<String, Long> education = new LinkedHashMap<>();
-        LEVELS.forEach(l -> education.put(l, 0L));
-        Map<String, Long> age = new LinkedHashMap<>();
-        AGE_GROUPS.forEach(g -> age.put(g, 0L));
-        Map<String, Long> gender = new LinkedHashMap<>();
-        gender.put("Laki-laki", 0L);
-        gender.put("Perempuan", 0L);
-        Map<String, Long> area = new HashMap<>();
-        Map<String, Long> university = new HashMap<>();
-        Map<String, String> universityNames = new HashMap<>();
-        long noEducation = 0, noAge = 0, noGender = 0, noArea = 0;
+        // Pilihan filter.
+        List<com.example.talentpool.domain.JobListing> jobList = jobs.findAll().stream()
+                .filter(j -> j.getStatus() != com.example.talentpool.domain.JobListingStatus.DRAFT)
+                .sorted(Comparator.comparing(j -> Objects.toString(j.getTitle(), "").toLowerCase(Locale.ROOT)))
+                .toList();
+        List<String> categoryOptions = jobList.stream().map(com.example.talentpool.domain.JobListing::getDepartment)
+                .filter(d -> d != null && !d.isBlank()).map(String::trim).distinct().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+        List<DemographicsResponse.JobOption> jobOptions = jobList.stream()
+                .map(j -> new DemographicsResponse.JobOption(j.getId(), j.getTitle(), j.getDepartment(), j.getStatus().name())).toList();
+        TreeSet<Integer> yearSet = new TreeSet<>(Comparator.reverseOrder());
+        all.forEach(c -> { if (c.getCreatedAt() != null) yearSet.add(c.getCreatedAt().atZone(zone).getYear()); });
 
-        for (Candidate c : all) {
-            Education top = highestEducation(c.getEducations());
-            if (top == null) noEducation++;
-            else {
-                education.merge(normalizeLevel(top.getLevel()), 1L, Long::sum);
-                if (levelRank(top.getLevel()) > 0 && top.getInstitution() != null && !top.getInstitution().isBlank()) {
-                    String name = top.getInstitution().trim().replaceAll("\\s+", " ");
-                    String key = name.toLowerCase(Locale.ROOT);
-                    universityNames.putIfAbsent(key, name);
-                    university.merge(key, 1L, Long::sum);
-                }
+        // Filter lowongan: kandidat yang punya lamaran di lowongan yang cocok.
+        Set<String> cats = lower(f.categories());
+        Set<UUID> pickedJobs = f.jobIds() == null ? Set.of() : new HashSet<>(f.jobIds());
+        String status = f.jobStatus() == null || f.jobStatus().isBlank() ? null : f.jobStatus().trim().toUpperCase(Locale.ROOT);
+        Set<UUID> inJobs = null;
+        if (!cats.isEmpty() || !pickedJobs.isEmpty() || status != null) {
+            Set<UUID> matchingJobs = new HashSet<>();
+            for (var j : jobList) {
+                if (!pickedJobs.isEmpty() && !pickedJobs.contains(j.getId())) continue;
+                if (!cats.isEmpty() && (j.getDepartment() == null || !cats.contains(j.getDepartment().trim().toLowerCase(Locale.ROOT)))) continue;
+                if (status != null && !j.getStatus().name().equals(status)) continue;
+                matchingJobs.add(j.getId());
             }
-
-            String group = ageGroup(c.getBirthDate(), today);
-            if (group == null) noAge++; else age.merge(group, 1L, Long::sum);
-
-            TalentProfileDetails details = details(c);
-            String g = normalizeGender(details == null ? null : details.gender());
-            if (g == null) noGender++; else gender.merge(g, 1L, Long::sum);
-
-            String city = city(details == null ? null : details.region());
-            if (city == null) noArea++; else area.merge(city, 1L, Long::sum);
+            inJobs = new HashSet<>();
+            for (Object[] pair : applications.findCandidateJobPairs()) {
+                if (matchingJobs.contains((UUID) pair[1])) inJobs.add((UUID) pair[0]);
+            }
         }
 
+        List<Row> rows = new ArrayList<>();
+        for (Candidate c : all) {
+            if (f.year() != null && (c.getCreatedAt() == null || c.getCreatedAt().atZone(zone).getYear() != f.year())) continue;
+            if (inJobs != null && !inJobs.contains(c.getId())) continue;
+            rows.add(row(c, today));
+        }
+
+        Set<String> eduF = exact(f.education()), genderF = exact(f.gender()), ageF = exact(f.age()), areaF = exact(f.area());
+        // Tiap grafik memakai semua filter silang kecuali miliknya sendiri.
+        List<Row> forEducation = filter(rows, null, genderF, ageF, areaF);
+        List<Row> forGender = filter(rows, eduF, null, ageF, areaF);
+        List<Row> forAge = filter(rows, eduF, genderF, null, areaF);
+        List<Row> forArea = filter(rows, eduF, genderF, ageF, null);
+        List<Row> selected = filter(rows, eduF, genderF, ageF, areaF);
+
         return new DemographicsResponse(
-                all.size(),
-                withEmpty(toBuckets(education), noEducation),
-                withEmpty(top(area, TOP_AREAS, Function.identity()), noArea),
-                withEmpty(toBuckets(age), noAge),
-                withEmpty(toBuckets(gender), noGender),
-                top(university, TOP_UNIVERSITIES, universityNames::get)
+                selected.size(),
+                ordered(forEducation, Row::education, LEVELS),
+                top(count(forArea, Row::area), TOP_AREAS, Function.identity(), countEmpty(forArea, Row::area)),
+                ordered(forAge, Row::age, AGE_GROUPS),
+                ordered(forGender, Row::gender, List.of("Laki-laki", "Perempuan")),
+                universities(selected),
+                new ArrayList<>(yearSet),
+                categoryOptions,
+                jobOptions
         );
+    }
+
+    private Row row(Candidate c, LocalDate today) {
+        Education top = highestEducation(c.getEducations());
+        String university = null;
+        if (top != null && levelRank(top.getLevel()) > 0 && top.getInstitution() != null && !top.getInstitution().isBlank()) {
+            university = top.getInstitution().trim().replaceAll("\\s+", " ");
+        }
+        TalentProfileDetails details = details(c);
+        return new Row(
+                top == null ? null : normalizeLevel(top.getLevel()),
+                university,
+                ageGroup(c.getBirthDate(), today),
+                normalizeGender(details == null ? null : details.gender()),
+                city(details == null ? null : details.region()));
+    }
+
+    private static List<Row> filter(List<Row> rows, Set<String> edu, Set<String> gender, Set<String> age, Set<String> area) {
+        return rows.stream()
+                .filter(r -> matches(edu, r.education()) && matches(gender, r.gender()) && matches(age, r.age()) && matches(area, r.area()))
+                .toList();
+    }
+
+    private static boolean matches(Set<String> wanted, String value) {
+        if (wanted == null || wanted.isEmpty()) return true;
+        String label = value == null ? EMPTY : value;
+        return wanted.contains(label);
+    }
+
+    private static List<Bucket> ordered(List<Row> rows, Function<Row, String> key, List<String> order) {
+        Map<String, Long> counts = new LinkedHashMap<>();
+        order.forEach(o -> counts.put(o, 0L));
+        long empty = 0;
+        for (Row r : rows) {
+            String v = key.apply(r);
+            if (v == null) empty++; else counts.merge(v, 1L, Long::sum);
+        }
+        return withEmpty(toBuckets(counts), empty);
+    }
+
+    private static Map<String, Long> count(List<Row> rows, Function<Row, String> key) {
+        Map<String, Long> counts = new HashMap<>();
+        rows.forEach(r -> { String v = key.apply(r); if (v != null) counts.merge(v, 1L, Long::sum); });
+        return counts;
+    }
+
+    private static long countEmpty(List<Row> rows, Function<Row, String> key) {
+        return rows.stream().filter(r -> key.apply(r) == null).count();
+    }
+
+    /** Universitas: nama disamakan tanpa beda huruf besar/spasi; ditampilkan dengan ejaan pertama yang ditemui. */
+    private static List<Bucket> universities(List<Row> rows) {
+        Map<String, Long> counts = new HashMap<>();
+        Map<String, String> names = new HashMap<>();
+        for (Row r : rows) {
+            if (r.university() == null) continue;
+            String key = r.university().toLowerCase(Locale.ROOT);
+            names.putIfAbsent(key, r.university());
+            counts.merge(key, 1L, Long::sum);
+        }
+        return top(counts, TOP_UNIVERSITIES, names::get, 0);
+    }
+
+    private static Set<String> lower(Collection<String> values) {
+        if (values == null) return Set.of();
+        Set<String> out = new HashSet<>();
+        values.forEach(v -> { if (v != null && !v.isBlank()) out.add(v.trim().toLowerCase(Locale.ROOT)); });
+        return out;
+    }
+
+    private static Set<String> exact(Collection<String> values) {
+        if (values == null) return Set.of();
+        Set<String> out = new HashSet<>();
+        values.forEach(v -> { if (v != null && !v.isBlank()) out.add(v.trim()); });
+        return out;
     }
 
     /** Pendidikan formal dengan jenjang tertinggi; bila sama, yang tahun lulusnya paling akhir. */
@@ -150,7 +264,7 @@ public class DemographicsService {
         return out;
     }
 
-    private static List<Bucket> top(Map<String, Long> counts, int limit, Function<String, String> label) {
+    private static List<Bucket> top(Map<String, Long> counts, int limit, Function<String, String> label, long empty) {
         List<Map.Entry<String, Long>> sorted = new ArrayList<>(counts.entrySet());
         sorted.sort(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(e -> label.apply(e.getKey())));
         List<Bucket> out = new ArrayList<>();
@@ -160,7 +274,7 @@ public class DemographicsService {
             else rest += sorted.get(i).getValue();
         }
         if (rest > 0) out.add(new Bucket(OTHER, rest));
-        return out;
+        return withEmpty(out, empty);
     }
 
     private static List<Bucket> withEmpty(List<Bucket> buckets, long empty) {

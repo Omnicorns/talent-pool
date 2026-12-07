@@ -20,6 +20,10 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     Page<JobApplication> findByJobListingId(UUID jobListingId, Pageable pageable);
     long countByJobListingId(UUID jobListingId);
 
+    /** [candidateId, jobListingId] semua lamaran, untuk filter demografi per lowongan. */
+    @Query("select a.candidate.id, a.jobListing.id from JobApplication a")
+    List<Object[]> findCandidateJobPairs();
+
     long countByJobListingIdAndAddedByHrTrue(UUID jobListingId);
     long countByStage(HiringStage stage);
     boolean existsByJobListingId(UUID jobListingId);

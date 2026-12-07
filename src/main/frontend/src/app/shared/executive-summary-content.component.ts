@@ -2,8 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { BackofficeApiService } from '../core/service/api/backoffice-api.service';
 import { FMT } from './labels';
 import { AnnualSummaryComponent } from './annual-summary.component';
+import { DemographicsPanelComponent } from './demographics-panel.component';
 
-type DemoKey = 'education' | 'area' | 'age' | 'gender' | 'university';
 interface PotentialCandidate { fullName: string; position: string | null; inProcess: boolean; }
 
 
@@ -13,7 +13,7 @@ interface PotentialCandidate { fullName: string; position: string | null; inProc
  */
 @Component({
   selector: 'app-executive-summary-content',
-  imports: [AnnualSummaryComponent],
+  imports: [AnnualSummaryComponent, DemographicsPanelComponent],
   template: `
 
     @if (error) {
@@ -31,47 +31,7 @@ interface PotentialCandidate { fullName: string; position: string | null; inProc
     </section>
 
     <div class="es-grid">
-      <section class="es-panel es-wide">
-        <div class="dm-head">
-          <div>
-            <h2>Demografi Kandidat</h2>
-            <p class="es-sub">Sebaran {{ num(demo?.total) }} kandidat di Talent Pool</p>
-          </div>
-        </div>
-        <div class="dm-tabs" role="tablist" aria-label="Jenis demografi">
-          @for (t of demoTabs; track t.key) {
-            <button type="button" role="tab" [attr.aria-selected]="demoTab === t.key" [class.on]="demoTab === t.key" (click)="demoTab = t.key">{{ t.label }}</button>
-          }
-        </div>
-        @if (demoError) {
-          <p class="es-empty">{{ demoError }}</p>
-        } @else if (!demo) {
-          <p class="es-empty">Memuat…</p>
-        } @else if (!demoRows.length || !demoMax) {
-          <p class="es-empty">Belum ada data.</p>
-        } @else {
-          @if (demoTab === 'gender') {
-            <div class="dm-split" role="img" [attr.aria-label]="demoSummary">
-              @for (r of demoRows; track r.label) {
-                @if (r.count) { <span [style.flex-grow]="r.count" [style.background]="genderColor(r.label)"></span> }
-              }
-            </div>
-          }
-          <ul class="dm-bars" [attr.aria-label]="demoSummary">
-            @for (r of demoRows; track r.label) {
-              <li [class.muted-row]="r.label === 'Tidak diisi' || r.label === 'Lainnya'">
-                <span class="dm-label" [title]="r.label">{{ r.label }}</span>
-                <span class="dm-track"><span class="dm-fill" [style.width.%]="(r.count / demoMax) * 100" [style.background]="demoTab === 'gender' ? genderColor(r.label) : null"></span></span>
-                <b>{{ num(r.count) }}</b>
-                <small>{{ demoPct(r.count) }}</small>
-              </li>
-            }
-          </ul>
-          @if (demoTab === 'university') { <p class="dm-note">Dari pendidikan terakhir jenjang D1 ke atas; 10 teratas.</p> }
-          @if (demoTab === 'education') { <p class="dm-note">Jenjang pendidikan formal tertinggi tiap kandidat.</p> }
-          @if (demoTab === 'area') { <p class="dm-note">Kota/kabupaten sesuai alamat KTP; 8 teratas.</p> }
-        }
-      </section>
+      <app-demographics-panel class="es-full"></app-demographics-panel>
 
       <section class="es-panel">
         <h2>Interview Terdekat</h2>
@@ -96,7 +56,7 @@ interface PotentialCandidate { fullName: string; position: string | null; inProc
         }
       </section>
 
-      <section class="es-panel es-wide es-full">
+      <section class="es-panel es-wide">
         <h2>Kandidat Potential</h2>
         <p class="es-sub">Kandidat dengan potensi tinggi untuk diproyeksikan</p>
         @if (potential.length) {
@@ -133,23 +93,6 @@ interface PotentialCandidate { fullName: string; position: string | null; inProc
     .es-panel h2 { margin: 0; font-size: 18px; }
     .es-full { grid-column: 1 / -1; }
     .es-sub { margin: 2px 0 16px; font-size: 13px; color: #6f6561; }
-    .dm-tabs { display: flex; gap: 4px; flex-wrap: wrap; background: #f5f3f1; padding: 4px; border-radius: 12px; margin-bottom: 16px; width: fit-content; max-width: 100%; }
-    .dm-tabs button { border: 0; background: none; padding: 7px 14px; border-radius: 9px; font: inherit; font-size: 13.5px; color: #5b524e; cursor: pointer; }
-    .dm-tabs button.on { background: #fff; color: #1f1b18; font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    .dm-tabs button:focus-visible { outline: 2px solid #b91c24; outline-offset: 1px; }
-    .dm-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-    .dm-bars li { display: grid; grid-template-columns: minmax(90px, 180px) 1fr 40px 42px; align-items: center; gap: 12px; font-size: 14px; }
-    .dm-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1f1b18; }
-    .dm-track { height: 12px; background: #f5f3f1; border-radius: 999px; overflow: hidden; }
-    .dm-fill { display: block; height: 100%; background: #b91c24; border-radius: 999px; min-width: 2px; transition: width .3s ease; }
-    .dm-bars b { text-align: right; font-variant-numeric: tabular-nums; }
-    .dm-bars small { text-align: right; color: #8a807b; font-size: 12px; }
-    .dm-bars .muted-row .dm-label, .dm-bars .muted-row b { color: #8a807b; font-weight: 400; }
-    .dm-bars .muted-row .dm-fill { background: #d6d3d1; }
-    .dm-split { display: flex; height: 16px; gap: 2px; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-    .dm-note { margin: 12px 0 0; font-size: 12px; color: #8a807b; }
-    @media (prefers-reduced-motion: reduce) { .dm-fill { transition: none; } }
-    @media (max-width: 480px) { .dm-bars li { grid-template-columns: minmax(70px, 110px) 1fr 32px 38px; gap: 8px; } }
     .es-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
     .es-list li { display: flex; justify-content: space-between; gap: 12px; }
     .es-list small { display: block; color: #6f6561; }
@@ -174,42 +117,12 @@ export class ExecutiveSummaryContentComponent implements OnInit {
 
   constructor(private api: BackofficeApiService) {}
 
-  demo: any = null;
-  demoError = '';
-  demoTab: DemoKey = 'education';
-  readonly demoTabs: { key: DemoKey; label: string }[] = [
-    { key: 'education', label: 'Pendidikan' },
-    { key: 'area', label: 'Area' },
-    { key: 'age', label: 'Usia' },
-    { key: 'gender', label: 'Gender' },
-    { key: 'university', label: 'Universitas' },
-  ];
-
   ngOnInit(): void {
     this.api.executiveSummary().subscribe({
       next: (data) => (this.data = data),
       error: () => (this.error = 'Gagal memuat ringkasan. Coba muat ulang halaman.'),
     });
-    this.api.demographics().subscribe({
-      next: (data) => (this.demo = data),
-      error: () => (this.demoError = 'Demografi gagal dimuat.'),
-    });
   }
-
-  get demoRows(): { label: string; count: number }[] { return this.demo?.[this.demoTab] ?? []; }
-  get demoMax(): number { return Math.max(0, ...this.demoRows.map((r) => r.count)); }
-  demoPct(count: number): string {
-    const total = this.demoRows.reduce((sum, r) => sum + r.count, 0);
-    return total ? Math.round((count / total) * 100) + '%' : '0%';
-  }
-  get demoSummary(): string {
-    const tab = this.demoTabs.find((t) => t.key === this.demoTab)?.label;
-    return `${tab}: ` + this.demoRows.map((r) => `${r.label} ${r.count}`).join(', ');
-  }
-  genderColor(label: string): string {
-    return label === 'Laki-laki' ? '#1d5fa8' : label === 'Perempuan' ? '#b91c24' : '#d6d3d1';
-  }
-
 
   get interviews(): any[] { return this.data?.upcomingInterviews ?? []; }
   get potential(): PotentialCandidate[] { return this.data?.potentialCandidates ?? []; }

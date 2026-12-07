@@ -5,10 +5,17 @@ import com.example.talentpool.domain.Education;
 import com.example.talentpool.domain.EducationType;
 import com.example.talentpool.dto.DemographicsResponse;
 import com.example.talentpool.dto.TalentProfileDetails;
+import com.example.talentpool.domain.JobListing;
+import com.example.talentpool.domain.JobListingStatus;
 import com.example.talentpool.repository.CandidateRepository;
+import com.example.talentpool.repository.JobApplicationRepository;
+import com.example.talentpool.repository.JobListingRepository;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.UUID;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,7 +64,7 @@ class DemographicsServiceTest {
         when(json.read(eq("b"), eq(TalentProfileDetails.class))).thenReturn(details("Perempuan", "A, B, Bandung, Jawa Barat"));
         when(json.read(eq("c"), eq(TalentProfileDetails.class))).thenThrow(new IllegalStateException("rusak"));
 
-        DemographicsResponse r = new DemographicsService(repo, json).demographics();
+        DemographicsResponse r = service(repo, json, List.of(), List.of()).demographics();
         assertThat(r.total()).isEqualTo(3);
         assertThat(r.education()).contains(new DemographicsResponse.Bucket("S1", 2), new DemographicsResponse.Bucket("SMA/SMK", 1));
         assertThat(r.university()).containsExactly(new DemographicsResponse.Bucket("Universitas Indonesia", 2));
@@ -66,6 +73,65 @@ class DemographicsServiceTest {
         assertThat(r.area()).contains(new DemographicsResponse.Bucket("Jakarta Barat", 1), new DemographicsResponse.Bucket("Tidak diisi", 1));
         assertThat(r.age()).contains(new DemographicsResponse.Bucket("25–29", 1), new DemographicsResponse.Bucket("20–24", 1),
                 new DemographicsResponse.Bucket("Tidak diisi", 1));
+    }
+
+    private DemographicsService service(CandidateRepository repo, ProfileJson json, List<JobListing> jobList, List<Object[]> pairs) {
+        JobListingRepository jobs = mock(JobListingRepository.class);
+        JobApplicationRepository apps = mock(JobApplicationRepository.class);
+        when(jobs.findAll()).thenReturn(jobList);
+        when(apps.findCandidateJobPairs()).thenReturn(pairs);
+        return new DemographicsService(repo, json, apps, jobs);
+    }
+
+    @Test
+    void filtersByJobAndCrossFiltersOtherCharts() {
+        CandidateRepository repo = mock(CandidateRepository.class);
+        ProfileJson json = mock(ProfileJson.class);
+        Candidate a = new Candidate(), b = new Candidate(), c = new Candidate();
+        ReflectionTestUtils.setField(a, "id", UUID.randomUUID());
+        ReflectionTestUtils.setField(b, "id", UUID.randomUUID());
+        ReflectionTestUtils.setField(c, "id", UUID.randomUUID());
+        ReflectionTestUtils.setField(a, "createdAt", Instant.parse("2026-03-01T03:00:00Z"));
+        ReflectionTestUtils.setField(b, "createdAt", Instant.parse("2026-05-01T03:00:00Z"));
+        ReflectionTestUtils.setField(c, "createdAt", Instant.parse("2025-05-01T03:00:00Z"));
+        a.setProfileDetails("a"); b.setProfileDetails("b"); c.setProfileDetails("c");
+        a.getEducations().add(edu("S1", "UI", 2019, EducationType.FORMAL));
+        b.getEducations().add(edu("D3", "Poltek", 2019, EducationType.FORMAL));
+        c.getEducations().add(edu("S1", "ITB", 2019, EducationType.FORMAL));
+        when(repo.findAllVisibleWithEducations()).thenReturn(List.of(a, b, c));
+        when(json.read(eq("a"), eq(TalentProfileDetails.class))).thenReturn(details("Laki-laki", "A, B, Jakarta Barat, DKI Jakarta"));
+        when(json.read(eq("b"), eq(TalentProfileDetails.class))).thenReturn(details("Perempuan", "A, B, Bandung, Jawa Barat"));
+        when(json.read(eq("c"), eq(TalentProfileDetails.class))).thenReturn(details("Perempuan", "A, B, Bandung, Jawa Barat"));
+
+        JobListing tech = new JobListing();
+        ReflectionTestUtils.setField(tech, "id", UUID.randomUUID());
+        tech.setTitle("Developer"); tech.setDepartment("Technology"); tech.setStatus(JobListingStatus.PUBLISHED);
+        JobListing fin = new JobListing();
+        ReflectionTestUtils.setField(fin, "id", UUID.randomUUID());
+        fin.setTitle("Tax"); fin.setDepartment("Finance"); fin.setStatus(JobListingStatus.CLOSED);
+        List<Object[]> pairs = List.of(new Object[]{a.getId(), tech.getId()}, new Object[]{b.getId(), fin.getId()}, new Object[]{c.getId(), tech.getId()});
+        DemographicsService service = service(repo, json, List.of(tech, fin), pairs);
+
+        DemographicsResponse all = service.demographics();
+        assertThat(all.total()).isEqualTo(3);
+        assertThat(all.years()).containsExactly(2026, 2025);
+        assertThat(all.categories()).containsExactly("Finance", "Technology");
+
+        DemographicsResponse year = service.demographics(new DemographicsService.Filter(2026, null, null, null, null, null, null, null));
+        assertThat(year.total()).isEqualTo(2);
+
+        DemographicsResponse techOnly = service.demographics(new DemographicsService.Filter(null, List.of("technology"), null, null, null, null, null, null));
+        assertThat(techOnly.total()).isEqualTo(2);
+        assertThat(techOnly.university()).extracting(DemographicsResponse.Bucket::label).containsExactlyInAnyOrder("UI", "ITB");
+
+        DemographicsResponse closed = service.demographics(new DemographicsService.Filter(null, null, "CLOSED", null, null, null, null, null));
+        assertThat(closed.total()).isEqualTo(1);
+
+        // Saring silang: pilih Perempuan → grafik lain hanya kandidat perempuan, grafik gender tetap menampilkan semua.
+        DemographicsResponse women = service.demographics(new DemographicsService.Filter(null, null, null, null, null, List.of("Perempuan"), null, null));
+        assertThat(women.total()).isEqualTo(2);
+        assertThat(women.education()).contains(new DemographicsResponse.Bucket("S1", 1), new DemographicsResponse.Bucket("D3", 1));
+        assertThat(women.gender()).contains(new DemographicsResponse.Bucket("Laki-laki", 1), new DemographicsResponse.Bucket("Perempuan", 2));
     }
 
     private TalentProfileDetails details(String gender, String region) {

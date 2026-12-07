@@ -21,8 +21,14 @@ export class BackofficeApiService {
   }
 
   /** Rekap tahunan (Ringkasan): tahun dan daftar id lowongan opsional. */
-  demographics() {
-    return this.http.get<any>(`${API_BASE}/backoffice/executive-summary/demographics`, { headers: this.headers });
+  demographics(filter: Record<string, string | number | string[] | null | undefined> = {}) {
+    let params = new HttpParams();
+    Object.entries(filter).forEach(([key, value]) => {
+      if (value == null || value === '') return;
+      if (Array.isArray(value)) value.forEach((v) => (params = params.append(key, v)));
+      else params = params.set(key, String(value));
+    });
+    return this.http.get<any>(`${API_BASE}/backoffice/executive-summary/demographics`, { headers: this.headers, params });
   }
 
   annualSummary(year: number | null, jobIds: string[] = [], categories: string[] = [], jobStatus = '') {

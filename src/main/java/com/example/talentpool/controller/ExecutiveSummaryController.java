@@ -17,10 +17,23 @@ public class ExecutiveSummaryController {
         this.demographics = demographics;
     }
 
-    /** Demografi kandidat Talent Pool: pendidikan, area, usia, jenis kelamin, universitas. */
+    /**
+     * Demografi kandidat Talent Pool: pendidikan, area, usia, jenis kelamin, universitas.
+     * Filter opsional: year, categories, jobStatus, jobIds, serta saring silang education, gender, age, area.
+     */
     @GetMapping("/demographics")
-    public com.example.talentpool.dto.DemographicsResponse demographics() {
-        return demographics.demographics();
+    public com.example.talentpool.dto.DemographicsResponse demographics(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer year,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> categories,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String jobStatus,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<java.util.UUID> jobIds,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> education,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> gender,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> age,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> area
+    ) {
+        return demographics.demographics(new com.example.talentpool.service.DemographicsService.Filter(
+                year, categories, jobStatus, jobIds, education, gender, age, area));
     }
 
     @GetMapping
