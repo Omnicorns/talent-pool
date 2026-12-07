@@ -24,8 +24,10 @@ public class ExecutiveSummaryController {
     @GetMapping("/annual")
     public com.example.talentpool.dto.AnnualSummaryResponse annual(
             @org.springframework.web.bind.annotation.RequestParam(required = false) Integer year,
-            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<java.util.UUID> jobIds
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<java.util.UUID> jobIds,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) java.util.List<String> categories,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) com.example.talentpool.domain.JobListingStatus jobStatus
     ) {
-        return service.annual(year, jobIds);
+        return service.annual(year, jobIds, categories, jobStatus);
     }
 }

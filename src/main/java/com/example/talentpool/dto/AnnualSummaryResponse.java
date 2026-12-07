@@ -18,12 +18,20 @@ public record AnnualSummaryResponse(
         long applicants,
         long applications,
         long hired,
-        List<MonthPoint> monthly
+        List<MonthPoint> monthly,
+        /** Kategori (departemen) lowongan di tahun itu, untuk filter. */
+        List<String> categories,
+        /** Status lamaran saat ini (tahap, atau WITHDRAWN) untuk lamaran yang masuk di tahun itu. Urut sesuai tahap. */
+        java.util.Map<String, Long> stageTotals
 ) {
     public record JobOption(UUID id, String title, String department, String status, int openings) {
     }
 
-    /** month = "YYYY-MM". */
-    public record MonthPoint(String month, long candidates, long applications) {
+    /**
+     * month = "YYYY-MM". candidates/applications = kandidat bergabung dan lamaran masuk bulan itu;
+     * screening..rejected = lamaran yang dipindah ke tahap itu pada bulan itu (dari riwayat lamaran).
+     */
+    public record MonthPoint(String month, long candidates, long applications,
+                             long screening, long assessment, long interview, long offer, long hired, long rejected) {
     }
 }
