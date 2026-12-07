@@ -57,7 +57,9 @@ class ExecutiveSummaryAnnualTest {
                 app(tax, rina, HiringStage.SCREENING, year + "-03-06T03:00:00Z"),
                 app(dev, dimas, HiringStage.INTERVIEW, year + "-04-01T03:00:00Z")));
 
-        var service = new ExecutiveSummaryService(candidates, applications, settings, mock(InterviewService.class), jobs);
+        JobApplicationHistoryRepository history = mock(JobApplicationHistoryRepository.class);
+        when(history.findChangedBetween(any(), any())).thenReturn(List.of());
+        var service = new ExecutiveSummaryService(candidates, applications, settings, mock(InterviewService.class), jobs, history);
         var all = service.annual(year, null);
         assertThat(all.years()).containsExactly(year, year - 1);
         assertThat(all.jobs()).extracting(j -> j.title()).containsExactly("IT Developer", "Tax Management");
@@ -76,5 +78,64 @@ class ExecutiveSummaryAnnualTest {
         assertThat(onlyDev.applications()).isEqualTo(2);
         assertThat(onlyDev.applicants()).isEqualTo(2);
         assertThat(onlyDev.talentPoolCandidates()).isEqualTo(3);
+    }
+
+    private JobApplicationHistory move(JobApplication app, HiringStage stage, String at) {
+        JobApplicationHistory h = new JobApplicationHistory();
+        h.setApplication(app); h.setStage(stage);
+        ReflectionTestUtils.setField(h, "changedAt", Instant.parse(at));
+        return h;
+    }
+
+    @Test
+    void annualFiltersByCategoryAndStatusAndCountsStageMoves() {
+        CandidateRepository candidates = mock(CandidateRepository.class);
+        JobApplicationRepository applications = mock(JobApplicationRepository.class);
+        RecruitmentSettingRepository settings = mock(RecruitmentSettingRepository.class);
+        JobListingRepository jobs = mock(JobListingRepository.class);
+        JobApplicationHistoryRepository history = mock(JobApplicationHistoryRepository.class);
+        when(settings.findById(any())).thenReturn(Optional.empty());
+
+        int year = java.time.Year.now(java.time.ZoneId.of("Asia/Jakarta")).getValue();
+        JobListing dev = job("IT Developer", JobListingStatus.PUBLISHED, 2, year + "-02-10T03:00:00Z");
+        dev.setDepartment("Technology");
+        JobListing tax = job("Tax Management", JobListingStatus.CLOSED, 1, year + "-03-10T03:00:00Z");
+        tax.setDepartment("Finance");
+        when(jobs.findAll()).thenReturn(List.of(dev, tax));
+        when(candidates.findCreatedAtBetween(any(), any())).thenReturn(List.of());
+        Candidate rina = candidate(), dimas = candidate();
+        JobApplication hired = app(dev, rina, HiringStage.HIRED, year + "-03-05T03:00:00Z");
+        ReflectionTestUtils.setField(hired, "id", UUID.randomUUID());
+        JobApplication withdrawn = app(tax, dimas, HiringStage.NEW_CANDIDATE, year + "-03-06T03:00:00Z");
+        ReflectionTestUtils.setField(withdrawn, "id", UUID.randomUUID());
+        withdrawn.setStatus(ApplicationStatus.WITHDRAWN);
+        when(applications.findAppliedBetween(any(), any())).thenReturn(List.of(hired, withdrawn));
+        when(history.findChangedBetween(any(), any())).thenReturn(List.of(
+                move(hired, HiringStage.INTERVIEW, year + "-04-02T03:00:00Z"),
+                move(hired, HiringStage.INTERVIEW, year + "-04-09T03:00:00Z"), // dijadwal ulang: tetap dihitung sekali
+                move(hired, HiringStage.HIRED, year + "-05-20T03:00:00Z"),
+                move(withdrawn, HiringStage.SCREENING, year + "-04-03T03:00:00Z")));
+
+        var service = new ExecutiveSummaryService(candidates, applications, settings, mock(InterviewService.class), jobs, history);
+        var all = service.annual(year, null, null, null);
+        assertThat(all.categories()).containsExactly("Finance", "Technology");
+        assertThat(all.stageTotals().get("HIRED")).isEqualTo(1);
+        assertThat(all.stageTotals().get("WITHDRAWN")).isEqualTo(1);
+        assertThat(all.stageTotals().keySet()).first().isEqualTo("NEW_CANDIDATE");
+        assertThat(all.monthly().get(3).interview()).isEqualTo(1);
+        assertThat(all.monthly().get(3).screening()).isEqualTo(1);
+        assertThat(all.monthly().get(4).hired()).isEqualTo(1);
+
+        var tech = service.annual(year, null, List.of("technology"), null);
+        assertThat(tech.openJobs()).isEqualTo(1);
+        assertThat(tech.applications()).isEqualTo(1);
+        assertThat(tech.monthly().get(3).screening()).isZero();
+        assertThat(tech.categories()).containsExactly("Finance", "Technology");
+
+        var closed = service.annual(year, null, null, JobListingStatus.CLOSED);
+        assertThat(closed.openJobs()).isEqualTo(1);
+        assertThat(closed.openPositions()).isEqualTo(1);
+        assertThat(closed.stageTotals().get("WITHDRAWN")).isEqualTo(1);
+        assertThat(closed.stageTotals().get("HIRED")).isZero();
     }
 }
