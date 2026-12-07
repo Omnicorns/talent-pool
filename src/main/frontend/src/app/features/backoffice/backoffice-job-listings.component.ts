@@ -60,7 +60,10 @@ const DESC_TEMPLATES = {
             <div class="job-card-top">
               <span class="tag" [ngClass]="'tag-' + fmt.tone(job.status)">{{ fmt.label(job.status) }}</span>
               <button type="button" class="applicant-link" (click)="openApplicants(job)" [disabled]="!job.applicationCount" [attr.aria-label]="'Lihat ' + (job.applicationCount || 0) + ' kandidat untuk ' + job.title">
-                <app-icon name="users" [size]="14"></app-icon> {{ job.applicationCount || 0 }} kandidat
+                <span class="applicant-total"><app-icon name="users" [size]="14"></app-icon> {{ job.applicationCount || 0 }} kandidat</span>
+                @if (job.applicationCount) {
+                  <small class="applicant-split">{{ selfApplied(job) }} melamar sendiri · {{ job.addedByHrCount || 0 }} dari HC</small>
+                }
               </button>
             </div>
             <div class="job-card-head">
@@ -69,8 +72,6 @@ const DESC_TEMPLATES = {
             </div>
             <dl class="job-meta">
               <div><dt>Kebutuhan</dt><dd>{{ job.openings || 0 }} orang</dd></div>
-              <div><dt>Melamar sendiri</dt><dd [class.empty-val]="!selfApplied(job)">{{ selfApplied(job) }} orang</dd></div>
-              <div><dt>Ditambahkan HC</dt><dd [class.empty-val]="!job.addedByHrCount">{{ job.addedByHrCount || 0 }} orang</dd></div>
               <div><dt>Tipe</dt><dd [class.empty-val]="!job.employmentType">{{ job.employmentType ? fmt.label(job.employmentType) : 'Belum diisi' }}</dd></div>
               <div><dt>Batas lamaran</dt>
                 <dd [class.empty-val]="!job.applicationDeadline" [class.overdue]="deadlinePassed(job)">
