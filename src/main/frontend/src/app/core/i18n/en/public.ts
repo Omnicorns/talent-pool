@@ -108,4 +108,6 @@ export const EN_PUBLIC: Record<string, string> = {
   'Semua kategori': 'All categories', 'Semua tipe kontrak': 'All contract types', 'Semua lokasi': 'All locations', 'Reset': 'Reset', 'Reset filter': 'Reset filters',
   'Menampilkan {#0} dari {#1} lowongan': 'Showing {0} of {1} jobs', 'Tidak ada lowongan yang cocok': 'No matching jobs', 'Coba kata kunci lain atau ubah filter pencarian.': 'Try another keyword or change the filters.',
   'Belum menemukan jawaban yang Anda cari? Tim Human Capital siap membantu lewat kontak di bagian bawah halaman ini.': 'Can’t find the answer you need? The Human Capital team is ready to help through the contact details at the bottom of this page.',
+  'Ramah disabilitas': 'Disability-friendly',
+  'Terbuka untuk penyandang disabilitas': 'Open to people with disabilities',
 };

@@ -119,6 +119,7 @@ public class JobListingService {
         job.setOpenings(request.openings());
         job.setApplicationDeadline(request.applicationDeadline());
         job.setStatus(request.status());
+        job.setDisabilityFriendly(Boolean.TRUE.equals(request.disabilityFriendly()));
         if (job.getStatus() == JobListingStatus.PUBLISHED
                 && job.getApplicationDeadline() != null
                 && job.getApplicationDeadline().isBefore(LocalDate.now())) {
@@ -131,7 +132,7 @@ public class JobListingService {
                 job.getId(), job.getTitle(), job.getDepartment(), job.getLocation(), job.getEmploymentType(),
                 job.getDescription(), job.getOpenings(), job.getApplicationDeadline(), job.getStatus(),
                 applicationRepository.countByJobListingId(job.getId()),
-                applicationRepository.countByJobListingIdAndAddedByHrTrue(job.getId()), job.getCreatedAt(), job.getUpdatedAt()
+                applicationRepository.countByJobListingIdAndAddedByHrTrue(job.getId()), job.isDisabilityFriendly(), job.getCreatedAt(), job.getUpdatedAt()
         );
     }
 

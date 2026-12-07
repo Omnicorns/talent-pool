@@ -39,6 +39,10 @@ public class JobListing {
     @Column(name = "application_deadline")
     private LocalDate applicationDeadline;
 
+    /** Lowongan terbuka untuk penyandang disabilitas (ditandai di halaman karier). */
+    @Column(name = "disability_friendly", nullable = false, columnDefinition = "boolean default false")
+    private boolean disabilityFriendly;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private JobListingStatus status = JobListingStatus.DRAFT;
@@ -76,4 +80,7 @@ public class JobListing {
     public void setNewJobNotifiedAt(Instant newJobNotifiedAt) { this.newJobNotifiedAt = newJobNotifiedAt; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+
+    public boolean isDisabilityFriendly() { return disabilityFriendly; }
+    public void setDisabilityFriendly(boolean disabilityFriendly) { this.disabilityFriendly = disabilityFriendly; }
 }

@@ -139,4 +139,5 @@ export const EN_PORTAL: Record<string, string> = {
   'Upload sertifikat pelatihan': 'Training certificate', 'Lampiran': 'Attachment', 'Sertifikat / bukti': 'Certificate / proof', 'CV': 'CV',
   'Wajib diisi': 'Required', 'Email dan password wajib diisi.': 'Email and password are required.',
   'Tingkat penguasaan': 'Proficiency level',
+  'Submitted · lamaran terkirim': 'Submitted · application sent',
 };

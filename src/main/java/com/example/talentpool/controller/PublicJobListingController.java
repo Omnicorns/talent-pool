@@ -258,6 +258,11 @@ public class PublicJobListingController {
         );
 
         response.put(
+                "disabilityFriendly",
+                Boolean.TRUE.equals(read(bean, "disabilityFriendly"))
+        );
+
+        response.put(
                 "applicationDeadline",
                 read(bean, "applicationDeadline")
         );
