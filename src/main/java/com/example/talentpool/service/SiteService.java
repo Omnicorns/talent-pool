@@ -28,6 +28,8 @@ public class SiteService {
         CONTENT_KEYS.put("VALUES", new String[]{"Alasan bergabung", "Beranda"});
         CONTENT_KEYS.put("LIFE_HEADING", new String[]{"Life at Sarinah - judul", "Life at Sarinah"});
         CONTENT_KEYS.put("LIFE_PROGRAMS", new String[]{"Life at Sarinah - program", "Life at Sarinah"});
+        CONTENT_KEYS.put("CTA", new String[]{"Ajakan melamar (Siap memulai karier)", "Beranda"});
+        CONTENT_KEYS.put("FAQ_HEADING", new String[]{"FAQ - judul & keterangan", "FAQ"});
         CONTENT_KEYS.put("FAQ", new String[]{"Pertanyaan yang sering diajukan", "FAQ"});
         CONTENT_KEYS.put("OPTION_FUNCTIONS", new String[]{"Pilihan: Fungsi yang diminati", "Pilihan formulir"});
         CONTENT_KEYS.put("OPTION_LOCATIONS", new String[]{"Pilihan: Lokasi kerja yang diminati", "Pilihan formulir"});

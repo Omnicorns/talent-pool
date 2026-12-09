@@ -68,18 +68,18 @@ import { LandingData, SiteContentService } from '../../core/service/api/site-con
           <section class="career-cta" aria-labelledby="career-cta-title">
             <img class="career-cta-bg" [src]="site.heroImages[0]" alt="" loading="lazy">
             <div class="container career-cta-inner">
-              <h2 id="career-cta-title">Siap memulai karier Anda?</h2>
-              <p>Temukan peluang karier terbaru dan jadilah bagian dari perjalanan Sarinah.</p>
-              <a routerLink="/open-positions" class="btn btn-primary btn-lg">Lihat lowongan <app-icon name="arrow-up-right" [size]="16"></app-icon></a>
+              <h2 id="career-cta-title">{{ site.cta.title }}</h2>
+              <p>{{ site.cta.text }}</p>
+              <a routerLink="/open-positions" class="btn btn-primary btn-lg">{{ site.cta.button }} <app-icon name="arrow-up-right" [size]="16"></app-icon></a>
             </div>
           </section>
           <section id="faq" class="section">
             <div class="container">
               <div class="faq-layout">
                 <div class="faq-intro">
-                  <span class="eyebrow-red">FAQ</span>
-                  <h2>Pertanyaan yang sering diajukan</h2>
-                  <p>Belum menemukan jawaban yang Anda cari? Tim Human Capital siap membantu lewat kontak di bagian bawah halaman ini.</p>
+                  <span class="eyebrow-red">{{ site.faqHeading.eyebrow }}</span>
+                  <h2>{{ site.faqHeading.title }}</h2>
+                  <p>{{ site.faqHeading.text }}</p>
                 </div>
                 <div class="faq">
                   @for (item of site.faqs; track item; let first = $first) {

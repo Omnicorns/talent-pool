@@ -12,6 +12,8 @@ const ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'alt'];
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
 
 let exact = new Map<string, string>();
+/** Terjemahan dari Konten back office (versi English yang diisi admin); tidak terhapus oleh setDictionary. */
+const runtime = new Map<string, string>();
 let patterns: Array<{ regex: RegExp; target: string }> = [];
 let active = false;
 let observer: MutationObserver | null = null;
@@ -42,7 +44,7 @@ export function translate(text: string | null | undefined, depth = 0): string {
   if (!text || !active) return text ?? '';
   const key = normalize(text);
   if (!key) return text;
-  let result = exact.get(key);
+  let result = runtime.get(key) ?? exact.get(key);
   if (result === undefined && depth < 2) {
     for (const { regex, target } of patterns) {
       const match = regex.exec(key);
@@ -110,6 +112,16 @@ function translateTree(root: Node): void {
     else translateAttributes(node as Element);
     node = walker.nextNode();
   }
+}
+
+/** Tambahkan terjemahan dari Konten (teks Indonesia -> teks English yang diisi admin), lalu terjemahkan ulang halaman. */
+export function addTranslations(entries: Record<string, string>): void {
+  let changed = false;
+  for (const [source, target] of Object.entries(entries)) {
+    const key = normalize(source);
+    if (key && target?.trim() && runtime.get(key) !== target.trim()) { runtime.set(key, target.trim()); changed = true; }
+  }
+  if (changed && active && !inBackoffice()) translateTree(document.body);
 }
 
 /** Aktifkan atau matikan penerjemah. Mode "id" tidak mengubah apa pun. */

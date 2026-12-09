@@ -41,6 +41,20 @@ class SiteLanguageApiTest {
     }
 
     @Test
+    void ctaAndFaqHeadingAreEditableWithEnglishVersion() throws Exception {
+        var hc = user("recruiter").roles("RECRUITER");
+        mvc.perform(get("/api/backoffice/site/contents").with(hc)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.key == 'CTA')]").exists())
+                .andExpect(jsonPath("$[?(@.key == 'FAQ_HEADING')]").exists());
+        mvc.perform(put("/api/backoffice/site/contents/CTA").with(hc).contentType("application/json")
+                        .content("{\"value\":{\"title\":\"Ayo bergabung\",\"titleEn\":\"Join us\",\"text\":\"Teks\",\"button\":\"Lamar\"}}"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/public/site")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.contents.CTA.title").value("Ayo bergabung"))
+                .andExpect(jsonPath("$.contents.CTA.titleEn").value("Join us"));
+    }
+
+    @Test
     void candidatesCannotChangeTheLanguage() throws Exception {
         mvc.perform(put("/api/backoffice/site/language").contentType("application/json").content("{\"language\":\"en\"}"))
                 .andExpect(status().isUnauthorized());
