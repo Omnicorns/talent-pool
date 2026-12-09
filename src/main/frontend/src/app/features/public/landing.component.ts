@@ -39,10 +39,14 @@ import { LandingData, SiteContentService } from '../../core/service/api/site-con
           </section>
           <section class="values" aria-label="Alasan bergabung dengan Sarinah">
             <div class="container">
-              <div class="values-card">
-                @for (item of site.values; track item) {
+              <div class="values-card" [class.values-no-icon]="site.valuesStyle.display === 'none'" [class.values-image]="site.valuesStyle.display === 'image'">
+                @for (item of site.values; track item; let i = $index) {
                   <article class="value">
-                    <span class="value-icon"><app-icon [name]="item.icon" [size]="24" [stroke]="1.7"></app-icon></span>
+                    @if (site.valuesStyle.display === 'image' && site.valueImages[i]) {
+                      <img class="value-image" [src]="site.valueImages[i]" alt="" loading="lazy">
+                    } @else if (site.valuesStyle.display !== 'none') {
+                      <span class="value-icon"><app-icon [name]="item.icon" [size]="24" [stroke]="1.7"></app-icon></span>
+                    }
                     <h2>{{ item.title }}</h2>
                     <p>{{ item.text }}</p>
                   </article>
@@ -53,10 +57,10 @@ import { LandingData, SiteContentService } from '../../core/service/api/site-con
           <section id="life" class="life" aria-labelledby="life-title">
             <div class="life-banner">
               <div class="container">
-                <p class="eyebrow">{{ site.lifeHeading.eyebrow }}</p>
+                @if (site.lifeHeading.eyebrow) { <p class="eyebrow">{{ site.lifeHeading.eyebrow }}</p> }
                 <h2 id="life-title">{{ site.lifeHeading.title }}</h2>
-                <p class="life-tagline">{{ site.lifeHeading.tagline }}</p>
-                <p class="life-lead">{{ site.lifeHeading.lead }}</p>
+                @if (site.lifeHeading.tagline) { <p class="life-tagline">{{ site.lifeHeading.tagline }}</p> }
+                @if (site.lifeHeading.lead) { <p class="life-lead">{{ site.lifeHeading.lead }}</p> }
               </div>
             </div>
             <div class="container">

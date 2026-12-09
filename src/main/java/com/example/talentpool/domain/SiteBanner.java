@@ -21,6 +21,8 @@ public class SiteBanner {
     public static final String LOGO_BRAND = "LOGO_BRAND";
     /** Gambar latar sisi kiri halaman login/daftar. */
     public static final String LOGIN_IMAGE = "LOGIN_IMAGE";
+    /** Gambar kecil kartu "Alasan bergabung"; groupKey = "value-1", "value-2", … sesuai urutan kartu. */
+    public static final String VALUE = "VALUE";
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

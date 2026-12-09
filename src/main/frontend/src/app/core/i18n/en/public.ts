@@ -111,4 +111,10 @@ export const EN_PUBLIC: Record<string, string> = {
   'Belum menemukan jawaban yang Anda cari? Tim Human Capital siap membantu lewat kontak di bagian bawah halaman ini.': 'Can’t find the answer you need? The Human Capital team is ready to help through the contact details at the bottom of this page.',
   'Ramah disabilitas': 'Disability-friendly',
   'Terbuka untuk penyandang disabilitas': 'Open to people with disabilities',
+  'Jadilah Bagian dari Warisan Ritel Kreatif Indonesia': 'Be Part of Indonesia’s Creative Retail Legacy',
+  'Temukan peluang untuk berkembang, berkarya, dan membanggakan produk lokal Indonesia.': 'Discover opportunities to grow, create impact, and champion local excellence.',
+  'Jelajahi Peluang': 'Explore Opportunities',
+  'Mengenal budaya kerja, kegiatan, dan orang-orang yang menggerakkan Sarinah setiap hari.': 'Get to know the culture, activities, and people who move Sarinah forward every day.',
+  'Tentang Sarinah': 'About Sarinah',
+  'Sarinah adalah department store pertama di Indonesia yang kini menjadi etalase produk lokal unggulan, tempat bertemunya karya, budaya, dan talenta Indonesia.': 'Sarinah is Indonesia’s first department store and today a showcase of the finest local products, where Indonesian creativity, culture, and talent meet.',
 };

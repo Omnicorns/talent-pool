@@ -26,6 +26,7 @@ public class SiteService {
     static {
         CONTENT_KEYS.put("HERO", new String[]{"Hero (judul utama)", "Beranda"});
         CONTENT_KEYS.put("VALUES", new String[]{"Alasan bergabung", "Beranda"});
+        CONTENT_KEYS.put("VALUES_STYLE", new String[]{"Alasan bergabung - tampilan (ikon/gambar)", "Beranda"});
         CONTENT_KEYS.put("LIFE_HEADING", new String[]{"Life at Sarinah - judul", "Life at Sarinah"});
         CONTENT_KEYS.put("LIFE_PROGRAMS", new String[]{"Life at Sarinah - program", "Life at Sarinah"});
         CONTENT_KEYS.put("CTA", new String[]{"Ajakan melamar (Siap memulai karier)", "Beranda"});
@@ -37,7 +38,7 @@ public class SiteService {
         CONTENT_KEYS.put("FOOTER", new String[]{"Footer (deskripsi, kontak, hak cipta)", "Header & Footer"});
         CONTENT_KEYS.put("LOGIN", new String[]{"Halaman login & daftar (teks)", "Login"});
     }
-    private static final Set<String> BANNER_CATEGORIES = Set.of(SiteBanner.HERO, SiteBanner.LIFE, SiteBanner.LOGO_PARTNER, SiteBanner.LOGO_BRAND, SiteBanner.LOGIN_IMAGE);
+    private static final Set<String> BANNER_CATEGORIES = Set.of(SiteBanner.HERO, SiteBanner.LIFE, SiteBanner.LOGO_PARTNER, SiteBanner.LOGO_BRAND, SiteBanner.LOGIN_IMAGE, SiteBanner.VALUE);
     private static final int MAX_CONTENT_BYTES = 100_000;
     private static final String LANGUAGE_KEY = "SITE_LANGUAGE";
     private static final Set<String> LANGUAGES = Set.of("id", "en");
@@ -187,10 +188,12 @@ public class SiteService {
         if (!BANNER_CATEGORIES.contains(cat)) throw new BadRequestException("Kategori tidak valid");
         if (SiteBanner.LIFE.equals(cat) && (groupKey == null || groupKey.isBlank()))
             throw new BadRequestException("Pilih program Life at Sarinah untuk gambar ini");
+        if (SiteBanner.VALUE.equals(cat) && (groupKey == null || !groupKey.trim().matches("value-\\d{1,2}")))
+            throw new BadRequestException("Pilih kartu alasan bergabung untuk gambar ini");
         if (sequence < 1 || sequence > 999) throw new BadRequestException("Urutan harus antara 1 dan 999");
         banner.setName(name.trim());
         banner.setCategory(cat);
-        banner.setGroupKey(SiteBanner.LIFE.equals(cat) ? groupKey.trim() : null);
+        banner.setGroupKey(SiteBanner.LIFE.equals(cat) || SiteBanner.VALUE.equals(cat) ? groupKey.trim() : null);
         banner.setAltText(altText == null || altText.isBlank() ? null : altText.trim());
         banner.setSequence(sequence);
         banner.setActive(active);

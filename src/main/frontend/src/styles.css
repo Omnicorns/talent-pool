@@ -8,7 +8,7 @@
 
 /* 1. Tokens & base -------------------------------------------------------- */
 :root {
-  --font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Livvic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --red: #c4161c;
   --red-strong: #a11217;
@@ -1364,3 +1364,13 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .lang-tag { width: fit-content; padding: 1px 7px; border-radius: 6px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 .lang-tag.en { background: #eef5fc; color: #154a85; }
 @media (max-width: 720px) { .bi-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Kartu "Alasan bergabung": mode tanpa ikon dan mode gambar. */
+.values-no-icon .value { padding-top: 22px; }
+.value-image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 14px; display: block; }
+.values-image .value .value-icon { margin-bottom: 14px; }
+/* Footer: judul "Tentang Sarinah" di bawah logo. */
+.site-footer .footer-about-title { margin: 4px 0 8px; font-size: 15px; color: #fff; }
+/* Editor Konten: pilihan radio. */
+.choice-group { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.choice-group legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }

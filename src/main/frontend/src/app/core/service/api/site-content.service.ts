@@ -5,7 +5,7 @@ import { addTranslations } from '../../i18n/translator';
 import { API_BASE, APP_BASE } from './api-base';
 import {
   DEFAULT_CONTENT, DEFAULT_FAQ, DEFAULT_HERO, DEFAULT_HERO_IMAGE, DEFAULT_LIFE_HEADING, DEFAULT_LIFE_IMAGES,
-  DEFAULT_LIFE_PROGRAMS, DEFAULT_VALUES, DEFAULT_CTA, DEFAULT_FAQ_HEADING, DEFAULT_HEADER, DEFAULT_FOOTER, DEFAULT_LOGIN, DEFAULT_PARTNER_LOGO, DEFAULT_BRAND_LOGO, DEFAULT_LOGIN_IMAGE,
+  DEFAULT_LIFE_PROGRAMS, DEFAULT_VALUES, DEFAULT_VALUES_STYLE, DEFAULT_CTA, DEFAULT_FAQ_HEADING, DEFAULT_HEADER, DEFAULT_FOOTER, DEFAULT_LOGIN, DEFAULT_PARTNER_LOGO, DEFAULT_BRAND_LOGO, DEFAULT_LOGIN_IMAGE,
 } from '../../../features/public/site-defaults';
 
 export interface LandingProgram { key: string; title: string; description: string; images: string[]; }
@@ -13,6 +13,9 @@ export interface LandingData {
   hero: typeof DEFAULT_HERO;
   heroImages: string[];
   values: typeof DEFAULT_VALUES;
+  valuesStyle: typeof DEFAULT_VALUES_STYLE;
+  /** Gambar kartu alasan bergabung, urut kartu 1, 2, … (kosong = ikon). */
+  valueImages: string[];
   lifeHeading: typeof DEFAULT_LIFE_HEADING;
   programs: LandingProgram[];
   faqs: typeof DEFAULT_FAQ;
@@ -56,11 +59,35 @@ function englishEntries(contents: Record<string, any>): Record<string, string> {
   return out;
 }
 
+/**
+ * Teks halaman login/daftar = kalimat ajakan hero, kecuali admin sudah mengisi teks login sendiri.
+ * Teks login bawaan lama ("Bergabung dengan Talent Pool Sarinah") dianggap belum diisi.
+ */
+function loginText(contents: Record<string, any>): typeof DEFAULT_LOGIN {
+  const hero = { ...DEFAULT_HERO, ...(contents['HERO'] && typeof contents['HERO'] === 'object' ? contents['HERO'] : {}) };
+  const saved = contents['LOGIN'];
+  const oldDefault = /^(bergabung dengan talent pool sarinah|join the sarinah talent pool)$/i.test(String(saved?.title || '').trim());
+  if (saved && typeof saved === 'object' && saved.title && !oldDefault) return { ...DEFAULT_LOGIN, ...saved };
+  return { ...DEFAULT_LOGIN, title: hero.title, subtitle: hero.subtitle, titleEn: hero.titleEn, subtitleEn: hero.subtitleEn } as typeof DEFAULT_LOGIN;
+}
+
+/** Tombol utama hero dulu "Jelajahi Talent Pool"; sekarang "Jelajahi Peluang" (membuka daftar lowongan). */
+function normalizeHero(hero: typeof DEFAULT_HERO): typeof DEFAULT_HERO {
+  return (hero.primaryCta || '').trim() === 'Jelajahi Talent Pool' ? { ...hero, primaryCta: 'Jelajahi Peluang' } : hero;
+}
+
+/** Judul Life at Sarinah lama ("Sarinah in Motion" dengan label kecil "Life at Sarinah") disederhanakan jadi judul "Life at Sarinah". */
+function normalizeLifeHeading(heading: typeof DEFAULT_LIFE_HEADING): typeof DEFAULT_LIFE_HEADING {
+  if ((heading.title || '').trim().toLowerCase() !== 'sarinah in motion') return heading;
+  return { ...heading, title: 'Life at Sarinah', eyebrow: (heading.eyebrow || '').trim().toLowerCase() === 'life at sarinah' ? '' : heading.eyebrow };
+}
+
 /** Teks footer lama yang tersimpan di Konten disesuaikan ke nama resmi: "PT Sarinah (Persero)" dan "Portal Karier". */
 function normalizeFooter(footer: typeof DEFAULT_FOOTER): typeof DEFAULT_FOOTER {
   const persero = (v: string) => (v || '').trim() === 'PT Sarinah' ? 'PT Sarinah (Persero)' : v;
   const tagline = /^(portal karier|careers? portal)\s*&\s*talent pool$/i.test((footer.tagline || '').trim()) ? 'Portal Karier' : footer.tagline;
-  return { ...footer, company: persero(footer.company), copyright: persero(footer.copyright), tagline };
+  const email = (footer.email || '').trim().toLowerCase() === 'div.sekretariat@sarinah.co.id' ? 'career@sarinah.co.id' : footer.email;
+  return { ...footer, company: persero(footer.company), copyright: persero(footer.copyright), tagline, email };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -89,7 +116,7 @@ export class SiteContentService {
           return found ? APP_BASE + found.imageUrl : fallback;
         };
         return {
-          header: object('HEADER', DEFAULT_HEADER), footer: normalizeFooter(object('FOOTER', DEFAULT_FOOTER)), login: object('LOGIN', DEFAULT_LOGIN),
+          header: object('HEADER', DEFAULT_HEADER), footer: normalizeFooter(object('FOOTER', DEFAULT_FOOTER)), login: loginText(contents),
           partnerLogo: image('LOGO_PARTNER', DEFAULT_PARTNER_LOGO), brandLogo: image('LOGO_BRAND', DEFAULT_BRAND_LOGO), loginImage: image('LOGIN_IMAGE', DEFAULT_LOGIN_IMAGE),
         } as Branding;
       }),
@@ -114,10 +141,15 @@ export class SiteContentService {
       return { key: p.key, title: p.title, description: p.description, images: custom.length ? custom : (DEFAULT_LIFE_IMAGES[p.key] || []) };
     });
     return {
-      hero: object('HERO', DEFAULT_CONTENT['HERO']),
+      hero: normalizeHero(object('HERO', DEFAULT_CONTENT['HERO'])),
       heroImages: heroImages.length ? heroImages : [DEFAULT_HERO_IMAGE],
       values: list('VALUES', DEFAULT_VALUES),
-      lifeHeading: object('LIFE_HEADING', DEFAULT_LIFE_HEADING),
+      valuesStyle: object('VALUES_STYLE', DEFAULT_VALUES_STYLE),
+      valueImages: list('VALUES', DEFAULT_VALUES).map((_: unknown, i: number) => {
+        const image = banners.find((b) => b.category === 'VALUE' && b.groupKey === 'value-' + (i + 1));
+        return image ? url(image) : '';
+      }),
+      lifeHeading: normalizeLifeHeading(object('LIFE_HEADING', DEFAULT_LIFE_HEADING)),
       programs,
       faqs: list('FAQ', DEFAULT_FAQ),
       cta: object('CTA', DEFAULT_CTA),

@@ -22,10 +22,10 @@ export interface LifeProgram {
 const PHOTO = 'assets/images/life/';
 
 export const LIFE_HEADING = {
-  eyebrow: 'Life at Sarinah',
-  title: 'Sarinah in Motion',
+  eyebrow: '',
+  title: 'Life at Sarinah',
   tagline: 'Living Culture, Creating Experiences, Growing through Learning.',
-  lead: 'Celebrating the people and moments that move Sarinah forward.',
+  lead: 'Mengenal budaya kerja, kegiatan, dan orang-orang yang menggerakkan Sarinah setiap hari.',
 };
 
 export const LIFE_PROGRAMS: LifeProgram[] = [

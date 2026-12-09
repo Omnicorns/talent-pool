@@ -15,6 +15,7 @@ import { Branding, DEFAULT_BRANDING, SiteContentService } from '../core/service/
             <span class="footer-logo-divider" aria-hidden="true"></span>
             <img [src]="b.brandLogo" alt="Sarinah">
           </a>
+          @if (b.footer.aboutTitle) { <h2 class="footer-about-title">{{ b.footer.aboutTitle }}</h2> }
           <p>{{ b.footer.description }}</p>
         </div>
         <nav aria-label="Tautan">
