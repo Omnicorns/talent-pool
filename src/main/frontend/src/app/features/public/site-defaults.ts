@@ -3,9 +3,9 @@ import { LIFE_HEADING, LIFE_PROGRAMS, LifeProgram } from './life-at-sarinah.conf
 
 /** Isi bawaan landing page. Dipakai bila belum ada isi yang disimpan dari back office. */
 export const DEFAULT_HERO = {
-  title: 'Be Part of Indonesia’s Creative Retail Legacy',
-  subtitle: 'Discover opportunities to grow, create impact, and champion local excellence.',
-  primaryCta: 'Jelajahi Talent Pool',
+  title: 'Jadilah Bagian dari Warisan Ritel Kreatif Indonesia',
+  subtitle: 'Temukan peluang untuk berkembang, berkarya, dan membanggakan produk lokal Indonesia.',
+  primaryCta: 'Jelajahi Peluang',
   secondaryCta: 'Gabung Talent Pool',
 };
 export const DEFAULT_HERO_IMAGE = 'assets/images/hero-sarinah.jpg';
@@ -18,6 +18,8 @@ export const DEFAULT_VALUES = [
 ];
 
 export const DEFAULT_LIFE_HEADING = { ...LIFE_HEADING };
+/** Tampilan kartu "Alasan bergabung": ikon, tanpa ikon, atau gambar (diunggah di Banner kategori Kartu alasan bergabung). */
+export const DEFAULT_VALUES_STYLE = { display: 'icon' as 'icon' | 'none' | 'image' };
 export const DEFAULT_LIFE_PROGRAMS: Array<Pick<LifeProgram, 'key' | 'title' | 'description'>> =
   LIFE_PROGRAMS.map(({ key, title, description }) => ({ key, title, description }));
 export const DEFAULT_LIFE_IMAGES: Record<string, string[]> =
@@ -34,14 +36,16 @@ export const DEFAULT_HEADER = {
   navHome: 'Home', navLife: 'Life at Sarinah', navOpen: 'Open Positions', navFaq: 'FAQ', signIn: 'Masuk',
 };
 export const DEFAULT_FOOTER = {
-  description: 'Tempat bertemunya karya, budaya, produk lokal, dan talenta yang ingin ikut membangun pengalaman ritel Indonesia.',
+  aboutTitle: 'Tentang Sarinah',
+  description: 'Sarinah adalah department store pertama di Indonesia yang kini menjadi etalase produk lokal unggulan, tempat bertemunya karya, budaya, dan talenta Indonesia.',
   exploreTitle: 'Jelajahi', contactTitle: 'Kontak',
-  company: 'PT Sarinah (Persero)', address: 'Jl. M.H. Thamrin No. 11, Jakarta Pusat', phone: '(021) 3192 3008', email: 'div.sekretariat@sarinah.co.id',
+  company: 'PT Sarinah (Persero)', address: 'Jl. M.H. Thamrin No. 11, Jakarta Pusat', phone: '(021) 3192 3008', email: 'career@sarinah.co.id',
   copyright: 'PT Sarinah (Persero)', tagline: 'Portal Karier',
 };
+/** Halaman login/daftar memakai kalimat ajakan yang sama dengan hero, kecuali diatur sendiri di Konten. */
 export const DEFAULT_LOGIN = {
-  title: 'Bergabung dengan Talent Pool Sarinah',
-  subtitle: 'Temukan peluang karier terbaik dan jadi bagian dari perjalanan kami.',
+  title: DEFAULT_HERO.title,
+  subtitle: DEFAULT_HERO.subtitle,
 };
 export const DEFAULT_CTA = {
   title: 'Siap memulai karier Anda?',
@@ -63,6 +67,7 @@ export const DEFAULT_CONTENT: Record<string, any> = {
   LIFE_HEADING: DEFAULT_LIFE_HEADING,
   LIFE_PROGRAMS: DEFAULT_LIFE_PROGRAMS,
   CTA: DEFAULT_CTA,
+  VALUES_STYLE: DEFAULT_VALUES_STYLE,
   FAQ_HEADING: DEFAULT_FAQ_HEADING,
   FAQ: DEFAULT_FAQ,
   OPTION_FUNCTIONS: DEFAULT_FUNCTIONS.map((name) => ({ name })),

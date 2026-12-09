@@ -8,7 +8,12 @@ import { BackofficeApiService } from '../../core/service/api/backoffice-api.serv
 import { DEFAULT_CONTENT } from '../public/site-defaults';
 import { EN } from '../../core/i18n/en';
 
-interface Field { name: string; label: string; type: 'text' | 'textarea' | 'icon'; max: number; /** Tanpa versi English (mis. nomor telepon, email). */ noEn?: boolean; }
+interface Field {
+  name: string; label: string; type: 'text' | 'textarea' | 'icon' | 'choice'; max: number;
+  /** Tanpa versi English (mis. nomor telepon, email). */ noEn?: boolean;
+  /** Boleh dikosongkan (bagian itu tidak ditampilkan). */ optional?: boolean;
+  /** Pilihan untuk type 'choice'. */ choices?: { value: string; label: string }[];
+}
 interface Schema { kind: 'object' | 'list'; fields: Field[]; itemLabel?: string; min?: number; max?: number; hint?: string; }
 
 const ICON_CHOICES = [
@@ -30,11 +35,18 @@ const SCHEMAS: Record<string, Schema> = {
     { name: 'text', label: 'Keterangan', type: 'textarea', max: 250 },
   ] },
   LIFE_HEADING: { kind: 'object', fields: [
-    { name: 'eyebrow', label: 'Label kecil', type: 'text', max: 60 },
+    { name: 'eyebrow', label: 'Label kecil (opsional)', type: 'text', max: 60, optional: true },
     { name: 'title', label: 'Judul', type: 'text', max: 100 },
-    { name: 'tagline', label: 'Tagline', type: 'text', max: 200 },
-    { name: 'lead', label: 'Kalimat pembuka', type: 'textarea', max: 300 },
-  ] },
+    { name: 'tagline', label: 'Tagline (opsional)', type: 'text', max: 200, optional: true },
+    { name: 'lead', label: 'Deskripsi', type: 'textarea', max: 300 },
+  ], hint: 'Judul dan deskripsi di atas carousel Life at Sarinah. Kolom opsional yang dikosongkan tidak ditampilkan.' },
+  VALUES_STYLE: { kind: 'object', fields: [
+    { name: 'display', label: 'Tampilan kartu', type: 'choice', max: 10, noEn: true, choices: [
+      { value: 'icon', label: 'Dengan ikon' },
+      { value: 'none', label: 'Tanpa ikon (hanya teks)' },
+      { value: 'image', label: 'Dengan gambar (unggah di menu Banner › Kartu alasan bergabung)' },
+    ] },
+  ], hint: 'Pilih tampilan kartu "Alasan bergabung" di bawah hero. Mode gambar memakai gambar kecil yang diunggah per kartu; kartu tanpa gambar tetap memakai ikon.' },
   LIFE_PROGRAMS: { kind: 'list', itemLabel: 'Program', min: 1, max: 8, fields: [
     { name: 'title', label: 'Nama program', type: 'text', max: 80 },
     { name: 'description', label: 'Deskripsi', type: 'textarea', max: 250 },
@@ -53,7 +65,8 @@ const SCHEMAS: Record<string, Schema> = {
     { name: 'signIn', label: 'Tombol masuk', type: 'text', max: 30 },
   ], hint: 'Logo header diatur di menu Banner (kategori Logo).' },
   FOOTER: { kind: 'object', fields: [
-    { name: 'description', label: 'Deskripsi', type: 'textarea', max: 300 },
+    { name: 'aboutTitle', label: 'Judul tentang Sarinah (opsional)', type: 'text', max: 60, optional: true },
+    { name: 'description', label: 'Tentang Sarinah', type: 'textarea', max: 400 },
     { name: 'exploreTitle', label: 'Judul kolom tautan', type: 'text', max: 40 },
     { name: 'contactTitle', label: 'Judul kolom kontak', type: 'text', max: 40 },
     { name: 'company', label: 'Nama perusahaan', type: 'text', max: 100, noEn: true },
@@ -66,7 +79,7 @@ const SCHEMAS: Record<string, Schema> = {
   LOGIN: { kind: 'object', fields: [
     { name: 'title', label: 'Judul', type: 'text', max: 120 },
     { name: 'subtitle', label: 'Kalimat pendukung', type: 'textarea', max: 250 },
-  ], hint: 'Teks di sisi kiri halaman login/daftar. Gambar latar diatur di menu Banner (Gambar halaman login).' },
+  ], hint: 'Teks di sisi kiri halaman login/daftar. Bawaannya sama dengan kalimat ajakan di hero; "Kembalikan ke bawaan" mengikuti hero lagi. Gambar latar diatur di menu Banner (Gambar halaman login).' },
   CTA: { kind: 'object', fields: [
     { name: 'title', label: 'Judul', type: 'text', max: 120 },
     { name: 'text', label: 'Kalimat pendukung', type: 'textarea', max: 250 },
@@ -209,7 +222,14 @@ const SCHEMAS: Record<string, Schema> = {
       <ng-template #fields let-item let-prefix="prefix">
         <div class="form-grid">
           @for (f of schema.fields; track f) {
-            @if (f.type === 'icon') {
+            @if (f.type === 'choice') {
+              <fieldset class="field span-2 choice-group">
+                <legend>{{ f.label }}</legend>
+                @for (c of f.choices || []; track c.value) {
+                  <label class="check"><input type="radio" [name]="prefix + f.name" [value]="c.value" [(ngModel)]="item[f.name]"> {{ c.label }}</label>
+                }
+              </fieldset>
+            } @else if (f.type === 'icon') {
               <label class="field span-2">{{ f.label }}
                 <select [(ngModel)]="item[f.name]" [name]="prefix + f.name">
                   @for (ic of icons; track ic) {
@@ -317,6 +337,16 @@ export class BackofficeSiteContentComponent implements OnInit {
   }
 
   resetDefault(): void {
+    if (this.current.key === 'LOGIN') {
+      // Bawaan login = kalimat ajakan hero yang sedang dipakai.
+      this.api.siteContent('HERO').subscribe({
+        next: (hero) => this.setValue({ title: hero?.value?.title || DEFAULT_CONTENT['LOGIN'].title, subtitle: hero?.value?.subtitle || DEFAULT_CONTENT['LOGIN'].subtitle,
+          titleEn: hero?.value?.titleEn, subtitleEn: hero?.value?.subtitleEn }),
+        error: () => this.setValue(DEFAULT_CONTENT['LOGIN']),
+      });
+      this.saved = false;
+      return;
+    }
     this.setValue(DEFAULT_CONTENT[this.current.key]);
     this.saved = false;
   }
@@ -347,7 +377,7 @@ export class BackofficeSiteContentComponent implements OnInit {
     this.saved = false;
     const value = this.schema.kind === 'list' ? this.listValue : this.objectValue;
     const items = this.schema.kind === 'list' ? this.listValue : [this.objectValue];
-    const textFields = this.schema.fields.filter((f) => f.type !== 'icon');
+    const textFields = this.schema.fields.filter((f) => f.type !== 'icon' && !f.optional);
     if (items.some((item) => textFields.some((f) => !String(item[f.name] ?? '').trim()))) {
       this.saveError = 'Semua kolom wajib diisi.';
       return;

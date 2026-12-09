@@ -45,7 +45,8 @@ class SiteLanguageApiTest {
         var hc = user("recruiter").roles("RECRUITER");
         mvc.perform(get("/api/backoffice/site/contents").with(hc)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.key == 'CTA')]").exists())
-                .andExpect(jsonPath("$[?(@.key == 'FAQ_HEADING')]").exists());
+                .andExpect(jsonPath("$[?(@.key == 'FAQ_HEADING')]").exists())
+                .andExpect(jsonPath("$[?(@.key == 'VALUES_STYLE')]").exists());
         mvc.perform(put("/api/backoffice/site/contents/CTA").with(hc).contentType("application/json")
                         .content("{\"value\":{\"title\":\"Ayo bergabung\",\"titleEn\":\"Join us\",\"text\":\"Teks\",\"button\":\"Lamar\"}}"))
                 .andExpect(status().isOk());

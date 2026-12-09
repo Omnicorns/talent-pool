@@ -5,7 +5,7 @@ import { BackofficeLayoutComponent } from '../../shared/backoffice-layout.compon
 import { BackofficeOverlayDirective } from '../../shared/backoffice-overlay.directive';
 import { IconComponent } from '../../shared/icon.component';
 import { BackofficeApiService } from '../../core/service/api/backoffice-api.service';
-import { DEFAULT_LIFE_PROGRAMS } from '../public/site-defaults';
+import { DEFAULT_LIFE_PROGRAMS, DEFAULT_VALUES } from '../public/site-defaults';
 
 @Component({
     selector: 'app-backoffice-banners',
@@ -92,8 +92,19 @@ import { DEFAULT_LIFE_PROGRAMS } from '../public/site-defaults';
                     <option value="LOGO_PARTNER">Logo Danantara (footer)</option>
                     <option value="LOGO_BRAND">Logo Sarinah (header, footer, login)</option>
                     <option value="LOGIN_IMAGE">Gambar halaman login</option>
+                    <option value="VALUE">Kartu alasan bergabung (gambar kecil)</option>
                   </select>
                 </label>
+                @if (form.category === 'VALUE') {
+                  <label class="field">Kartu
+                    <select [(ngModel)]="form.groupKey" name="groupKey" required>
+                      <option value="">Pilih kartu</option>
+                      @for (v of valueCards; track v.key) {
+                        <option [value]="v.key">{{ v.label }}</option>
+                      }
+                    </select>
+                  </label>
+                }
                 @if (form.category === 'LIFE') {
                   <label class="field">Program (kartu)
                     <select [(ngModel)]="form.groupKey" name="groupKey" required>
@@ -174,6 +185,8 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
   rows: any[] = [];
   thumbs: Record<string, string> = {};
   programs: Array<{ key: string; title: string }> = DEFAULT_LIFE_PROGRAMS;
+  /** Kartu "Alasan bergabung" untuk gambar kecil (kategori VALUE). */
+  valueCards: Array<{ key: string; label: string }> = DEFAULT_VALUES.map((v, i) => ({ key: 'value-' + (i + 1), label: `Kartu ${i + 1} · ${v.title}` }));
   loading = false;
   error = '';
 
@@ -196,6 +209,9 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
     this.load();
     this.api.siteContent('LIFE_PROGRAMS').subscribe({
       next: (c) => { if (Array.isArray(c?.value) && c.value.length) this.programs = c.value; },
+    });
+    this.api.siteContent('VALUES').subscribe({
+      next: (c) => { if (Array.isArray(c?.value) && c.value.length) this.valueCards = c.value.map((v: any, i: number) => ({ key: 'value-' + (i + 1), label: `Kartu ${i + 1} · ${v.title}` })); },
     });
   }
 
@@ -236,6 +252,7 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
     if (b.category === 'LOGO_PARTNER') return 'Logo Danantara (footer)';
     if (b.category === 'LOGO_BRAND') return 'Logo Sarinah';
     if (b.category === 'LOGIN_IMAGE') return 'Gambar halaman login';
+    if (b.category === 'VALUE') return 'Kartu alasan bergabung · ' + (b.groupKey || '').replace('value-', 'Kartu ');
     const program = this.programs.find((p) => p.key === b.groupKey);
     return 'Life at Sarinah · ' + (program?.title || b.groupKey);
   }
@@ -294,11 +311,12 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
     this.formError = '';
     if (!this.form.name.trim()) { this.formError = 'Nama wajib diisi.'; return; }
     if (this.form.category === 'LIFE' && !this.form.groupKey) { this.formError = 'Pilih program Life at Sarinah.'; return; }
+    if (this.form.category === 'VALUE' && !this.form.groupKey) { this.formError = 'Pilih kartu alasan bergabung.'; return; }
     if (!this.editing && !this.file) { this.formError = 'Pilih gambar yang akan diunggah.'; return; }
     const data = new FormData();
     data.append('name', this.form.name.trim());
     data.append('category', this.form.category);
-    if (this.form.category === 'LIFE') data.append('groupKey', this.form.groupKey);
+    if (this.form.category === 'LIFE' || this.form.category === 'VALUE') data.append('groupKey', this.form.groupKey);
     data.append('altText', this.form.altText || '');
     data.append('sequence', String(this.form.sequence || 1));
     data.append('active', String(this.form.active));
