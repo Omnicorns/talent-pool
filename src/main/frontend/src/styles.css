@@ -185,6 +185,7 @@ app-choice-field, app-tag-select { display: grid; gap: 8px; }
 .site-header .container { height: 100%; display: flex; align-items: center; gap: 32px; }
 .site-brand { display: flex; align-items: center; flex: none; }
 .site-brand img { height: 34px; width: auto; }
+.site-brand .sarinah-logo { height: 42px; }
 .site-nav { display: flex; gap: 4px; margin: 0 auto; }
 .site-nav a, .site-nav button {
   border: 0; background: none; padding: 8px 12px; border-radius: var(--r-sm); font-size: 14.5px; font-weight: 600; color: var(--ink-2);
@@ -192,7 +193,6 @@ app-choice-field, app-tag-select { display: grid; gap: 8px; }
 .site-nav a:hover, .site-nav button:hover { color: var(--ink); background: var(--surface); }
 .site-nav .active { color: var(--red); }
 .site-actions { display: flex; align-items: center; gap: 16px; flex: none; }
-.site-actions .sarinah-mark { height: 34px; width: auto; }
 .lang-switch { display: inline-flex; padding: 3px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--white); flex: none; }
 .lang-switch button { min-width: 38px; padding: 5px 10px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--muted); cursor: pointer; }
 .lang-switch button:hover { color: var(--ink); }
@@ -241,7 +241,7 @@ app-choice-field, app-tag-select { display: grid; gap: 8px; }
 .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 0%, rgba(31, 27, 24, 0) 30%); }
 .hero-motif { position: absolute; z-index: 3; width: 120px; height: 120px; left: -44px; top: -30px; color: #fff; }
 
-.values { position: relative; z-index: 4; margin-top: -72px; }
+.values { position: relative; z-index: 4; margin-top: -48px; }
 .values-card { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px; background: var(--white); border-radius: var(--r-lg); box-shadow: 0 18px 40px rgba(31, 27, 24, .12), 0 1px 3px rgba(31, 27, 24, .08); }
 .value { padding: 24px 24px; }
 .value + .value { border-left: 1px solid var(--line); }
@@ -783,9 +783,8 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
   .site-nav.open { display: flex; }
   .site-nav a, .site-nav button { text-align: left; padding: 12px 8px; }
   .site-actions { margin-left: auto; gap: 10px; }
-  .site-actions .sarinah-mark { display: none; }
   .menu-toggle { display: inline-grid; }
-  .site-brand img { height: 28px; }
+  .site-brand img, .site-brand .sarinah-logo { height: 34px; }
   .account-chip strong { display: none; }
   .account-chip { padding: 3px; }
 
@@ -796,7 +795,7 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
   .hero-motif { display: none; }
   .section { padding: 56px 0; }
   .life-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .values { margin-top: -40px; }
+  .values { margin-top: -12px; }
   .job-list-head { display: none; }
   .job-row { grid-template-columns: minmax(0, 1fr) 20px; gap: 6px 12px; padding: 18px 2px; }
   .job-row > div:first-child { grid-column: 1; }
@@ -916,7 +915,6 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 /* ---- Tampilan ponsel mengikuti desain: header dua logo, hero foto, kartu form menumpuk ---- */
 @media (max-width: 640px) {
   .site-header .container { gap: 8px; }
-  .site-actions .sarinah-mark { display: block; height: 28px; }
   .site-actions .desktop-only { display: none; }
   .site-nav .nav-signin { display: block; padding: 12px 8px; font-weight: 650; color: var(--red); }
   .menu-toggle { margin-right: -8px; }
@@ -1012,9 +1010,8 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 @media (max-width: 420px) {
   .site-header .container { gap: 6px; }
   .site-brand { min-width: 0; flex: 0 1 auto; }
-  .site-brand img { height: 24px; max-width: 100%; }
+  .site-brand img, .site-brand .sarinah-logo { height: 30px; max-width: 100%; }
   .site-actions { gap: 6px; min-width: 0; }
-  .site-actions .sarinah-mark { height: 24px; }
   .account-chip { gap: 2px; padding: 2px 4px 2px 2px; }
   .account-chip .avatar { width: 30px; height: 30px; }
   .account-chip .icon { width: 14px; }
@@ -1142,6 +1139,13 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 
 /* Kartu keunggulan */
 .values-card { padding: 8px; border-radius: 22px; box-shadow: 0 24px 56px rgba(31, 27, 24, .16), 0 2px 6px rgba(31, 27, 24, .06); }
+/* Efek kaca: panel transparan dengan blur, foto hero terlihat samar di belakangnya. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .values-card { background: rgba(255, 255, 255, .58); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .65); box-shadow: 0 24px 60px rgba(31, 27, 24, .18), inset 0 1px 0 rgba(255, 255, 255, .7); }
+  .value + .value { border-left-color: rgba(31, 27, 24, .08); }
+  .value:hover { background: rgba(255, 255, 255, .6); }
+  .value .value-icon { background: rgba(255, 255, 255, .75); box-shadow: 0 1px 2px rgba(31, 27, 24, .06); }
+}
 .value { padding: 26px 24px; border-radius: 16px; transition: background-color .2s, transform .2s; }
 .value:hover { background: var(--surface); }
 .value .value-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border-radius: 14px; background: var(--red-tint); color: var(--red); transition: background-color .2s, color .2s; }
@@ -1150,13 +1154,6 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .value h2 { font-size: 16.5px; }
 
 /* Cara bergabung */
-.how { padding: 96px 0 24px; }
-.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; position: relative; counter-reset: step; }
-.how-steps::before { content: ""; position: absolute; top: 28px; left: 16.6%; right: 16.6%; height: 2px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 8px, transparent 8px 16px); }
-.how-steps li { position: relative; display: grid; justify-items: center; text-align: center; gap: 8px; padding: 0 12px; }
-.how-num { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--red); color: #fff; font-size: 22px; font-weight: 800; box-shadow: 0 0 0 8px var(--white), 0 10px 22px rgba(196, 22, 28, .3); }
-.how-steps h3 { margin-top: 10px; font-size: 19px; }
-.how-steps p { color: var(--muted); font-size: 15px; max-width: 30ch; }
 
 /* Life at Sarinah */
 
@@ -1219,9 +1216,6 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
   .hero-media { border-radius: 0; margin-bottom: 0; box-shadow: none; }
   .hero-copy { padding-bottom: 110px; }
   .hero h1 { max-width: 15ch; }
-  .how { padding-top: 72px; }
-  .how-steps { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .how-steps::before { display: none; }
   .life { margin-top: 32px; }
   .life-banner { padding: 56px 0 104px; }
   .pos-grid { grid-template-columns: minmax(0, 1fr); }

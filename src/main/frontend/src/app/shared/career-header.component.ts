@@ -17,7 +17,7 @@ import { scrollToSectionBelowHeader } from './scroll-to-section';
     <header class="site-header">
       <div class="container">
         <a [routerLink]="homeLink" class="site-brand" aria-label="Beranda Sarinah Karier">
-          <img [src]="b.partnerLogo" alt="Danantara Indonesia">
+          <img class="sarinah-logo" [src]="b.brandLogo" alt="Sarinah">
         </a>
     
         <nav id="site-navigation" class="site-nav" [class.open]="mobileMenuOpen" aria-label="Navigasi utama">
@@ -77,10 +77,7 @@ import { scrollToSectionBelowHeader } from './scroll-to-section';
               }
             </div>
           }
-    
-          <a [routerLink]="homeLink" aria-label="Sarinah" class="site-brand">
-            <img class="sarinah-mark" [src]="b.brandLogo" alt="Sarinah">
-          </a>
+
     
           <button type="button" class="icon-btn menu-toggle" (click)="mobileMenuOpen = !mobileMenuOpen"
             [attr.aria-expanded]="mobileMenuOpen" aria-controls="site-navigation"
