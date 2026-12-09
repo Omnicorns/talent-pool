@@ -104,8 +104,36 @@ public class JobApplicationService {
     public JobApplicationResponse setPotential(UUID id, boolean potential) {
         JobApplication application = getEntity(id);
         application.setPotential(potential);
-        // Tag bersifat internal HC, jadi tidak dicatat di riwayat lamaran yang terlihat kandidat.
+        if (potential) promoteToScreening(application);
         return toResponse(repository.save(application));
+    }
+
+    /**
+     * Kandidat yang ditandai potensial masuk Pipeline dan langsung berada di tahap Screening.
+     * Hanya untuk lamaran yang masih di tahap Baru dan belum ditarik kandidat; tahap yang sudah lebih jauh tidak diubah.
+     * Saat tanda potensial dilepas, tahap tidak dikembalikan.
+     */
+    boolean promoteToScreening(JobApplication application) {
+        if (application.getStage() != HiringStage.NEW_CANDIDATE || application.getStatus() == ApplicationStatus.WITHDRAWN) return false;
+        application.setStage(HiringStage.SCREENING);
+        application.setStatus(statusFor(HiringStage.SCREENING, null));
+        syncCandidate(application.getCandidate(), application.getJobListing(), HiringStage.SCREENING, application.getStatus());
+        candidateRepository.save(application.getCandidate());
+        recordHistory(application, "STAGE_CHANGED", "Ditandai potensial, masuk tahap Screening");
+        return true;
+    }
+
+    /** Merapikan data lama: lamaran potensial yang masih di tahap Baru dipindah ke Screening. Dijalankan sekali saat aplikasi start. */
+    @Transactional
+    public int promoteExistingPotentials() {
+        int count = 0;
+        for (JobApplication application : repository.findByPotentialTrueAndStage(HiringStage.NEW_CANDIDATE)) {
+            if (promoteToScreening(application)) {
+                repository.save(application);
+                count++;
+            }
+        }
+        return count;
     }
 
     @Transactional

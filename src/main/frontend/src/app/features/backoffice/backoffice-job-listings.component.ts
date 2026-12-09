@@ -291,7 +291,8 @@ const DESC_TEMPLATES = {
                             </td>
                             <td>
                               <button type="button" class="potential-btn" [class.on]="a.potential" [attr.aria-pressed]="a.potential"
-                                (click)="togglePotential(a)" [disabled]="a.saving" [attr.aria-label]="(a.potential ? 'Hapus tag potensial ' : 'Tandai potensial ') + a.candidateName">
+                                (click)="togglePotential(a)" [disabled]="a.saving" [attr.aria-label]="(a.potential ? 'Hapus tag potensial ' : 'Tandai potensial ') + a.candidateName"
+                                [title]="a.potential ? 'Sudah di Pipeline' : 'Masukkan ke Pipeline; lamaran di tahap Baru pindah ke Screening'">
                                 <app-icon [name]="a.potential ? 'check' : 'plus'" [size]="14"></app-icon> {{ a.potential ? 'Potensial' : 'Tandai potensial' }}
                               </button>
                             </td>
@@ -602,7 +603,13 @@ export class BackofficeJobListingsComponent implements OnInit {
     const next = !application.potential;
     application.saving = true;
     this.api.updateApplicationPotential(application.id, next).subscribe({
-      next: (updated) => { application.potential = updated.potential; application.saving = false; },
+      next: (updated) => {
+        // Ditandai potensial = masuk Pipeline; lamaran di tahap Baru otomatis pindah ke Screening.
+        application.potential = updated.potential;
+        application.stage = updated.stage;
+        application.status = updated.status;
+        application.saving = false;
+      },
       error: () => { application.saving = false; this.applicantsError = 'Tag belum tersimpan. Coba lagi.'; },
     });
   }
