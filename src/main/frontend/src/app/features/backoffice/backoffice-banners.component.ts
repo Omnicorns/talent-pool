@@ -89,8 +89,8 @@ import { DEFAULT_LIFE_PROGRAMS } from '../public/site-defaults';
                   <select [(ngModel)]="form.category" name="category">
                     <option value="HERO">Hero (foto utama)</option>
                     <option value="LIFE">Life at Sarinah</option>
-                    <option value="LOGO_PARTNER">Logo header (kiri)</option>
-                    <option value="LOGO_BRAND">Logo Sarinah (header kanan, footer, login)</option>
+                    <option value="LOGO_PARTNER">Logo Danantara (footer)</option>
+                    <option value="LOGO_BRAND">Logo Sarinah (header, footer, login)</option>
                     <option value="LOGIN_IMAGE">Gambar halaman login</option>
                   </select>
                 </label>
@@ -233,7 +233,7 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
 
   categoryLabel(b: any): string {
     if (b.category === 'HERO') return 'Hero (foto utama)';
-    if (b.category === 'LOGO_PARTNER') return 'Logo header (kiri)';
+    if (b.category === 'LOGO_PARTNER') return 'Logo Danantara (footer)';
     if (b.category === 'LOGO_BRAND') return 'Logo Sarinah';
     if (b.category === 'LOGIN_IMAGE') return 'Gambar halaman login';
     const program = this.programs.find((p) => p.key === b.groupKey);

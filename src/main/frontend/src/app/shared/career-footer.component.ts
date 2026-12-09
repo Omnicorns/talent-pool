@@ -10,7 +10,11 @@ import { Branding, DEFAULT_BRANDING, SiteContentService } from '../core/service/
     <footer class="site-footer">
       <div class="container">
         <div>
-          <a routerLink="/" aria-label="Beranda Sarinah Karier"><img [src]="b.brandLogo" alt="Sarinah"></a>
+          <a routerLink="/" class="footer-logos" aria-label="Beranda Sarinah Karier">
+            <img [src]="b.partnerLogo" alt="Danantara Indonesia">
+            <span class="footer-logo-divider" aria-hidden="true"></span>
+            <img [src]="b.brandLogo" alt="Sarinah">
+          </a>
           <p>{{ b.footer.description }}</p>
         </div>
         <nav aria-label="Tautan">

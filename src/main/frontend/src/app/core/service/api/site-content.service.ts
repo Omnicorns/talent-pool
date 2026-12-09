@@ -31,6 +31,13 @@ export const DEFAULT_BRANDING: Branding = {
 };
 
 /** Konten landing page dari back office. Bagian yang belum diatur memakai isi bawaan. */
+/** Teks footer lama yang tersimpan di Konten disesuaikan ke nama resmi: "PT Sarinah (Persero)" dan "Portal Karier". */
+function normalizeFooter(footer: typeof DEFAULT_FOOTER): typeof DEFAULT_FOOTER {
+  const persero = (v: string) => (v || '').trim() === 'PT Sarinah' ? 'PT Sarinah (Persero)' : v;
+  const tagline = /^(portal karier|careers? portal)\s*&\s*talent pool$/i.test((footer.tagline || '').trim()) ? 'Portal Karier' : footer.tagline;
+  return { ...footer, company: persero(footer.company), copyright: persero(footer.copyright), tagline };
+}
+
 @Injectable({ providedIn: 'root' })
 export class SiteContentService {
   constructor(private http: HttpClient) {}
@@ -54,7 +61,7 @@ export class SiteContentService {
           return found ? APP_BASE + found.imageUrl : fallback;
         };
         return {
-          header: object('HEADER', DEFAULT_HEADER), footer: object('FOOTER', DEFAULT_FOOTER), login: object('LOGIN', DEFAULT_LOGIN),
+          header: object('HEADER', DEFAULT_HEADER), footer: normalizeFooter(object('FOOTER', DEFAULT_FOOTER)), login: object('LOGIN', DEFAULT_LOGIN),
           partnerLogo: image('LOGO_PARTNER', DEFAULT_PARTNER_LOGO), brandLogo: image('LOGO_BRAND', DEFAULT_BRAND_LOGO), loginImage: image('LOGIN_IMAGE', DEFAULT_LOGIN_IMAGE),
         } as Branding;
       }),
