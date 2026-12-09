@@ -241,7 +241,7 @@ app-choice-field, app-tag-select { display: grid; gap: 8px; }
 .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 0%, rgba(31, 27, 24, 0) 30%); }
 .hero-motif { position: absolute; z-index: 3; width: 120px; height: 120px; left: -44px; top: -30px; color: #fff; }
 
-.values { position: relative; z-index: 4; margin-top: -48px; }
+.values { position: relative; z-index: 4; margin-top: 40px; }
 .values-card { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px; background: var(--white); border-radius: var(--r-lg); box-shadow: 0 18px 40px rgba(31, 27, 24, .12), 0 1px 3px rgba(31, 27, 24, .08); }
 .value { padding: 24px 24px; }
 .value + .value { border-left: 1px solid var(--line); }
@@ -795,7 +795,7 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
   .hero-motif { display: none; }
   .section { padding: 56px 0; }
   .life-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .values { margin-top: -12px; }
+  .values { margin-top: 24px; }
   .job-list-head { display: none; }
   .job-row { grid-template-columns: minmax(0, 1fr) 20px; gap: 6px 12px; padding: 18px 2px; }
   .job-row > div:first-child { grid-column: 1; }
@@ -1133,7 +1133,7 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .hero h1 { font-size: clamp(38px, 4.8vw, 66px); max-width: 14ch; }
 .hero p { font-size: 18.5px; max-width: 38ch; color: #eae4de; }
 .hero .btn-secondary { background: rgba(255, 255, 255, .06); backdrop-filter: blur(6px); }
-.hero-media { border-bottom-left-radius: 120px; overflow: hidden; margin-bottom: 72px; }
+.hero-media { border-bottom-left-radius: 120px; overflow: hidden; }
 .hero-media::after { background: linear-gradient(90deg, var(--ink) 0%, rgba(31, 27, 24, 0) 30%); }
 .hero-motif { left: auto; top: auto; right: -70px; bottom: -70px; width: 340px; height: 340px; opacity: .07; }
 
@@ -1141,7 +1141,7 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .values-card { padding: 8px; border-radius: 22px; box-shadow: 0 24px 56px rgba(31, 27, 24, .16), 0 2px 6px rgba(31, 27, 24, .06); }
 /* Efek kaca: panel transparan dengan blur, foto hero terlihat samar di belakangnya. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .values-card { background: rgba(255, 255, 255, .58); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .65); box-shadow: 0 24px 60px rgba(31, 27, 24, .18), inset 0 1px 0 rgba(255, 255, 255, .7); }
+  .values-card { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255, 255, 255, .65); box-shadow: 0 24px 60px rgba(31, 27, 24, .18), inset 0 1px 0 rgba(255, 255, 255, .7); }
   .value + .value { border-left-color: rgba(31, 27, 24, .08); }
   .value:hover { background: rgba(255, 255, 255, .6); }
   .value .value-icon { background: rgba(255, 255, 255, .75); box-shadow: 0 1px 2px rgba(31, 27, 24, .06); }
@@ -1158,9 +1158,9 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 /* Life at Sarinah */
 
 .life { padding-bottom: 96px; background: linear-gradient(180deg, var(--white) 0, var(--white) 96px, var(--surface) 96px); margin-top: 56px; }
-.life-banner { padding: 72px 0 120px; background: var(--ink); }
+.life-banner { padding: 72px 0 64px; background: var(--ink); }
 .life .container { position: relative; z-index: 2; }
-.life-panel { margin-top: -72px; border: 0; border-radius: 24px; box-shadow: 0 28px 60px rgba(31, 27, 24, .2); }
+.life-panel { margin-top: 40px; border: 0; border-radius: 24px; box-shadow: 0 20px 48px rgba(31, 27, 24, .12); }
 
 /* Lowongan */
 .section.alt { background: var(--surface); }
@@ -1217,7 +1217,7 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
   .hero-copy { padding-bottom: 110px; }
   .hero h1 { max-width: 15ch; }
   .life { margin-top: 32px; }
-  .life-banner { padding: 56px 0 104px; }
+  .life-banner { padding: 56px 0 52px; }
   .pos-grid { grid-template-columns: minmax(0, 1fr); }
   .pos-filters { grid-template-columns: minmax(0, 1fr); }
   .section-head.split { flex-direction: column; align-items: flex-start; }
@@ -1243,11 +1243,11 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 #faq, #open-positions { min-height: calc(100vh - var(--header-h)); }
 
 /* Life at Sarinah dibuat muat dalam satu layar (di bawah header) saat dibuka dari menu. */
-.life-banner { padding: 48px 0 96px; }
+.life-banner { padding: 48px 0 48px; }
 .life-lead { margin-top: 18px; padding-top: 16px; }
 .life-banner h2 { font-size: clamp(30px, 4.2vw, 48px); }
 .lc-main { width: 100%; aspect-ratio: 16 / 9; max-height: max(400px, calc(100vh - var(--header-h) - 300px)); }
-@media (max-width: 900px) { .life-banner { padding: 40px 0 88px; } .lc-main { max-height: none; } }
+@media (max-width: 900px) { .life-banner { padding: 40px 0 40px; } .life-panel { margin-top: 24px; } .lc-main { max-height: none; } }
 
 /* Home: hero + kartu nilai muat dalam satu layar pertama (di bawah header). */
 @media (min-width: 901px) {
