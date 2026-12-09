@@ -50,24 +50,6 @@ import { LandingData, SiteContentService } from '../../core/service/api/site-con
               </div>
             </div>
           </section>
-          <section id="how" class="how" aria-labelledby="how-title">
-            <div class="container">
-              <div class="section-head center">
-                <span class="eyebrow-red">Cara bergabung</span>
-                <h2 id="how-title">Mulai karier Anda dalam 3 langkah</h2>
-                <p>Proses pendaftaran dibuat singkat, dan Anda bisa memantau setiap perkembangannya dari akun Anda.</p>
-              </div>
-              <ol class="how-steps">
-                @for (step of steps; track step; let i = $index) {
-                  <li>
-                    <span class="how-num">{{ i + 1 }}</span>
-                    <h3>{{ step.title }}</h3>
-                    <p>{{ step.text }}</p>
-                  </li>
-                }
-              </ol>
-            </div>
-          </section>
           <section id="life" class="life" aria-labelledby="life-title">
             <div class="life-banner">
               <div class="container">
@@ -119,11 +101,6 @@ import { LandingData, SiteContentService } from '../../core/service/api/site-con
     `
 })
 export class LandingComponent {
-  readonly steps = [
-    { title: 'Buat akun', text: 'Daftar dengan email aktif, lalu verifikasi akun Anda.' },
-    { title: 'Lengkapi profil', text: 'Isi data diri, pendidikan, pengalaman kerja, dan unggah CV terbaru.' },
-    { title: 'Lamar dan pantau', text: 'Lamar lowongan yang sesuai dan pantau statusnya langsung dari portal.' },
-  ];
   readonly petals = [0, 45, 90, 135, 180, 225, 270, 315];
 
   site: LandingData | null = null;
