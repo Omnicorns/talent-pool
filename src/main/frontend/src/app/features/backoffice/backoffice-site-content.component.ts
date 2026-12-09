@@ -6,8 +6,9 @@ import { BackofficeOverlayDirective } from '../../shared/backoffice-overlay.dire
 import { IconComponent } from '../../shared/icon.component';
 import { BackofficeApiService } from '../../core/service/api/backoffice-api.service';
 import { DEFAULT_CONTENT } from '../public/site-defaults';
+import { EN } from '../../core/i18n/en';
 
-interface Field { name: string; label: string; type: 'text' | 'textarea' | 'icon'; max: number; }
+interface Field { name: string; label: string; type: 'text' | 'textarea' | 'icon'; max: number; /** Tanpa versi English (mis. nomor telepon, email). */ noEn?: boolean; }
 interface Schema { kind: 'object' | 'list'; fields: Field[]; itemLabel?: string; min?: number; max?: number; hint?: string; }
 
 const ICON_CHOICES = [
@@ -55,17 +56,27 @@ const SCHEMAS: Record<string, Schema> = {
     { name: 'description', label: 'Deskripsi', type: 'textarea', max: 300 },
     { name: 'exploreTitle', label: 'Judul kolom tautan', type: 'text', max: 40 },
     { name: 'contactTitle', label: 'Judul kolom kontak', type: 'text', max: 40 },
-    { name: 'company', label: 'Nama perusahaan', type: 'text', max: 100 },
-    { name: 'address', label: 'Alamat', type: 'text', max: 200 },
-    { name: 'phone', label: 'Telepon', type: 'text', max: 40 },
-    { name: 'email', label: 'Email', type: 'text', max: 120 },
-    { name: 'copyright', label: 'Nama di hak cipta', type: 'text', max: 100 },
+    { name: 'company', label: 'Nama perusahaan', type: 'text', max: 100, noEn: true },
+    { name: 'address', label: 'Alamat', type: 'text', max: 200, noEn: true },
+    { name: 'phone', label: 'Telepon', type: 'text', max: 40, noEn: true },
+    { name: 'email', label: 'Email', type: 'text', max: 120, noEn: true },
+    { name: 'copyright', label: 'Nama di hak cipta', type: 'text', max: 100, noEn: true },
     { name: 'tagline', label: 'Teks bawah kanan', type: 'text', max: 100 },
   ], hint: 'Logo footer memakai Logo Sarinah dari menu Banner.' },
   LOGIN: { kind: 'object', fields: [
     { name: 'title', label: 'Judul', type: 'text', max: 120 },
     { name: 'subtitle', label: 'Kalimat pendukung', type: 'textarea', max: 250 },
   ], hint: 'Teks di sisi kiri halaman login/daftar. Gambar latar diatur di menu Banner (Gambar halaman login).' },
+  CTA: { kind: 'object', fields: [
+    { name: 'title', label: 'Judul', type: 'text', max: 120 },
+    { name: 'text', label: 'Kalimat pendukung', type: 'textarea', max: 250 },
+    { name: 'button', label: 'Teks tombol', type: 'text', max: 40 },
+  ], hint: 'Ajakan di bawah Life at Sarinah (latar foto hero). Tombol membuka halaman Open Positions.' },
+  FAQ_HEADING: { kind: 'object', fields: [
+    { name: 'eyebrow', label: 'Label kecil', type: 'text', max: 40 },
+    { name: 'title', label: 'Judul', type: 'text', max: 120 },
+    { name: 'text', label: 'Kalimat pendukung', type: 'textarea', max: 300 },
+  ], hint: 'Teks di sisi kiri daftar FAQ. Pertanyaan dan jawabannya diatur di konten "Pertanyaan yang sering diajukan".' },
   FAQ: { kind: 'list', itemLabel: 'Pertanyaan', min: 1, max: 20, fields: [
     { name: 'q', label: 'Pertanyaan', type: 'text', max: 200 },
     { name: 'a', label: 'Jawaban', type: 'textarea', max: 800 },
@@ -80,7 +91,7 @@ const SCHEMAS: Record<string, Schema> = {
       <div class="bo-head">
         <div>
           <h1>Konten</h1>
-          <p>Atur teks landing page, header, footer, dan halaman login. Bagian yang belum diubah memakai teks bawaan.</p>
+          <p>Atur teks landing page, header, footer, dan halaman login/daftar dalam Bahasa Indonesia dan English. Bagian yang belum diubah memakai teks bawaan.</p>
         </div>
         <div class="bo-actions">
           <button class="btn btn-secondary" type="button" (click)="load()"><app-icon name="history" [size]="16"></app-icon> Muat ulang</button>
@@ -108,7 +119,7 @@ const SCHEMAS: Record<string, Schema> = {
           <div class="alert alert-error" role="alert" style="margin: 0 18px 14px"><app-icon name="alert"></app-icon><span>{{ languageError }}</span></div>
         }
         @if (language === 'en') {
-          <p class="muted" style="margin: 0 18px 14px; font-size: 13.5px">Mode English menerjemahkan teks bawaan situs. Teks landing yang di ubah sendiri di bawah ini tampil persis seperti yang ditulis, jadi tulis dalam bahasa Inggris bila perlu.</p>
+          <p class="muted" style="margin: 0 18px 14px; font-size: 13.5px">Mode English memakai kolom <strong>EN</strong> di tiap konten. Bila kolom EN kosong, teks bawaan diterjemahkan otomatis; teks yang Anda ubah sendiri tanpa versi EN tampil dalam Bahasa Indonesia.</p>
         }
       </section>
     
@@ -198,21 +209,37 @@ const SCHEMAS: Record<string, Schema> = {
       <ng-template #fields let-item let-prefix="prefix">
         <div class="form-grid">
           @for (f of schema.fields; track f) {
-            <label class="field span-2">{{ f.label }}
-              @if (f.type === 'textarea') {
-                <textarea rows="3" [maxlength]="f.max" [(ngModel)]="item[f.name]" [name]="prefix + f.name"></textarea>
-              }
-              @if (f.type === 'icon') {
+            @if (f.type === 'icon') {
+              <label class="field span-2">{{ f.label }}
                 <select [(ngModel)]="item[f.name]" [name]="prefix + f.name">
                   @for (ic of icons; track ic) {
                     <option [value]="ic.value">{{ ic.label }}</option>
                   }
                 </select>
-              }
-              @if (f.type === 'text') {
-                <input [maxlength]="f.max" [(ngModel)]="item[f.name]" [name]="prefix + f.name">
-              }
-            </label>
+              </label>
+            } @else {
+              <div class="field span-2 bilingual">
+                <span class="bi-label">{{ f.label }}</span>
+                <div class="bi-grid" [class.single]="f.noEn">
+                  <label><small class="lang-tag">ID</small>
+                    @if (f.type === 'textarea') {
+                      <textarea rows="3" [maxlength]="f.max" [(ngModel)]="item[f.name]" [name]="prefix + f.name" [attr.aria-label]="f.label + ' (Indonesia)'"></textarea>
+                    } @else {
+                      <input [maxlength]="f.max" [(ngModel)]="item[f.name]" [name]="prefix + f.name" [attr.aria-label]="f.label + ' (Indonesia)'">
+                    }
+                  </label>
+                  @if (!f.noEn) {
+                    <label><small class="lang-tag en">EN</small>
+                      @if (f.type === 'textarea') {
+                        <textarea rows="3" [maxlength]="f.max" [(ngModel)]="item[f.name + 'En']" [name]="prefix + f.name + 'En'" [placeholder]="enPlaceholder(item[f.name])" [attr.aria-label]="f.label + ' (English)'"></textarea>
+                      } @else {
+                        <input [maxlength]="f.max" [(ngModel)]="item[f.name + 'En']" [name]="prefix + f.name + 'En'" [placeholder]="enPlaceholder(item[f.name])" [attr.aria-label]="f.label + ' (English)'">
+                      }
+                    </label>
+                  }
+                </div>
+              </div>
+            }
           }
         </div>
       </ng-template>
@@ -232,6 +259,12 @@ export class BackofficeSiteContentComponent implements OnInit {
   readonly icons = ICON_CHOICES;
 
   constructor(private api: BackofficeApiService) {}
+
+  /** Petunjuk kolom English: terjemahan bawaan bila ada, atau keterangan opsional. */
+  enPlaceholder(source: string | null | undefined): string {
+    const builtIn = source ? (EN as Record<string, string>)[String(source).replace(/\s+/g, ' ').trim()] : '';
+    return builtIn ? 'Bawaan: ' + builtIn : 'Opsional. Kosong = situs English menampilkan teks Indonesia';
+  }
 
   get schema(): Schema {
     return SCHEMAS[this.current?.key] || { kind: 'object', fields: [] };

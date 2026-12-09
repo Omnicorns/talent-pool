@@ -43,6 +43,16 @@ export const DEFAULT_LOGIN = {
   title: 'Bergabung dengan Talent Pool Sarinah',
   subtitle: 'Temukan peluang karier terbaik dan jadi bagian dari perjalanan kami.',
 };
+export const DEFAULT_CTA = {
+  title: 'Siap memulai karier Anda?',
+  text: 'Temukan peluang karier terbaru dan jadilah bagian dari perjalanan Sarinah.',
+  button: 'Lihat lowongan',
+};
+export const DEFAULT_FAQ_HEADING = {
+  eyebrow: 'FAQ',
+  title: 'Pertanyaan yang sering diajukan',
+  text: 'Belum menemukan jawaban yang Anda cari? Tim Human Capital siap membantu lewat kontak di bagian bawah halaman ini.',
+};
 export const DEFAULT_PARTNER_LOGO = 'images/Danantara_Indonesia.png';
 export const DEFAULT_BRAND_LOGO = 'images/sarinah.png';
 export const DEFAULT_LOGIN_IMAGE = 'assets/images/hero-sarinah.jpg';
@@ -52,6 +62,8 @@ export const DEFAULT_CONTENT: Record<string, any> = {
   VALUES: DEFAULT_VALUES,
   LIFE_HEADING: DEFAULT_LIFE_HEADING,
   LIFE_PROGRAMS: DEFAULT_LIFE_PROGRAMS,
+  CTA: DEFAULT_CTA,
+  FAQ_HEADING: DEFAULT_FAQ_HEADING,
   FAQ: DEFAULT_FAQ,
   OPTION_FUNCTIONS: DEFAULT_FUNCTIONS.map((name) => ({ name })),
   OPTION_LOCATIONS: DEFAULT_LOCATIONS.map((name) => ({ name })),
