@@ -36,8 +36,8 @@ export const DEFAULT_HEADER = {
 export const DEFAULT_FOOTER = {
   description: 'Tempat bertemunya karya, budaya, produk lokal, dan talenta yang ingin ikut membangun pengalaman ritel Indonesia.',
   exploreTitle: 'Jelajahi', contactTitle: 'Kontak',
-  company: 'PT Sarinah', address: 'Jl. M.H. Thamrin No. 11, Jakarta Pusat', phone: '(021) 3192 3008', email: 'div.sekretariat@sarinah.co.id',
-  copyright: 'PT Sarinah', tagline: 'Portal Karier & Talent Pool',
+  company: 'PT Sarinah (Persero)', address: 'Jl. M.H. Thamrin No. 11, Jakarta Pusat', phone: '(021) 3192 3008', email: 'div.sekretariat@sarinah.co.id',
+  copyright: 'PT Sarinah (Persero)', tagline: 'Portal Karier',
 };
 export const DEFAULT_LOGIN = {
   title: 'Bergabung dengan Talent Pool Sarinah',

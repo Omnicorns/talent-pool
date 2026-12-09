@@ -221,6 +221,9 @@ app-choice-field, app-tag-select { display: grid; gap: 8px; }
 .site-footer { background: #1f1b18; color: #d9d4cf; margin-top: 0; }
 .site-footer .container { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; padding-top: 56px; padding-bottom: 40px; }
 .site-footer img { height: 30px; width: auto; filter: brightness(0) invert(1); margin-bottom: 16px; }
+.site-footer .footer-logos { display: inline-flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.site-footer .footer-logos img { height: 34px; margin-bottom: 0; }
+.footer-logo-divider { width: 1px; height: 30px; background: rgba(255, 255, 255, .25); }
 .site-footer p { font-size: 14px; max-width: 360px; color: #b8b1aa; }
 .site-footer h2 { font-size: 14px; color: #fff; margin-bottom: 12px; }
 .site-footer nav, .site-footer address { display: grid; gap: 8px; font-style: normal; font-size: 14px; }

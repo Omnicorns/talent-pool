@@ -14,7 +14,8 @@ export const EN_PUBLIC: Record<string, string> = {
   'Jelajahi': 'Explore',
   'Kontak': 'Contact',
   'Tautan': 'Links',
-  'Portal Karier & Talent Pool': 'Careers Portal & Talent Pool',
+  'Portal Karier & Talent Pool': 'Career Portal',
+  'Portal Karier': 'Career Portal',
 
   // Landing
   'Pertanyaan yang sering diajukan': 'Frequently asked questions',
