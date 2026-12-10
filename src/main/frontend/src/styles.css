@@ -1377,6 +1377,9 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 
 /* Supergrafik Sarinah di hero dan halaman login. */
 .hero-supergraphic .hero-motif { display: none; }
+/* Supergrafik gelap di sisi teks hero (desktop): memudar ke arah teks supaya tetap terbaca. */
+.hero > app-supergraphic.hero-pattern { position: absolute; inset: 0 auto 0 0; width: 50%; z-index: 0; -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .55) 45%, rgba(0, 0, 0, .25) 100%); mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .55) 45%, rgba(0, 0, 0, .25) 100%); }
+@media (max-width: 900px) { .hero > app-supergraphic.hero-pattern { display: none; } }
 .career-cta > app-supergraphic.career-cta-bg { position: absolute; inset: 0; z-index: -2; }
 .career-cta.is-supergraphic::after { background: radial-gradient(ellipse 60% 85% at 50% 50%, rgba(20, 16, 14, .9) 0%, rgba(20, 16, 14, .78) 55%, rgba(20, 16, 14, .5) 100%); }
 .auth-aside > app-supergraphic { position: absolute; inset: 0; z-index: 0; }

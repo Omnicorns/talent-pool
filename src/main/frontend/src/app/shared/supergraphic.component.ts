@@ -9,6 +9,14 @@ const PALETTE: Array<[string, string]> = [
   ['#f4e8dc', '#1f1b18'],
   ['#c8102e', '#1f1b18'],
 ];
+/** Versi gelap untuk latar di belakang teks: kontras rendah agar teks tetap terbaca. */
+const DARK_PALETTE: Array<[string, string]> = [
+  ['#1f1b18', '#3a2e2a'],
+  ['#241e1b', '#4b1a22'],
+  ['#1c1816', '#332a26'],
+  ['#2a2320', '#1f1b18'],
+  ['#1f1b18', '#5a1c26'],
+];
 const MOTIFS = Array.from({ length: 15 }, (_, i) => `assets/images/supergraphic/motif-${String(i + 1).padStart(2, '0')}.png`);
 const CELLS = 96;
 
@@ -41,6 +49,8 @@ interface Cell { bg: string; fg: string; mask: string | null; }
 export class SupergraphicComponent implements OnChanges {
   /** Variasi susunan (mis. 1 untuk hero, 2 untuk login) agar tiap halaman tidak sama persis. */
   @Input() seed = 1;
+  /** brand = warna penuh (merah, krem, hitam); dark = gelap berkontras rendah untuk latar teks. */
+  @Input() tone: 'brand' | 'dark' = 'brand';
   cells: Cell[] = [];
 
   constructor() { this.build(); }
@@ -51,14 +61,15 @@ export class SupergraphicComponent implements OnChanges {
     let state = (this.seed * 9301 + 49297) % 233280 || 1;
     const rand = () => (state = (state * 9301 + 49297) % 233280) / 233280;
     const out: Cell[] = [];
+    const palette = this.tone === 'dark' ? DARK_PALETTE : PALETTE;
     let lastMotif = -1, lastColor = -1;
     for (let i = 0; i < CELLS; i++) {
-      let color = Math.floor(rand() * PALETTE.length);
-      if (color === lastColor) color = (color + 1 + Math.floor(rand() * (PALETTE.length - 1))) % PALETTE.length;
+      let color = Math.floor(rand() * palette.length);
+      if (color === lastColor) color = (color + 1 + Math.floor(rand() * (palette.length - 1))) % palette.length;
       let motif = Math.floor(rand() * MOTIFS.length);
       if (motif === lastMotif) motif = (motif + 1) % MOTIFS.length;
       const plain = rand() < 0.14; // beberapa petak polos sebagai ruang napas
-      const [bg, fg] = PALETTE[color];
+      const [bg, fg] = palette[color];
       out.push({ bg, fg, mask: plain ? null : `url("${MOTIFS[motif]}")` });
       lastMotif = motif; lastColor = color;
     }
