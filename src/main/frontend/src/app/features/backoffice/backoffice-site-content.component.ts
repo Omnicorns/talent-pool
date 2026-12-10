@@ -45,7 +45,7 @@ const SCHEMAS: Record<string, Schema> = {
       { value: 'supergraphic', label: 'Supergrafik Sarinah (motif berwarna brand)' },
       { value: 'photo', label: 'Foto (diunggah di menu Banner: Hero dan Gambar halaman login)' },
     ] },
-  ], hint: 'Mengatur gambar di sisi kanan hero landing page dan sisi kiri halaman login/daftar. Latar "Siap memulai karier" tetap memakai foto hero.' },
+  ], hint: 'Mengatur gambar di sisi kanan hero landing page dan sisi kiri halaman login/daftar. Latar "Siap memulai karier" ikut pilihan ini (supergrafik, atau foto hero pertama).' },
   VALUES_STYLE: { kind: 'object', fields: [
     { name: 'display', label: 'Tampilan kartu', type: 'choice', max: 10, noEn: true, choices: [
       { value: 'icon', label: 'Dengan ikon' },

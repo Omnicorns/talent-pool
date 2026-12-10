@@ -74,8 +74,12 @@ import { SupergraphicComponent } from '../../shared/supergraphic.component';
               </div>
             </div>
           </section>
-          <section class="career-cta" aria-labelledby="career-cta-title">
-            <img class="career-cta-bg" [src]="site.heroImages[0]" alt="" loading="lazy">
+          <section class="career-cta" [class.is-supergraphic]="site.visual.mode === 'supergraphic'" aria-labelledby="career-cta-title">
+            @if (site.visual.mode === 'supergraphic') {
+              <app-supergraphic class="career-cta-bg" [seed]="11"></app-supergraphic>
+            } @else {
+              <img class="career-cta-bg" [src]="site.heroImages[0]" alt="" loading="lazy">
+            }
             <div class="container career-cta-inner">
               <h2 id="career-cta-title">{{ site.cta.title }}</h2>
               <p>{{ site.cta.text }}</p>
