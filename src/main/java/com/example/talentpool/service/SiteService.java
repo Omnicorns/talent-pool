@@ -25,6 +25,7 @@ public class SiteService {
     private static final Map<String, String[]> CONTENT_KEYS = new LinkedHashMap<>();
     static {
         CONTENT_KEYS.put("HERO", new String[]{"Hero (judul utama)", "Beranda"});
+        CONTENT_KEYS.put("VISUAL", new String[]{"Visual hero & login (supergrafik/foto)", "Beranda"});
         CONTENT_KEYS.put("VALUES", new String[]{"Alasan bergabung", "Beranda"});
         CONTENT_KEYS.put("VALUES_STYLE", new String[]{"Alasan bergabung - tampilan (ikon/gambar)", "Beranda"});
         CONTENT_KEYS.put("LIFE_HEADING", new String[]{"Life at Sarinah - judul", "Life at Sarinah"});

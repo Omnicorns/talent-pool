@@ -10,13 +10,18 @@ import { checkPassword, generatePassword } from '../../shared/password-policy';
 import { IconComponent } from '../../shared/icon.component';
 import { highlightRequired } from '../../shared/required-fields';
 
+import { SupergraphicComponent } from '../../shared/supergraphic.component';
 @Component({
     selector: 'app-candidate-auth',
-    imports: [FormsModule, RouterLink, IconComponent, PasswordMeterComponent],
+    imports: [FormsModule, RouterLink, IconComponent, PasswordMeterComponent, SupergraphicComponent],
     template: `
     <main class="auth">
-      <section class="auth-aside">
-        <img class="bg" [src]="b.loginImage" alt="">
+      <section class="auth-aside" [class.is-supergraphic]="b.visual.mode === 'supergraphic'">
+        @if (b.visual.mode === 'supergraphic') {
+          <app-supergraphic [seed]="7"></app-supergraphic>
+        } @else {
+          <img class="bg" [src]="b.loginImage" alt="">
+        }
         <a routerLink="/" aria-label="Beranda Sarinah Karier"><img class="logo" [src]="b.brandLogo" alt="Sarinah"></a>
         <div>
           <h1>{{ b.login.title }}</h1>

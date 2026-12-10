@@ -40,6 +40,12 @@ const SCHEMAS: Record<string, Schema> = {
     { name: 'tagline', label: 'Tagline (opsional)', type: 'text', max: 200, optional: true },
     { name: 'lead', label: 'Deskripsi', type: 'textarea', max: 300 },
   ], hint: 'Judul dan deskripsi di atas carousel Life at Sarinah. Kolom opsional yang dikosongkan tidak ditampilkan.' },
+  VISUAL: { kind: 'object', fields: [
+    { name: 'mode', label: 'Visual hero & halaman login', type: 'choice', max: 20, noEn: true, choices: [
+      { value: 'supergraphic', label: 'Supergrafik Sarinah (motif berwarna brand)' },
+      { value: 'photo', label: 'Foto (diunggah di menu Banner: Hero dan Gambar halaman login)' },
+    ] },
+  ], hint: 'Mengatur gambar di sisi kanan hero landing page dan sisi kiri halaman login/daftar. Latar "Siap memulai karier" tetap memakai foto hero.' },
   VALUES_STYLE: { kind: 'object', fields: [
     { name: 'display', label: 'Tampilan kartu', type: 'choice', max: 10, noEn: true, choices: [
       { value: 'icon', label: 'Dengan ikon' },

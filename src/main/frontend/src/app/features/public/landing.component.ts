@@ -9,16 +9,17 @@ import { LifeCarouselComponent } from './life-carousel.component';
 import { LIFE_SLIDE_SECONDS } from './life-at-sarinah.config';
 import { LandingData, SiteContentService } from '../../core/service/api/site-content.service';
 
+import { SupergraphicComponent } from '../../shared/supergraphic.component';
 @Component({
     selector: 'app-landing',
-    imports: [RouterLink, CareerHeaderComponent, CareerFooterComponent, IconComponent, LifeCarouselComponent],
+    imports: [RouterLink, CareerHeaderComponent, CareerFooterComponent, IconComponent, LifeCarouselComponent, SupergraphicComponent],
     template: `
     <div class="site">
       <app-career-header active="home"></app-career-header>
     
       @if (site) {
         <main>
-          <section class="hero" aria-labelledby="hero-title">
+          <section class="hero" [class.hero-supergraphic]="site.visual.mode === 'supergraphic'" aria-labelledby="hero-title">
             <svg class="hero-motif" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
               <g fill="currentColor">@for (angle of petals; track angle) {
                 <path d="M50 50C36 36 36 13 50 4c14 9 14 32 0 46Z" [attr.transform]="'rotate(' + angle + ' 50 50)'"></path>
@@ -32,9 +33,13 @@ import { LandingData, SiteContentService } from '../../core/service/api/site-con
                 <a [routerLink]="talentPoolLink" class="btn btn-secondary btn-lg">{{ site.hero.secondaryCta }}</a>
               </div>
             </div>
-            <div class="hero-media">
-              <img [src]="site.heroImages[0]" width="611" height="462"
-                [alt]="heroAlt" fetchpriority="high">
+            <div class="hero-media" [class.is-supergraphic]="site.visual.mode === 'supergraphic'">
+              @if (site.visual.mode === 'supergraphic') {
+                <app-supergraphic [seed]="3"></app-supergraphic>
+              } @else {
+                <img [src]="site.heroImages[0]" width="611" height="462"
+                  [alt]="heroAlt" fetchpriority="high">
+              }
             </div>
           </section>
           <section class="values" aria-label="Alasan bergabung dengan Sarinah">
