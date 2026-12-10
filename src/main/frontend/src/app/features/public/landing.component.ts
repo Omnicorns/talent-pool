@@ -25,6 +25,9 @@ import { SupergraphicComponent } from '../../shared/supergraphic.component';
                 <path d="M50 50C36 36 36 13 50 4c14 9 14 32 0 46Z" [attr.transform]="'rotate(' + angle + ' 50 50)'"></path>
               }</g>
             </svg>
+            @if (site.visual.mode === 'supergraphic') {
+              <app-supergraphic class="hero-pattern" tone="dark" [seed]="5"></app-supergraphic>
+            }
             <div class="hero-copy">
               <h1 id="hero-title">{{ site.hero.title }}</h1>
               <p>{{ site.hero.subtitle }}</p>
