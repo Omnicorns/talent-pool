@@ -5,7 +5,7 @@ import { addTranslations } from '../../i18n/translator';
 import { API_BASE, APP_BASE } from './api-base';
 import {
   DEFAULT_CONTENT, DEFAULT_FAQ, DEFAULT_HERO, DEFAULT_HERO_IMAGE, DEFAULT_LIFE_HEADING, DEFAULT_LIFE_IMAGES,
-  DEFAULT_LIFE_PROGRAMS, DEFAULT_VALUES, DEFAULT_VALUES_STYLE, DEFAULT_CTA, DEFAULT_FAQ_HEADING, DEFAULT_HEADER, DEFAULT_FOOTER, DEFAULT_LOGIN, DEFAULT_PARTNER_LOGO, DEFAULT_BRAND_LOGO, DEFAULT_LOGIN_IMAGE,
+  DEFAULT_LIFE_PROGRAMS, DEFAULT_VALUES, DEFAULT_VALUES_STYLE, DEFAULT_VISUAL, DEFAULT_CTA, DEFAULT_FAQ_HEADING, DEFAULT_HEADER, DEFAULT_FOOTER, DEFAULT_LOGIN, DEFAULT_PARTNER_LOGO, DEFAULT_BRAND_LOGO, DEFAULT_LOGIN_IMAGE,
 } from '../../../features/public/site-defaults';
 
 export interface LandingProgram { key: string; title: string; description: string; images: string[]; }
@@ -14,6 +14,7 @@ export interface LandingData {
   heroImages: string[];
   values: typeof DEFAULT_VALUES;
   valuesStyle: typeof DEFAULT_VALUES_STYLE;
+  visual: typeof DEFAULT_VISUAL;
   /** Gambar kartu alasan bergabung, urut kartu 1, 2, … (kosong = ikon). */
   valueImages: string[];
   lifeHeading: typeof DEFAULT_LIFE_HEADING;
@@ -30,9 +31,10 @@ export interface Branding {
   partnerLogo: string;
   brandLogo: string;
   loginImage: string;
+  visual: typeof DEFAULT_VISUAL;
 }
 export const DEFAULT_BRANDING: Branding = {
-  header: DEFAULT_HEADER, footer: DEFAULT_FOOTER, login: DEFAULT_LOGIN,
+  header: DEFAULT_HEADER, footer: DEFAULT_FOOTER, login: DEFAULT_LOGIN, visual: DEFAULT_VISUAL,
   partnerLogo: DEFAULT_PARTNER_LOGO, brandLogo: DEFAULT_BRAND_LOGO, loginImage: DEFAULT_LOGIN_IMAGE,
 };
 
@@ -116,7 +118,7 @@ export class SiteContentService {
           return found ? APP_BASE + found.imageUrl : fallback;
         };
         return {
-          header: object('HEADER', DEFAULT_HEADER), footer: normalizeFooter(object('FOOTER', DEFAULT_FOOTER)), login: loginText(contents),
+          header: object('HEADER', DEFAULT_HEADER), footer: normalizeFooter(object('FOOTER', DEFAULT_FOOTER)), login: loginText(contents), visual: object('VISUAL', DEFAULT_VISUAL),
           partnerLogo: image('LOGO_PARTNER', DEFAULT_PARTNER_LOGO), brandLogo: image('LOGO_BRAND', DEFAULT_BRAND_LOGO), loginImage: image('LOGIN_IMAGE', DEFAULT_LOGIN_IMAGE),
         } as Branding;
       }),
@@ -145,6 +147,7 @@ export class SiteContentService {
       heroImages: heroImages.length ? heroImages : [DEFAULT_HERO_IMAGE],
       values: list('VALUES', DEFAULT_VALUES),
       valuesStyle: object('VALUES_STYLE', DEFAULT_VALUES_STYLE),
+      visual: object('VISUAL', DEFAULT_VISUAL),
       valueImages: list('VALUES', DEFAULT_VALUES).map((_: unknown, i: number) => {
         const image = banners.find((b) => b.category === 'VALUE' && b.groupKey === 'value-' + (i + 1));
         return image ? url(image) : '';

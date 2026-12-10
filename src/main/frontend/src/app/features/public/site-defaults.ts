@@ -18,6 +18,8 @@ export const DEFAULT_VALUES = [
 ];
 
 export const DEFAULT_LIFE_HEADING = { ...LIFE_HEADING };
+/** Visual hero & halaman login: supergrafik Sarinah (bawaan) atau foto dari menu Banner. */
+export const DEFAULT_VISUAL = { mode: 'supergraphic' as 'supergraphic' | 'photo' };
 /** Tampilan kartu "Alasan bergabung": ikon, tanpa ikon, atau gambar (diunggah di Banner kategori Kartu alasan bergabung). */
 export const DEFAULT_VALUES_STYLE = { display: 'icon' as 'icon' | 'none' | 'image' };
 export const DEFAULT_LIFE_PROGRAMS: Array<Pick<LifeProgram, 'key' | 'title' | 'description'>> =
@@ -68,6 +70,7 @@ export const DEFAULT_CONTENT: Record<string, any> = {
   LIFE_PROGRAMS: DEFAULT_LIFE_PROGRAMS,
   CTA: DEFAULT_CTA,
   VALUES_STYLE: DEFAULT_VALUES_STYLE,
+  VISUAL: DEFAULT_VISUAL,
   FAQ_HEADING: DEFAULT_FAQ_HEADING,
   FAQ: DEFAULT_FAQ,
   OPTION_FUNCTIONS: DEFAULT_FUNCTIONS.map((name) => ({ name })),

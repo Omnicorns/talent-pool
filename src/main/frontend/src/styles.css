@@ -1374,3 +1374,14 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 /* Editor Konten: pilihan radio. */
 .choice-group { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
 .choice-group legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+
+/* Supergrafik Sarinah di hero dan halaman login. */
+.hero-supergraphic .hero-motif { display: none; }
+.auth-aside > app-supergraphic { position: absolute; inset: 0; z-index: 0; }
+.hero-media.is-supergraphic::after { background: linear-gradient(90deg, var(--ink) 0%, rgba(31, 27, 24, 0) 18%); }
+.auth-aside.is-supergraphic::after { background: linear-gradient(0deg, rgba(31, 27, 24, .96) 0%, rgba(31, 27, 24, .82) 30%, rgba(31, 27, 24, 0) 60%); }
+.auth-aside.is-supergraphic .logo { filter: none; background: #fff; padding: 10px 14px; border-radius: 12px; box-sizing: content-box; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+@media (max-width: 720px) { .auth-aside.is-supergraphic::after { background: linear-gradient(0deg, rgba(31, 27, 24, .96) 0%, rgba(31, 27, 24, .78) 55%, rgba(31, 27, 24, .2) 100%); } }
+@media (max-width: 900px) {
+  .hero-media.is-supergraphic::after { background: linear-gradient(0deg, rgba(31, 27, 24, .96) 30%, rgba(31, 27, 24, .55) 70%, rgba(31, 27, 24, .35) 100%); }
+}
