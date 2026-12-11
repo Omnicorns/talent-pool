@@ -27,8 +27,8 @@ public class PublicSiteController {
     }
 
     @GetMapping("/banners/{id}/image")
-    public ResponseEntity<Resource> image(@PathVariable UUID id) {
-        return imageResponse(service.bannerImage(id, true), CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+    public ResponseEntity<Resource> image(@PathVariable UUID id, @RequestParam(required = false) Integer w) {
+        return imageResponse(service.bannerImage(id, true, w), CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
     }
 
     static ResponseEntity<Resource> imageResponse(SiteService.ImageFile file, CacheControl cache) {

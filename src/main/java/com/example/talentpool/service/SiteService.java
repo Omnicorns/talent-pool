@@ -143,9 +143,15 @@ public class SiteService {
 
     @Transactional(readOnly = true)
     public ImageFile bannerImage(UUID id, boolean onlyActive) {
+        return bannerImage(id, onlyActive, null);
+    }
+
+    /** {@code width} null = file asli; selain itu salah satu {@link FileStorageService#BANNER_WIDTHS}. */
+    @Transactional(readOnly = true)
+    public ImageFile bannerImage(UUID id, boolean onlyActive, Integer width) {
         SiteBanner banner = find(id);
         if (onlyActive && !banner.isActive()) throw new ResourceNotFoundException("Gambar tidak ditemukan");
-        return new ImageFile(storage.load(banner.getImageStoredPath()), banner.getImageOriginalName());
+        return new ImageFile(storage.loadVariant(banner.getImageStoredPath(), width), banner.getImageOriginalName());
     }
 
     // ---- Publik ----
