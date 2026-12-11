@@ -42,10 +42,64 @@ public class FileStorageService {
         return store(file, Path.of("candidates", candidateId.toString(), "profile"), IMAGE_EXTENSIONS);
     }
 
+    /** Sisi terpanjang gambar banner setelah diperkecil: tetap tajam di layar lebar/retina. */
+    static final int BANNER_MAX_SIDE = 3000;
+    private static final double BANNER_JPEG_QUALITY = 0.9;
+
     public StoredFile storeSiteBanner(MultipartFile file) {
-        if (file != null && file.getSize() > 5L * 1024 * 1024)
-            throw new BadRequestException("Ukuran gambar maksimal 5 MB");
-        return store(file, Path.of("site", "banners"), Set.of("jpg", "jpeg", "png", "webp"));
+        if (file != null && file.getSize() > 25L * 1024 * 1024)
+            throw new BadRequestException("Ukuran gambar maksimal 25 MB");
+        StoredFile stored = store(file, Path.of("site", "banners"), Set.of("jpg", "jpeg", "png", "webp"));
+        downscaleIfLarge(root.resolve(stored.storedPath()).normalize());
+        return stored;
+    }
+
+    /**
+     * Foto asli kamera (mis. 7008 × 4672, 16 MB) diperkecil di server ke sisi terpanjang
+     * {@value #BANNER_MAX_SIDE} px dengan kualitas tinggi, agar tetap HD tetapi ringan dimuat.
+     * Orientasi EXIF dipertahankan. Bila gambar tidak bisa dibaca (mis. WebP/CMYK) atau
+     * hasilnya tidak lebih kecil, file asli dibiarkan apa adanya.
+     */
+    void downscaleIfLarge(Path path) {
+        String ext = extensionOf(path.getFileName().toString());
+        if (!ext.equals("jpg") && !ext.equals("jpeg") && !ext.equals("png")) return;
+        try {
+            java.awt.Dimension size = imageSize(path);
+            if (size == null || Math.max(size.width, size.height) <= BANNER_MAX_SIDE) return;
+            String outExt = ext.equals("png") ? "png" : "jpg";
+            // Nama sementara berakhiran ekstensi format keluaran, agar Thumbnailator tidak menambah ekstensi lagi.
+            Path tmp = path.resolveSibling(path.getFileName() + ".resized." + outExt);
+            var builder = net.coobird.thumbnailator.Thumbnails.of(path.toFile())
+                    .size(BANNER_MAX_SIDE, BANNER_MAX_SIDE)
+                    .keepAspectRatio(true)
+                    .useExifOrientation(true)
+                    .outputFormat(outExt);
+            if (!ext.equals("png")) builder = builder.outputQuality(BANNER_JPEG_QUALITY);
+            builder.toFile(tmp.toFile());
+            if (Files.size(tmp) > 0 && Files.size(tmp) < Files.size(path))
+                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
+            else
+                Files.deleteIfExists(tmp);
+        } catch (Exception | OutOfMemoryError ex) {
+            for (String e : new String[]{"jpg", "png"}) {
+                try { Files.deleteIfExists(path.resolveSibling(path.getFileName() + ".resized." + e)); } catch (IOException ignored) { }
+            }
+        }
+    }
+
+    private static java.awt.Dimension imageSize(Path path) throws IOException {
+        try (var in = javax.imageio.ImageIO.createImageInputStream(path.toFile())) {
+            if (in == null) return null;
+            var readers = javax.imageio.ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) return null;
+            var reader = readers.next();
+            try {
+                reader.setInput(in);
+                return new java.awt.Dimension(reader.getWidth(0), reader.getHeight(0));
+            } finally {
+                reader.dispose();
+            }
+        }
     }
 
     public StoredFile storePortfolio(MultipartFile file, UUID candidateId) {
