@@ -19,7 +19,8 @@ export interface CarouselProgram { key: string; title: string; description: stri
         <div class="lc-stage">
           <div class="lc-main">
             @for (src of p.images; track src; let i = $index) {
-              <img [src]="src" [alt]="i === photo ? p.title : ''"
+              <img [src]="sized(src, 1600)" [attr.srcset]="srcset(src)" sizes="(max-width: 900px) 100vw, 820px"
+                [alt]="i === photo ? p.title : ''"
                 [attr.aria-hidden]="i === photo ? null : 'true'" [class.on]="i === photo" decoding="async">
             }
             @if (!p.images.length) {
@@ -38,7 +39,7 @@ export interface CarouselProgram { key: string; title: string; description: stri
                   <button type="button" [class.on]="i === photo"
                     (click)="pick(i)" [attr.aria-label]="'Tampilkan foto ' + (i + 1) + ' dari ' + p.images.length"
                     [attr.aria-current]="i === photo ? 'true' : null">
-                    <img [src]="src" alt="" loading="lazy" decoding="async">
+                    <img [src]="sized(src, 480)" alt="" loading="lazy" decoding="async">
                   </button>
                 }
               </div>
@@ -102,6 +103,20 @@ export class LifeCarouselComponent implements OnInit, OnChanges, OnDestroy {
     this.go((this.index + delta + this.programs.length) % this.programs.length);
   }
 
+  /** Gambar unggahan backoffice bisa diminta dalam beberapa lebar; aset statis dipakai apa adanya. */
+  private resizable(src: string): boolean {
+    return src.includes('/api/public/site/banners/');
+  }
+
+  sized(src: string, width: number): string {
+    return this.resizable(src) ? src + (src.includes('?') ? '&' : '?') + 'w=' + width : src;
+  }
+
+  /** Browser memilih lebar yang pas dengan layar, jadi foto tidak diperkecil kasar oleh browser. */
+  srcset(src: string): string | null {
+    return this.resizable(src) ? [960, 1600, 2400].map((w) => this.sized(src, w) + ' ' + w + 'w').join(', ') : null;
+  }
+
   pick(i: number): void {
     this.photo = i;
   }
@@ -113,7 +128,7 @@ export class LifeCarouselComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       this.index = (this.index + 1) % this.programs.length;
       this.photo = 0;
-      this.programs[this.index]?.images.slice(0, 1).forEach((src) => { new Image().src = src; });
+      this.programs[this.index]?.images.slice(0, 1).forEach((src) => { new Image().src = this.sized(src, 1600); });
     }
   }
 

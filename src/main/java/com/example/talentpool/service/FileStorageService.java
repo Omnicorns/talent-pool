@@ -142,9 +142,56 @@ public class FileStorageService {
         if (storedPath == null || storedPath.isBlank()) return;
         try {
             Path path = root.resolve(storedPath).normalize();
-            if (path.startsWith(root)) Files.deleteIfExists(path);
+            if (!path.startsWith(root)) return;
+            Files.deleteIfExists(path);
+            for (int w : BANNER_WIDTHS) Files.deleteIfExists(variantPath(path, w));
         } catch (IOException ignored) {
         }
+    }
+
+    /** Lebar varian yang boleh diminta untuk gambar landing (srcset). */
+    public static final int[] BANNER_WIDTHS = {480, 960, 1600, 2400};
+
+    /**
+     * Versi gambar selebar {@code width} px untuk ditampilkan di landing page. Browser
+     * memilih varian lewat srcset, jadi tidak perlu memperkecil foto 3000 px sendiri
+     * (yang di Chrome membuat foto tampak kasar/"burik"). Varian dibuat sekali lalu disimpan.
+     * Bila tidak bisa dibuat (mis. WebP) atau gambar aslinya sudah kecil, file asli yang dipakai.
+     */
+    public Resource loadVariant(String storedPath, Integer width) {
+        Resource original = load(storedPath);
+        if (width == null || java.util.Arrays.stream(BANNER_WIDTHS).noneMatch(w -> w == width)) return original;
+        Path source = root.resolve(storedPath).normalize();
+        String ext = extensionOf(source.getFileName().toString());
+        if (!ext.equals("jpg") && !ext.equals("jpeg") && !ext.equals("png")) return original;
+        Path variant = variantPath(source, width);
+        try {
+            if (!Files.exists(variant)) {
+                java.awt.Dimension size = imageSize(source);
+                if (size == null || size.width <= width) return original;
+                synchronized (this) {
+                    if (!Files.exists(variant)) {
+                        Files.createDirectories(variant.getParent());
+                        String outExt = ext.equals("png") ? "png" : "jpg";
+                        Path tmp = variant.resolveSibling(UUID.randomUUID() + ".tmp." + outExt);
+                        var builder = net.coobird.thumbnailator.Thumbnails.of(source.toFile())
+                                .width(width)
+                                .useExifOrientation(true)
+                                .outputFormat(outExt);
+                        if (!ext.equals("png")) builder = builder.outputQuality(0.88);
+                        builder.toFile(tmp.toFile());
+                        Files.move(tmp, variant, StandardCopyOption.REPLACE_EXISTING);
+                    }
+                }
+            }
+            return new UrlResource(variant.toUri());
+        } catch (Exception | OutOfMemoryError ex) {
+            return original;
+        }
+    }
+
+    private static Path variantPath(Path source, int width) {
+        return source.resolveSibling("_w" + width).resolve(source.getFileName());
     }
 
     private StoredFile store(MultipartFile file, Path folder, Set<String> allowedExtensions) {
