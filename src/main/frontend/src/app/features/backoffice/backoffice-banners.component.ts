@@ -123,7 +123,7 @@ import { DEFAULT_LIFE_PROGRAMS, DEFAULT_VALUES } from '../public/site-defaults';
                     <span class="opt">(kosongkan untuk tetap memakai gambar saat ini)</span>
                   }</span>
                   <input type="file" accept="image/jpeg,image/png,image/webp" (change)="pick($event)" aria-label="Pilih gambar">
-                  <small class="muted">JPG, PNG, atau WebP, maksimal 5 MB. Foto Life at Sarinah paling pas rasio 3:2, minimal 1800 × 1200 px agar tidak buram; hero rasio sekitar 4:3, minimal 1600 px lebarnya. Unggah file asli dari kamera/Drive, bukan hasil screenshot atau foto dari WhatsApp. Logo paling pas PNG transparan; bila ada beberapa logo aktif di kategori yang sama, yang urutannya terkecil dipakai.</small>
+                  <small class="muted">JPG, PNG, atau WebP, maksimal 25 MB; foto besar otomatis diperkecil ke 3000 px tanpa jadi buram. Foto Life at Sarinah paling pas rasio 3:2, minimal 1800 × 1200 px agar tidak buram; hero rasio sekitar 4:3, minimal 1600 px lebarnya. Unggah file asli dari kamera/Drive, bukan hasil screenshot atau foto dari WhatsApp. Logo paling pas PNG transparan; bila ada beberapa logo aktif di kategori yang sama, yang urutannya terkecil dipakai.</small>
                   @if (previewUrl) {
                     <img class="banner-preview" [src]="previewUrl" alt="Pratinjau gambar">
                     @if (pickedSize) {
@@ -277,8 +277,8 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
   pick(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0] || null;
     this.formError = '';
-    if (file && file.size > 5 * 1024 * 1024) {
-      this.formError = 'Ukuran gambar maksimal 5 MB.';
+    if (file && file.size > 25 * 1024 * 1024) {
+      this.formError = 'Ukuran gambar maksimal 25 MB.';
       (event.target as HTMLInputElement).value = '';
       this.file = null;
       this.setPreview(null);
