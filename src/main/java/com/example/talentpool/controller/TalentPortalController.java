@@ -44,9 +44,10 @@ public class TalentPortalController {
             @RequestPart(value = "profilePicture", required = false) MultipartFile profilePicture,
             @RequestPart(value = "portfolioFiles", required = false) List<MultipartFile> portfolioFiles,
             @RequestPart(value = "supportingKeys", required = false) List<String> supportingKeys,
-            @RequestPart(value = "supportingFiles", required = false) List<MultipartFile> supportingFiles
+            @RequestPart(value = "supportingFiles", required = false) List<MultipartFile> supportingFiles,
+            @RequestPart(value = "removedDocumentKeys", required = false) List<String> removedDocumentKeys
     ) {
-        return service.updateProfile(candidateId(jwt), request, cv, profilePicture, portfolioFiles, supportingKeys, supportingFiles);
+        return service.updateProfile(candidateId(jwt), request, cv, profilePicture, portfolioFiles, supportingKeys, supportingFiles, removedDocumentKeys);
     }
 
     @GetMapping("/profile/picture")

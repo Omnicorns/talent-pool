@@ -22,7 +22,8 @@ export class TalentPortalService {
     profilePicture?: File | null,
     cv?: File | null,
     portfolioFiles?: File[],
-    supportingUploads?: SupportingUpload[]
+    supportingUploads?: SupportingUpload[],
+    removedDocumentKeys?: string[]
   ) {
     const payload = {
       profileDetails: profile.profileDetails || null,
@@ -72,10 +73,15 @@ export class TalentPortalService {
       data.append('supportingKeys', new Blob([JSON.stringify(supportingUploads.map(item => item.key))], {type:'application/json'}));
       supportingUploads.forEach(item => data.append('supportingFiles',item.file));
     }
+    const removed = (removedDocumentKeys || []).filter((key) => !supportingUploads?.some((u) => u.key === key));
+    if (removed.length) {
+      data.append('removedDocumentKeys', new Blob([JSON.stringify(removed)], { type: 'application/json' }));
+    }
     return this.http.put<CandidateProfile>(`${API_BASE}/talent/profile`, data);
   }
 
   postalCodes(code:string) {return this.http.get<string[]>(`${API_BASE}/public/postal-codes`,{params:{code}});}
+  cv() {return this.http.get(`${API_BASE}/talent/profile/cv`,{responseType:'blob'});}
   supportingDocument(key:string) {return this.http.get(`${API_BASE}/talent/profile/documents/${encodeURIComponent(key)}`,{responseType:'blob'});}
 
   activities() {

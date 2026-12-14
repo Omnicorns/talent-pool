@@ -27,8 +27,8 @@ public class JobListing {
     private String location;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "employment_type", nullable = false, length = 30)
-    private EmploymentType employmentType = EmploymentType.FULL_TIME;
+    @Column(name = "employment_type", length = 30)
+    private EmploymentType employmentType;
 
     @Column(columnDefinition = "text")
     private String description;
@@ -39,9 +39,17 @@ public class JobListing {
     @Column(name = "application_deadline")
     private LocalDate applicationDeadline;
 
+    /** Lowongan terbuka untuk penyandang disabilitas (ditandai di halaman karier). */
+    @Column(name = "disability_friendly", nullable = false, columnDefinition = "boolean default false")
+    private boolean disabilityFriendly;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private JobListingStatus status = JobListingStatus.DRAFT;
+
+    /** Diisi saat email lowongan baru dikirim, supaya publish ulang tidak mengirim email dua kali. */
+    @Column(name = "new_job_notified_at")
+    private Instant newJobNotifiedAt;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -68,6 +76,11 @@ public class JobListing {
     public void setApplicationDeadline(LocalDate applicationDeadline) { this.applicationDeadline = applicationDeadline; }
     public JobListingStatus getStatus() { return status; }
     public void setStatus(JobListingStatus status) { this.status = status; }
+    public Instant getNewJobNotifiedAt() { return newJobNotifiedAt; }
+    public void setNewJobNotifiedAt(Instant newJobNotifiedAt) { this.newJobNotifiedAt = newJobNotifiedAt; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+
+    public boolean isDisabilityFriendly() { return disabilityFriendly; }
+    public void setDisabilityFriendly(boolean disabilityFriendly) { this.disabilityFriendly = disabilityFriendly; }
 }

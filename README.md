@@ -23,23 +23,21 @@ Backend Talent Pool untuk landing page kandidat dan back office Admin/Recruiter.
 ## Menjalankan
 
 ```bash
+cp .env.example .env   # lalu isi nilainya
 docker compose up -d
 mvn spring-boot:run
 ```
 
 API berjalan di `http://localhost:8080`.
 
-Akun demo:
-
-- Admin: `admin` / `Admin123!`
-- Recruiter: `recruiter` / `Recruiter123!`
+Kredensial admin dan recruiter tidak punya nilai bawaan. Akun pimpinan (hanya melihat halaman ringkasan) bersifat opsional: isi `VIEWER_USERNAME` dan `VIEWER_PASSWORD` (minimal 12 karakter); bila kosong, akun tidak dibuat. Set sendiri lewat environment variable `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `RECRUITER_USERNAME`, `RECRUITER_PASSWORD`, dan `TALENT_JWT_SECRET` (acak, minimal 32 karakter; contoh membuatnya: `openssl rand -base64 48`).
 
 Konfigurasi database dapat diubah dengan environment variable:
 
 ```bash
-DB_URL=jdbc:postgresql://localhost:5432/talent_pool
-DB_USERNAME=postgres
-DB_PASSWORD=secret
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/talent_pool
+SPRING_DATASOURCE_USERNAME=talent_pool
+SPRING_DATASOURCE_PASSWORD=<sama dengan POSTGRES_PASSWORD di .env>
 ```
 
 Secara default Hibernate memakai `ddl-auto=update`, sehingga tabel modul baru dibuat otomatis. Migration tambahan juga tersedia pada `V2__recruitment_modules.sql` bila Flyway akan digunakan.
@@ -224,9 +222,46 @@ POST /api/public/talents
 GET  /api/public/talents/{id}/status
 ```
 
+## Email lowongan baru ke anggota talent pool
+
+Saat sebuah lowongan **pertama kali** berstatus `PUBLISHED`, aplikasi mengirim email otomatis ke semua akun talent pool yang aktif (dan sudah verifikasi email bila `EMAIL_VERIFICATION_REQUIRED=true`).
+
+- Dikirim async setelah transaksi commit, satu email per penerima, dengan jeda `JOB_ALERTS_DELAY_MS` (default 200 ms) agar tidak melebihi batas SMTP.
+- Satu lowongan hanya diemail sekali (kolom `new_job_notified_at`). Mengedit lowongan yang sudah `PUBLISHED` atau mempublikasikan ulang tidak mengirim ulang.
+- Setiap email memuat tautan **berhenti berlangganan** (`/api/public/job-alerts/unsubscribe?token=...`) dan header `List-Unsubscribe`.
+- Syarat: `APP_MAIL_ENABLED=true` dan SMTP terkonfigurasi. Matikan fitur ini dengan `JOB_ALERTS_ENABLED=false`.
+- Kolom baru (`job_alerts_enabled`, `job_alert_token`, `new_job_notified_at`) dibuat otomatis oleh `ddl-auto=update`.
+
 ## Catatan production
 
 - Ganti HTTP Basic dengan Keycloak/OIDC atau JWT.
 - Gunakan MinIO/S3 bila aplikasi dijalankan lebih dari satu instance.
 - Tambahkan antivirus scanning untuk file upload.
 - Jangan menggunakan password demo pada environment production.
+
+## Rate limiting di Nginx
+
+Aplikasi sudah punya pembatas laju sederhana di memory (`RateLimitFilter`) yang hanya berlaku per instance dan hilang saat restart. Untuk produksi, tambahkan juga pembatasan di Nginx supaya berlaku sebelum request sampai ke aplikasi (dan tetap bekerja bila instance lebih dari satu):
+
+```nginx
+# di blok http { }
+limit_req_zone $binary_remote_addr zone=auth:10m   rate=10r/m;
+limit_req_zone $binary_remote_addr zone=upload:10m rate=5r/m;
+
+# di blok server { }
+location ~ ^/api/(talent/auth|backoffice/auth)/ {
+    limit_req zone=auth burst=10 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:8004;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+
+location = /api/public/talents {
+    limit_req zone=upload burst=5 nodelay;
+    limit_req_status 429;
+    client_max_body_size 30m;
+    proxy_pass http://127.0.0.1:8004;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+Sesuaikan path dengan konfigurasi proxy Anda. Redis hanya diperlukan bila aplikasi dijalankan di banyak instance dan limit harus dibagi di antaranya.

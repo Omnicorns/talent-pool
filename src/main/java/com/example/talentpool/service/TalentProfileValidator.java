@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.util.*;
 @Component
 public class TalentProfileValidator {
+    private static final Set<String> TRAINING_TYPES=Set.of("Workshop","Webinar","Seminar");
     private final ProfileJson json;
     private final PostalCodeService postalCodes;
     public TalentProfileValidator(ProfileJson json,PostalCodeService postalCodes) { this.json=json; this.postalCodes=postalCodes; }
@@ -21,7 +22,14 @@ public class TalentProfileValidator {
         require(Set.of("Laki-laki","Perempuan").contains(Objects.toString(d.gender(),"")) && !blank(c.getReligion()),"Jenis kelamin dan agama wajib diisi.");
         require(!blank(c.getCitizenIdAddress()) && d.postalCode()!=null && d.postalCode().matches("[0-9]{5}") && postalCodes.search(d.postalCode()).contains(d.region()),"Alamat KTP, kode pos, dan wilayah wajib diisi.");
         require(c.isSameAsCitizenIdAddress() || !blank(c.getResidentialAddress()),"Alamat domisili wajib diisi.");
+        require(c.isSameAsCitizenIdAddress() || (d.residentialPostalCode()!=null && d.residentialPostalCode().matches("[0-9]{5}")
+                && postalCodes.search(d.residentialPostalCode()).contains(d.residentialRegion())),"Kode pos dan wilayah domisili wajib diisi.");
         require(!blank(d.socialPlatform()) && !blank(d.socialUsername()),"Media sosial dan username wajib diisi.");
+        Set<String> platforms=new HashSet<>(List.of(d.socialPlatform().trim().toLowerCase()));
+        for(var account:d.socialAccounts()) {
+            require(!blank(account.platform()) && !blank(account.username()),"Media sosial tambahan harus berisi platform dan username.");
+            require(platforms.add(account.platform().trim().toLowerCase()),"Platform media sosial tidak boleh sama.");
+        }
         List<Education> education=c.getEducations().stream().filter(e -> e.getType()==EducationType.FORMAL).toList();
         require(!education.isEmpty(),"Tambahkan pendidikan terakhir.");
         Set<String> keys=new HashSet<>();
@@ -44,14 +52,55 @@ public class TalentProfileValidator {
         }
         require(c.getExpectedSalary()!=null && c.getExpectedSalary().signum()>=0 && d.expectedSalaryMax()!=null && d.expectedSalaryMax().compareTo(c.getExpectedSalary())>=0,"Isi rentang ekspektasi gaji yang valid.");
         require(!empty(c.getJobInterests()) && !empty(c.getPreferredLocations()) && !blank(c.getSource()),"Fungsi, lokasi, dan sumber informasi wajib diisi.");
-        require(d.languageSkills()!=null && !d.languageSkills().isEmpty(),"Tambahkan bahasa dan tingkat penguasaan.");
-        keys.clear();
-        for(var l:d.languageSkills()) require(!blank(l.name()) && !blank(l.proficiency()) && !blank(l.key()) && keys.add(l.key()),"Bahasa dan tingkat penguasaan wajib diisi.");
-        if(d.trainingCertifications()!=null) for(var cert:d.trainingCertifications()) {
-            require(!blank(cert.name()) && !blank(cert.issuingOrganization()) && cert.issueDate()!=null && cert.expiryDate()!=null
-                && !cert.expiryDate().isBefore(cert.issueDate()) && !blank(cert.credentialId())
-                && (blank(cert.credentialUrl()) || cert.credentialUrl().matches("https?://.+")),
-                "Data sertifikat pelatihan tidak valid.");
+        if(d.noLanguage()) require(d.languageSkills()==null || d.languageSkills().isEmpty(),"Hapus bahasa yang diisi atau batalkan pilihan tidak memiliki keahlian berbahasa.");
+        else {
+            require(d.languageSkills()!=null && !d.languageSkills().isEmpty(),"Tambahkan bahasa dan tingkat penguasaan, atau pilih tidak memiliki keahlian berbahasa.");
+            keys.clear();
+            for(var l:d.languageSkills()) {
+                require(!blank(l.name()) && !blank(l.proficiency()) && !blank(l.key()) && keys.add(l.key()),"Bahasa dan tingkat penguasaan wajib diisi.");
+                require(documents.contains("language:"+l.key()+":certificate"),"Sertifikat bahasa wajib diunggah untuk setiap bahasa. Bila tidak memiliki sertifikat, pilih tidak memiliki keahlian berbahasa.");
+            }
+        }
+        List<Education> trainings=c.getEducations().stream().filter(e -> e.getType()==EducationType.INFORMAL).toList();
+        if(d.noTraining()) require(trainings.isEmpty(),"Hapus pelatihan yang diisi atau batalkan pilihan tidak memiliki pelatihan.");
+        else {
+            require(!trainings.isEmpty(),"Tambahkan pelatihan, atau pilih tidak memiliki pelatihan.");
+            for(Education t:trainings) {
+                require(TRAINING_TYPES.contains(Objects.toString(t.getLevel(),"")) && !blank(t.getMajor()) && !blank(t.getInstitution()),"Jenis, nama pelatihan, dan penyelenggara wajib diisi.");
+                require(t.getStartYear()!=null && t.getStartYear()>=1900 && t.getStartYear()<=LocalDate.now().getYear(),"Tahun pelatihan tidak valid.");
+            }
+        }
+        List<TalentProfileDetails.TrainingCertification> certs=d.trainingCertifications()==null ? List.of() : d.trainingCertifications();
+        if(d.noCertification()) require(certs.isEmpty(),"Hapus sertifikasi yang diisi atau batalkan pilihan tidak memiliki sertifikasi.");
+        else {
+            require(!certs.isEmpty(),"Tambahkan sertifikasi, atau pilih tidak memiliki sertifikasi.");
+            Set<String> certKeys=new HashSet<>();
+            for(var cert:certs) {
+                require(!blank(cert.name()) && !blank(cert.issuingOrganization()) && !blank(cert.credentialId())
+                    && cert.issueDate()!=null && cert.expiryDate()!=null && !cert.expiryDate().isBefore(cert.issueDate())
+                    && (blank(cert.credentialUrl()) || cert.credentialUrl().matches("https?://.+")),
+                    "Lengkapi nama, penyelenggara, nomor, dan masa berlaku sertifikasi.");
+                require(!blank(cert.key()) && certKeys.add(cert.key()) && documents.contains("certification:"+cert.key()+":certificate"),"Upload sertifikat wajib diisi untuk setiap sertifikasi.");
+            }
+        }
+        Set<String> achievementKeys=new HashSet<>();
+        for(var pr:d.projects()) {
+            // Kategori boleh di luar daftar (pilihan Lainnya diketik sendiri); panjang dibatasi @Size di DTO.
+            require(!blank(pr.name()) && !blank(pr.category()),"Nama dan kategori proyek wajib diisi.");
+            require(pr.startDate()==null || pr.endDate()==null || !pr.endDate().isBefore(pr.startDate()),"Tanggal selesai proyek tidak boleh sebelum tanggal mulai.");
+            require(!blank(pr.key()) && achievementKeys.add("project:"+pr.key()),"Proyek tidak valid.");
+        }
+        for(var aw:d.awards()) {
+            require(!blank(aw.name()) && !blank(aw.category()) && TalentProfileDetails.AWARD_LEVELS.contains(Objects.toString(aw.level(),"")),"Nama, kategori, dan tingkat penghargaan wajib diisi.");
+            require(aw.achievementDate()==null || !aw.achievementDate().isAfter(LocalDate.now()),"Tanggal penghargaan tidak boleh di masa depan.");
+            require(!blank(aw.key()) && achievementKeys.add("award:"+aw.key()),"Penghargaan tidak valid.");
+        }
+        for(var org:d.organizations()) {
+            require(!blank(org.name()) && TalentProfileDetails.ORG_ROLES.contains(Objects.toString(org.role(),"")),"Peran dan nama organisasi wajib diisi.");
+            require(blank(org.level()) || TalentProfileDetails.ORG_LEVELS.contains(org.level()),"Tingkat organisasi tidak valid.");
+            require(blank(org.type()) || TalentProfileDetails.ORG_TYPES.contains(org.type()),"Jenis organisasi tidak valid.");
+            require(org.startDate()!=null && !org.startDate().isAfter(LocalDate.now()),"Tanggal mulai organisasi wajib diisi dan tidak boleh di masa depan.");
+            require(org.currentlyActive() || (org.endDate()!=null && !org.endDate().isBefore(org.startDate()) && !org.endDate().isAfter(LocalDate.now())),"Tanggal selesai organisasi wajib diisi dan tidak boleh sebelum tanggal mulai.");
         }
         require(c.isTermsAccepted(),"Syarat dan ketentuan harus disetujui.");
     }

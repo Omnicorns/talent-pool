@@ -36,10 +36,4 @@ public class PublicTalentController {
                 candidate.id(), "Profil berhasil ditambahkan ke Talent Pool", candidate.status()
         );
     }
-
-    @GetMapping("/{id}/status")
-    public Map<String, Object> status(@PathVariable UUID id) {
-        CandidateStatus status = service.publicStatus(id);
-        return Map.of("candidateId", id, "status", status);
-    }
 }

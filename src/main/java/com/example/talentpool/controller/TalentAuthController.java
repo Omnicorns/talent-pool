@@ -1,6 +1,11 @@
 package com.example.talentpool.controller;
 
 import com.example.talentpool.dto.TalentAuthResponse;
+import com.example.talentpool.dto.TalentRegisterResponse;
+import com.example.talentpool.dto.TalentResendVerificationRequest;
+import com.example.talentpool.dto.TalentVerifyEmailRequest;
+import com.example.talentpool.service.TalentEmailVerificationService;
+import com.example.talentpool.service.TalentRegistrationService;
 import com.example.talentpool.dto.TalentChangePasswordRequest;
 import com.example.talentpool.dto.TalentLoginRequest;
 import com.example.talentpool.dto.TalentMeResponse;
@@ -25,16 +30,44 @@ public class TalentAuthController {
 
     private final TalentAuthService service;
     private final TalentPasswordResetService passwordResetService;
+    private final TalentEmailVerificationService emailVerificationService;
+    private final TalentRegistrationService registrationService;
 
-    public TalentAuthController(TalentAuthService service, TalentPasswordResetService passwordResetService) {
+    public TalentAuthController(
+            TalentAuthService service,
+            TalentPasswordResetService passwordResetService,
+            TalentEmailVerificationService emailVerificationService,
+            TalentRegistrationService registrationService
+    ) {
         this.service = service;
         this.passwordResetService = passwordResetService;
+        this.emailVerificationService = emailVerificationService;
+        this.registrationService = registrationService;
     }
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public TalentAuthResponse register(@Valid @RequestBody TalentRegisterRequest request) {
-        return service.register(request);
+    public TalentRegisterResponse register(@Valid @RequestBody TalentRegisterRequest request) {
+        // Akun dan email verifikasi satu transaksi: bila email gagal terkirim, akun tidak ikut tersimpan (503).
+        var registered = registrationService.register(request);
+        if (registered.auth() != null) {
+            return new TalentRegisterResponse("Akun berhasil dibuat.", registered.email(), false, false, registered.auth());
+        }
+        return new TalentRegisterResponse(
+                "Akun dibuat. Kami mengirim link verifikasi ke " + registered.email() + ". Periksa Inbox atau folder Spam.",
+                registered.email(), true, true, null);
+    }
+
+    @PostMapping("/verify-email")
+    public Map<String, String> verifyEmail(@Valid @RequestBody TalentVerifyEmailRequest request) {
+        emailVerificationService.verify(request);
+        return Map.of("message", "Email berhasil diverifikasi. Silakan masuk.");
+    }
+
+    @PostMapping("/resend-verification")
+    public Map<String, String> resendVerification(@Valid @RequestBody TalentResendVerificationRequest request) {
+        emailVerificationService.resend(request.email());
+        return Map.of("message", "Jika email terdaftar dan belum diverifikasi, link verifikasi baru telah dikirim.");
     }
 
     @PostMapping("/login")
@@ -64,12 +97,17 @@ public class TalentAuthController {
     }
 
     @PatchMapping("/change-password")
-    public Map<String, String> changePassword(
+    public Map<String, Object> changePassword(
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody TalentChangePasswordRequest request
     ) {
-        service.changePassword(candidateId(jwt), request);
-        return Map.of("message", "Password berhasil diubah");
+        TalentAuthResponse fresh = service.changePassword(candidateId(jwt), request);
+        return Map.of(
+                "message", "Password berhasil diubah",
+                "accessToken", fresh.accessToken(),
+                "tokenType", fresh.tokenType(),
+                "expiresIn", fresh.expiresIn()
+        );
     }
 
     private UUID candidateId(Jwt jwt) {

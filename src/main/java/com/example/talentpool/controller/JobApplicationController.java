@@ -23,9 +23,25 @@ public class JobApplicationController {
 
     @GetMapping
     public PageResponse<JobApplicationResponse> list(
+            @RequestParam(required = false) com.example.talentpool.domain.HiringStage stage,
             @PageableDefault(size = 20, sort = "updatedAt") Pageable pageable
     ) {
-        return PageResponse.from(service.list(pageable));
+        return PageResponse.from(service.list(stage, pageable));
+    }
+
+    @GetMapping("/by-candidate/{candidateId}")
+    public java.util.List<JobApplicationResponse> byCandidate(@PathVariable UUID candidateId) {
+        return service.listByCandidate(candidateId);
+    }
+
+    @GetMapping("/{id}/history")
+    public java.util.List<com.example.talentpool.dto.TalentApplicationHistoryResponse> history(@PathVariable UUID id) {
+        return service.history(id);
+    }
+
+    @GetMapping("/stage-counts")
+    public java.util.Map<String, Long> stageCounts() {
+        return service.stageCounts();
     }
 
     @PatchMapping("/{id}/stage")
@@ -34,6 +50,14 @@ public class JobApplicationController {
             @Valid @RequestBody JobApplicationStageRequest request
     ) {
         return service.updateStage(id, request);
+    }
+
+    @PatchMapping("/{id}/potential")
+    public JobApplicationResponse updatePotential(
+            @PathVariable UUID id,
+            @RequestBody com.example.talentpool.dto.PotentialUpdateRequest request
+    ) {
+        return service.setPotential(id, request.potential());
     }
 
     @DeleteMapping("/{id}")

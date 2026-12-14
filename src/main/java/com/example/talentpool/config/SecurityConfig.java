@@ -1,6 +1,6 @@
 package com.example.talentpool.config;
 
-import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
+import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -63,27 +63,44 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/public/talents").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/public/talents/*/status").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/public/job-listings", "/api/public/job-listings/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/site", "/api/public/site/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/postal-codes").permitAll()
+                        // Berhenti berlangganan email lowongan (token acak di tautan email)
+                        .requestMatchers(HttpMethod.GET, "/api/public/job-alerts/unsubscribe").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/public/job-alerts/unsubscribe").permitAll()
 
                         .requestMatchers(HttpMethod.POST,
                                 "/api/talent/auth/register",
                                 "/api/talent/auth/login",
                                 "/api/talent/auth/forgot-password",
-                                "/api/talent/auth/reset-password"
+                                "/api/talent/auth/reset-password",
+                                "/api/talent/auth/verify-email",
+                                "/api/talent/auth/resend-verification"
                         ).permitAll()
 
+                        .requestMatchers(HttpMethod.POST, "/api/backoffice/auth/login").permitAll()
+
                         .requestMatchers("/api/talent/**").hasRole("TALENT")
+
+                        // Ringkasan eksekutif: satu-satunya endpoint backoffice untuk akun VIEWER.
+                        .requestMatchers(HttpMethod.GET, "/api/backoffice/executive-summary", "/api/backoffice/executive-summary/annual", "/api/backoffice/executive-summary/demographics")
+                        .hasAnyRole("ADMIN", "RECRUITER", "VIEWER")
 
                         .requestMatchers("/api/backoffice/**")
                         .hasAnyRole("ADMIN", "RECRUITER")
 
+                        // Default-deny untuk seluruh API: endpoint baru di bawah /api tidak
+                        // terbuka sampai diberi aturan eksplisit di atas.
+                        .requestMatchers("/api/**").denyAll()
+
+                        // Sisanya hanya halaman SPA dan file statis frontend (rute Angular,
+                        // font, data/*.json, dsb.) yang memang publik.
                         .anyRequest().permitAll()
                 )
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt ->
                         jwt.jwtAuthenticationConverter(talentJwtAuthenticationConverter)
                 ))
-                .httpBasic(Customizer.withDefaults())
                 .build();
     }
 
@@ -115,7 +132,19 @@ public class SecurityConfig {
                 .roles("RECRUITER")
                 .build();
 
-        return new InMemoryUserDetailsManager(admin, recruiter);
+        var manager = new InMemoryUserDetailsManager(admin, recruiter);
+        String viewerUser = properties.viewerUsername();
+        String viewerPass = properties.viewerPassword();
+        if (viewerUser != null && !viewerUser.isBlank() && viewerPass != null && !viewerPass.isBlank()) {
+            if (viewerPass.length() < 12) {
+                throw new IllegalStateException("VIEWER_PASSWORD minimal 12 karakter");
+            }
+            manager.createUser(User.withUsername(viewerUser)
+                    .password(encoder.encode(viewerPass))
+                    .roles("VIEWER")
+                    .build());
+        }
+        return manager;
     }
 
     @Bean
@@ -130,8 +159,10 @@ public class SecurityConfig {
         if (properties.allowedOrigins() != null) {
             allowedOrigins.addAll(properties.allowedOrigins());
         }
-        if (!allowedOrigins.contains("https://satudata.sarinah.com")) {
-            allowedOrigins.add("https://satudata.sarinah.com");
+        for (String origin : List.of("https://career.sarinah.com", "https://satudata.sarinah.com")) {
+            if (!allowedOrigins.contains(origin)) {
+                allowedOrigins.add(origin);
+            }
         }
 
         configuration.setAllowedOrigins(allowedOrigins);

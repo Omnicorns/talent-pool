@@ -1,14 +1,15 @@
 /** Human-readable Indonesian labels for backend enum values. */
 const LABELS: Record<string, string> = {
   // candidate status
-  AVAILABLE: 'Tersedia', SCREENED: 'Sudah disaring', POTENTIAL: 'Potensial', ARCHIVED: 'Diarsipkan',
-  REJECTED: 'Tidak lanjut', SPAM: 'Spam', BLOCKED: 'Diblokir', WITHDRAWN: 'Mengundurkan diri', HIRED: 'Diterima',
+  AVAILABLE: 'Tersedia', SCREENED: 'Sudah disaring', UNKNOWN: 'Belum ditentukan',
+  POTENTIAL: 'Potensial', ARCHIVED: 'Diarsipkan',
+  REJECTED: 'Ditolak', SPAM: 'Spam', BLOCKED: 'Diblokir', WITHDRAWN: 'Mengundurkan Diri', HIRED: 'Diterima',
   // hiring stage
-  NEW_CANDIDATE: 'Baru', SCREENING: 'Screening', INTERVIEW: 'Interview', OFFER: 'Penawaran',
+  NEW_CANDIDATE: 'Baru', SCREENING: 'Screening', ASSESSMENT: 'Assessment', INTERVIEW: 'Interview', OFFER: 'Penawaran',
   // application status
   ACTIVE: 'Diproses',
   // job listing status
-  DRAFT: 'Draf', PUBLISHED: 'Dibuka', CLOSED: 'Ditutup',
+  DRAFT: 'Private', PUBLISHED: 'Dibuka', CLOSED: 'Ditutup',
   // employment type
   FULL_TIME: 'Penuh waktu', PART_TIME: 'Paruh waktu', CONTRACT: 'Kontrak', INTERNSHIP: 'Magang', TEMPORARY: 'Sementara',
   // interview
@@ -27,15 +28,23 @@ export function tone(value: string | null | undefined): string {
   switch (value) {
     case 'AVAILABLE': case 'HIRED': case 'PUBLISHED': case 'PASSED': case 'COMPLETED': return 'positive';
     case 'POTENTIAL': case 'OFFER': case 'HOLD': case 'RESCHEDULED': case 'DRAFT': return 'warning';
-    case 'REJECTED': case 'SPAM': case 'BLOCKED': case 'FAILED': case 'CANCELLED': return 'negative';
-    case 'SCREENED': case 'SCREENING': case 'INTERVIEW': case 'SCHEDULED': case 'ACTIVE': return 'info';
+    case 'REJECTED': case 'WITHDRAWN': case 'SPAM': case 'BLOCKED': case 'FAILED': case 'CANCELLED': return 'negative';
+    case 'SCREENED': case 'SCREENING': case 'ASSESSMENT': case 'INTERVIEW': case 'SCHEDULED': case 'ACTIVE': return 'info';
     default: return 'neutral';
   }
 }
 
-const monthFmt = new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' });
-const dayFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
+let monthFmt = new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' });
+let dayFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+let timeFmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+/** Format tanggal mengikuti bahasa situs (id atau en). */
+export function setLocale(language: 'id' | 'en'): void {
+  const locale = language === 'en' ? 'en-GB' : 'id-ID';
+  monthFmt = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
+  dayFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+}
 
 function parse(value: string | null | undefined): Date | null {
   if (!value) return null;
@@ -67,4 +76,12 @@ export function experience(months: number | null | undefined): string {
 }
 
 /** Bundle of helpers exposed to templates as `fmt`. */
-export const FMT = { label, tone, monthYear, fullDate, time, rupiah, salaryRange, initials, experience };
+/** Ringkasan pengalaman terakhir: "Jan 2022 – sekarang · 2 th 3 bln". */
+export function lastExperiencePeriod(exp: { startDate?: string | null; endDate?: string | null; currentJob?: boolean; months?: number } | null | undefined): string {
+  if (!exp) return '';
+  const end = exp.currentJob ? 'sekarang' : monthYear(exp.endDate);
+  const length = experience(exp.months);
+  return `${monthYear(exp.startDate)} – ${end}${length !== '-' ? ' · ' + length : ''}`;
+}
+
+export const FMT = { label, tone, lastExperiencePeriod, monthYear, fullDate, time, rupiah, salaryRange, initials, experience };

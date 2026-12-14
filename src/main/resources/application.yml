@@ -4,6 +4,13 @@ server:
 spring:
   application:
     name: talent-pool-api
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        # Batas ukuran halaman untuk semua endpoint yang memakai Pageable.
+        # (Endpoint kandidat dan lowongan publik dibatasi lebih ketat, 100, di kodenya.)
+        max-page-size: 500
   datasource:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
@@ -21,7 +28,7 @@ spring:
     enabled: false
   servlet:
     multipart:
-      max-file-size: 10MB
+      max-file-size: 25MB
       max-request-size: 110MB
   jackson:
     default-property-inclusion: non_null
@@ -48,12 +55,23 @@ management:
 
 app:
   web:
-    base-path: ${APP_WEB_BASE_PATH:/sarinah-talent-pool}
-    public-url: ${APP_PUBLIC_URL:https://satudata.sarinah.com/sarinah-talent-pool}
+    base-path: ${APP_WEB_BASE_PATH:/}
+    public-url: ${APP_PUBLIC_URL:https://career.sarinah.com}
   mail:
     # Aktifkan dari environment deployment setelah MAIL_PASSWORD disimpan sebagai secret.
     enabled: ${APP_MAIL_ENABLED:false}
     from: ${APP_MAIL_FROM:talentpool@sarinah.co.id}
+  job-alerts:
+    # Email otomatis ke anggota talent pool saat lowongan baru dipublikasikan (perlu app.mail.enabled=true).
+    enabled: ${JOB_ALERTS_ENABLED:true}
+    batch-size: ${JOB_ALERTS_BATCH_SIZE:100}
+    # Jeda antar email (ms) agar tidak melebihi batas kirim SMTP.
+    delay-ms: ${JOB_ALERTS_DELAY_MS:200}
+  email-verification:
+    # false = akun baru langsung aktif tanpa email (mis. lingkungan lokal tanpa SMTP).
+    required: ${EMAIL_VERIFICATION_REQUIRED:true}
+    expiration-hours: ${EMAIL_VERIFICATION_EXPIRATION_HOURS:24}
+    resend-cooldown-seconds: ${EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS:60}
   password-reset:
     expiration-minutes: ${PASSWORD_RESET_EXPIRATION_MINUTES:30}
     expose-reset-url: ${PASSWORD_RESET_EXPOSE_URL:false}
@@ -64,6 +82,8 @@ app:
     admin-password: ${ADMIN_PASSWORD}
     recruiter-username: ${RECRUITER_USERNAME}
     recruiter-password: ${RECRUITER_PASSWORD}
+    viewer-username: ${VIEWER_USERNAME:}
+    viewer-password: ${VIEWER_PASSWORD:}
   jwt:
     secret: ${TALENT_JWT_SECRET}
     expiration-minutes: ${TALENT_JWT_EXPIRATION_MINUTES:480}

@@ -80,11 +80,26 @@ public class TalentPortalService {
             List<MultipartFile> portfolioFiles,
             List<String> supportingKeys, List<MultipartFile> supportingFiles
     ) {
+        return updateProfile(candidateId, request, cv, profilePicture, portfolioFiles, supportingKeys, supportingFiles, null);
+    }
+
+    /** Sama seperti di atas, ditambah daftar dokumen pendukung yang dihapus kandidat. */
+    @Transactional
+    public CandidateResponse updateProfile(
+            UUID candidateId,
+            CandidateUpsertRequest request,
+            MultipartFile cv,
+            MultipartFile profilePicture,
+            List<MultipartFile> portfolioFiles,
+            List<String> supportingKeys, List<MultipartFile> supportingFiles,
+            List<String> removedDocumentKeys
+    ) {
         CandidateResponse current = candidateService.detail(candidateId);
         if (current.email() == null || !current.email().equalsIgnoreCase(request.email())) {
             throw new BadRequestException("Email login tidak dapat diubah dari profil");
         }
         documents.validateUploads(supportingKeys,supportingFiles);
+        documents.validateRemovals(removedDocumentKeys);
         documents.validateOwners(request,supportingKeys);
         if (cv != null && ((cv.getOriginalFilename()==null || !cv.getOriginalFilename().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(pdf|doc|docx)$")) || cv.getSize()>10L*1024*1024 || cv.isEmpty()))
             throw new BadRequestException("CV wajib berupa PDF, DOC, atau DOCX maksimal 10 MB");
@@ -93,7 +108,7 @@ public class TalentPortalService {
         if (portfolioFiles != null && (portfolioFiles.size()>10 || portfolioFiles.stream().anyMatch(file -> file.getSize()>10L*1024*1024)))
             throw new BadRequestException("Maksimal 10 portofolio, masing-masing maksimal 10 MB");
         candidateService.update(candidateId, request, cv, profilePicture, portfolioFiles);
-        documents.attach(candidateId,supportingKeys,supportingFiles);
+        documents.attach(candidateId,supportingKeys,supportingFiles,removedDocumentKeys);
         boolean onboardingComplete=talentAccounts.findByCandidateId(candidateId)
                 .map(com.example.talentpool.domain.TalentAccount::isOnboardingCompleted)
                 .orElse(false);
@@ -104,7 +119,7 @@ public class TalentPortalService {
 
     @Transactional
     public Page<JobListingResponse> jobs(String q, Pageable pageable) {
-        return jobListingService.searchPublicOpen(q, pageable);
+        return jobListingService.searchPublicOpen(q, limited(pageable));
     }
 
     @Transactional
@@ -136,14 +151,22 @@ public class TalentPortalService {
         return applicationService.assign(
                 jobId,
                 candidateId,
-                new JobApplicationUpsertRequest(null, notes)
+                new JobApplicationUpsertRequest(null, notes),
+                false
         );
     }
 
     @Transactional
     public Page<JobApplicationResponse> applications(UUID candidateId, Pageable pageable) {
-        return applicationRepository.findByCandidateId(candidateId, pageable)
+        return applicationRepository.findByCandidateId(candidateId, limited(pageable))
                 .map(applicationService::toResponse);
+    }
+
+    /** Endpoint kandidat tidak boleh meminta halaman lebih dari 100 baris. */
+    private static Pageable limited(Pageable pageable) {
+        if (pageable == null || pageable.isUnpaged()) return org.springframework.data.domain.PageRequest.of(0, 100);
+        return org.springframework.data.domain.PageRequest.of(
+                pageable.getPageNumber(), Math.min(pageable.getPageSize(), 100), pageable.getSort());
     }
 
     @Transactional
@@ -155,6 +178,10 @@ public class TalentPortalService {
                 || application.getStatus() == ApplicationStatus.REJECTED
                 || application.getStatus() == ApplicationStatus.WITHDRAWN) {
             throw new BadRequestException("Lamaran dengan status " + application.getStatus() + " tidak dapat ditarik");
+        }
+
+        if (application.getStage() != com.example.talentpool.domain.HiringStage.NEW_CANDIDATE) {
+            throw new BadRequestException("Lamaran hanya dapat ditarik selama masih berstatus Dikirim");
         }
 
         application.setStatus(ApplicationStatus.WITHDRAWN);

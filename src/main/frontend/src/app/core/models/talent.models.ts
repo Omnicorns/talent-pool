@@ -11,16 +11,59 @@ export interface TalentSession {
 export interface TalentProfileDetails {
   gender: string; postalCode: string; region: string; linkedinUrl: string;
   socialPlatform: string; socialUsername: string; expectedSalaryMax: number|null;
-  noExperience: boolean; languageSkills: Array<{key:string;name:string;proficiency:string}>;
+  noExperience: boolean;
+  /** Kandidat menyatakan tidak memiliki pelatihan, sertifikasi, atau keahlian bahasa. */
+  noTraining?: boolean; noCertification?: boolean; noLanguage?: boolean;
+  languageSkills: Array<{key:string;name:string;proficiency:string;hasCertificate?:boolean}>;
   trainingCertifications: TrainingCertification[];
+  /** My Achievements (opsional). Lampiran disimpan sebagai dokumen pendukung. */
+  projects?: ProjectItem[];
+  awards?: AwardItem[];
+  /** Pengalaman organisasi (opsional). */
+  organizations?: OrganizationItem[];
+  residentialPostalCode?: string | null;
+  residentialRegion?: string | null;
+  /** Media sosial tambahan (opsional, maksimal 2); yang wajib tetap di socialPlatform/socialUsername. */
+  socialAccounts?: Array<{ platform: string; username: string }>;
 }
 export interface TrainingCertification {
+  key?: string | null;
   name: string;
   issuingOrganization: string;
   issueDate: string;
   expiryDate: string;
   credentialId: string;
   credentialUrl: string;
+}
+export interface ProjectItem {
+  key?: string | null;
+  name: string;
+  description: string;
+  category: string;
+  role: string;
+  organization: string;
+  startDate: string;
+  endDate: string;
+}
+export interface OrganizationItem {
+  key?: string | null;
+  role: string;
+  name: string;
+  level: string;
+  type: string;
+  currentlyActive: boolean;
+  startDate: string;
+  endDate: string;
+  description: string;
+}
+export interface AwardItem {
+  key?: string | null;
+  name: string;
+  description: string;
+  category: string;
+  level: string;
+  institution: string;
+  achievementDate: string;
 }
 export interface WorkDetails { employmentType:string;industry:string;skills:string[];tools:string[];resignReason:string; }
 export interface SupportingUpload {key:string;file:File;}
@@ -101,6 +144,7 @@ export interface JobListing {
   requirements?: string | null;
   applicationDeadline?: string | null;
   status?: string | null;
+  disabilityFriendly?: boolean;
 }
 
 export interface JobApplication {
@@ -111,4 +155,14 @@ export interface JobApplication {
   status?: string | null;
   appliedAt?: string | null;
   updatedAt?: string | null;
+}
+
+export interface TalentRegisterResult {
+  message: string;
+  email: string;
+  /** true bila kandidat harus membuka link di emailnya sebelum bisa masuk. */
+  verificationRequired: boolean;
+  emailSent: boolean;
+  /** Terisi hanya bila verifikasi email dimatikan di server. */
+  auth: TalentSession | null;
 }

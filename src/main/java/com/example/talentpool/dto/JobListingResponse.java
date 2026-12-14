@@ -18,6 +18,9 @@ public record JobListingResponse(
         LocalDate applicationDeadline,
         JobListingStatus status,
         long applicationCount,
+        /** Dari applicationCount: yang dimasukkan tim HC (bukan melamar sendiri). */
+        long addedByHrCount,
+        boolean disabilityFriendly,
         Instant createdAt,
         Instant updatedAt
 ) {

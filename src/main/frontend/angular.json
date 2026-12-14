@@ -19,12 +19,12 @@
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "assets": [{"glob":"**/*","input":"public","output":"/"}],
-            "styles": ["@fontsource-variable/plus-jakarta-sans/index.css", "src/styles.css"],
+            "styles": ["@fontsource/livvic/400.css", "@fontsource/livvic/400-italic.css", "@fontsource/livvic/500.css", "@fontsource/livvic/600.css", "@fontsource/livvic/700.css", "src/styles.css"],
             "scripts": []
           },
           "configurations": {
             "production": {
-              "baseHref": "/sarinah-talent-pool/",
+              "baseHref": "/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -39,7 +39,7 @@
               ]
             },
             "development": {
-              "baseHref": "/sarinah-talent-pool/",
+              "baseHref": "/",
               "optimization": false,
               "sourceMap": true,
               "namedChunks": true
@@ -51,10 +51,36 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "buildTarget": "talent-pool-ui:build:development",
-            "servePath": "/sarinah-talent-pool"
+            "servePath": "/"
           }
         }
       }
+    }
+  },
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
     }
   }
 }

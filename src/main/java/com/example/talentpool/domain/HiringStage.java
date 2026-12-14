@@ -7,6 +7,8 @@ import java.util.Locale;
 public enum HiringStage {
     NEW_CANDIDATE,
     SCREENING,
+    /** Tes / asesmen (psikotes, tes teknis, dsb.) sebelum interview. */
+    ASSESSMENT,
     INTERVIEW,
     OFFER,
     HIRED,

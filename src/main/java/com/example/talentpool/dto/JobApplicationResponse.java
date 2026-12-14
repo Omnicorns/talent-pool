@@ -16,6 +16,11 @@ public record JobApplicationResponse(
         ApplicationStatus status,
         String notes,
         Instant appliedAt,
-        Instant updatedAt
+        Instant updatedAt,
+        boolean potential,
+        boolean addedByHr,
+        CandidateListItemResponse candidate,
+        /** Kapan kandidat menarik lamaran ini (hanya untuk lamaran berstatus WITHDRAWN). */
+        Instant withdrawnAt
 ) {
 }

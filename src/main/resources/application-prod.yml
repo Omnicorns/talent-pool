@@ -21,7 +21,7 @@ spring:
 
 app:
   storage:
-    root: ${STORAGE_ROOT:/opt/peoplecounter/uploads}
+    root: ${STORAGE_ROOT:/opt/talent/uploads}
   mail:
     enabled: true
     from: ${APP_MAIL_FROM:talentpool@sarinah.co.id}
@@ -30,6 +30,8 @@ app:
     admin-password: ${ADMIN_PASSWORD}
     recruiter-username: ${RECRUITER_USERNAME}
     recruiter-password: ${RECRUITER_PASSWORD}
+    viewer-username: ${VIEWER_USERNAME:}
+    viewer-password: ${VIEWER_PASSWORD:}
   jwt:
     secret: ${TALENT_JWT_SECRET}
   cors:
