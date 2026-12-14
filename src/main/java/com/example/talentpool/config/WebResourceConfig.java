@@ -11,7 +11,7 @@ public class WebResourceConfig implements WebMvcConfigurer {
     private final String basePath;
 
     public WebResourceConfig(
-            @Value("${app.web.base-path:/sarinah-talent-pool}") String basePath
+            @Value("${app.web.base-path:/}") String basePath
     ) {
         String normalized = basePath == null ? "" : basePath.trim();
 

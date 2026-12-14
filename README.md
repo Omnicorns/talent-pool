@@ -249,14 +249,14 @@ limit_req_zone $binary_remote_addr zone=auth:10m   rate=10r/m;
 limit_req_zone $binary_remote_addr zone=upload:10m rate=5r/m;
 
 # di blok server { }
-location ~ ^/sarinah-talent-pool/api/(talent/auth|backoffice/auth)/ {
+location ~ ^/api/(talent/auth|backoffice/auth)/ {
     limit_req zone=auth burst=10 nodelay;
     limit_req_status 429;
     proxy_pass http://127.0.0.1:8004;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 }
 
-location = /sarinah-talent-pool/api/public/talents {
+location = /api/public/talents {
     limit_req zone=upload burst=5 nodelay;
     limit_req_status 429;
     client_max_body_size 30m;

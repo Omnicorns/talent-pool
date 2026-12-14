@@ -49,7 +49,7 @@ public class JobAlertService {
             @Value("${app.job-alerts.batch-size:100}") int batchSize,
             @Value("${app.job-alerts.delay-ms:200}") long delayMillis,
             @Value("${app.email-verification.required:true}") boolean verificationRequired,
-            @Value("${app.web.public-url:http://localhost:8004/sarinah-talent-pool}") String publicUrl
+            @Value("${app.web.public-url:http://localhost:8004}") String publicUrl
     ) {
         this.jobs = jobs;
         this.accounts = accounts;

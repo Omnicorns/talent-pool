@@ -45,7 +45,7 @@ public class TalentEmailVerificationService {
             @Value("${app.email-verification.required:true}") boolean required,
             @Value("${app.email-verification.expiration-hours:24}") long expirationHours,
             @Value("${app.email-verification.resend-cooldown-seconds:60}") long resendCooldownSeconds,
-            @Value("${app.web.public-url:http://localhost:8004/sarinah-talent-pool}") String publicUrl
+            @Value("${app.web.public-url:http://localhost:8004}") String publicUrl
     ) {
         this.accountRepository = accountRepository;
         this.tokenRepository = tokenRepository;
@@ -145,7 +145,7 @@ public class TalentEmailVerificationService {
     }
 
     private String trimTrailingSlash(String value) {
-        if (value == null || value.isBlank()) return "http://localhost:8004/sarinah-talent-pool";
+        if (value == null || value.isBlank()) return "http://localhost:8004";
         return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
     }
 }

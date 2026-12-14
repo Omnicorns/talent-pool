@@ -20,7 +20,7 @@ public class AppBasePathFilter extends OncePerRequestFilter {
     private final String basePath;
 
     public AppBasePathFilter(
-            @Value("${app.web.base-path:/sarinah-talent-pool}") String basePath
+            @Value("${app.web.base-path:/}") String basePath
     ) {
         String normalized = basePath == null ? "" : basePath.trim();
 

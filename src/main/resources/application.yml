@@ -55,8 +55,8 @@ management:
 
 app:
   web:
-    base-path: ${APP_WEB_BASE_PATH:/sarinah-talent-pool}
-    public-url: ${APP_PUBLIC_URL:https://satudata.sarinah.com/sarinah-talent-pool}
+    base-path: ${APP_WEB_BASE_PATH:/}
+    public-url: ${APP_PUBLIC_URL:https://career.sarinah.com}
   mail:
     # Aktifkan dari environment deployment setelah MAIL_PASSWORD disimpan sebagai secret.
     enabled: ${APP_MAIL_ENABLED:false}

@@ -1,18 +1,12 @@
 {
-  "/sarinah-talent-pool/api": {
+  "/api": {
     "target": "http://localhost:8004",
     "secure": false,
-    "changeOrigin": true,
-    "pathRewrite": {
-      "^/sarinah-talent-pool": ""
-    }
+    "changeOrigin": true
   },
-  "/sarinah-talent-pool/images": {
+  "/images": {
     "target": "http://localhost:8004",
     "secure": false,
-    "changeOrigin": true,
-    "pathRewrite": {
-      "^/sarinah-talent-pool": ""
-    }
+    "changeOrigin": true
   }
 }

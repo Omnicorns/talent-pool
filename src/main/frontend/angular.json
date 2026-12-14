@@ -24,7 +24,7 @@
           },
           "configurations": {
             "production": {
-              "baseHref": "/sarinah-talent-pool/",
+              "baseHref": "/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -39,7 +39,7 @@
               ]
             },
             "development": {
-              "baseHref": "/sarinah-talent-pool/",
+              "baseHref": "/",
               "optimization": false,
               "sourceMap": true,
               "namedChunks": true
@@ -51,7 +51,7 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "buildTarget": "talent-pool-ui:build:development",
-            "servePath": "/sarinah-talent-pool"
+            "servePath": "/"
           }
         }
       }

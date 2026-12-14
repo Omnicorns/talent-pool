@@ -47,7 +47,7 @@ public class TalentPasswordResetService {
             PasswordEncoder passwordEncoder,
             TalentPasswordResetMailService mailService,
             @Value("${app.password-reset.expiration-minutes:30}") long expirationMinutes,
-            @Value("${app.web.public-url:http://localhost:8004/sarinah-talent-pool}") String publicUrl,
+            @Value("${app.web.public-url:http://localhost:8004}") String publicUrl,
             @Value("${app.password-reset.expose-reset-url:false}") boolean exposeResetUrl
     ) {
         this.accountRepository = accountRepository;
@@ -158,7 +158,7 @@ public class TalentPasswordResetService {
 
     private String trimTrailingSlash(String value) {
         if (value == null || value.isBlank()) {
-            return "http://localhost:8004/sarinah-talent-pool";
+            return "http://localhost:8004";
         }
         return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
     }

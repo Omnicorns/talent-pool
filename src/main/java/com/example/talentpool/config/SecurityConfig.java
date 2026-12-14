@@ -159,8 +159,10 @@ public class SecurityConfig {
         if (properties.allowedOrigins() != null) {
             allowedOrigins.addAll(properties.allowedOrigins());
         }
-        if (!allowedOrigins.contains("https://satudata.sarinah.com")) {
-            allowedOrigins.add("https://satudata.sarinah.com");
+        for (String origin : List.of("https://career.sarinah.com", "https://satudata.sarinah.com")) {
+            if (!allowedOrigins.contains(origin)) {
+                allowedOrigins.add(origin);
+            }
         }
 
         configuration.setAllowedOrigins(allowedOrigins);
