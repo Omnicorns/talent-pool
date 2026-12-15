@@ -56,7 +56,8 @@ public class SecurityConfig {
                                 "/*.jpg",
                                 "/*.jpeg",
                                 "/*.svg",
-                                "/*.ico"
+                                "/*.ico",
+                                "/*.webmanifest"
                         ).permitAll()
 
                         .requestMatchers("/admin", "/admin/**", "/backoffice", "/backoffice/**").permitAll()
