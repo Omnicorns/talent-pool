@@ -16,6 +16,8 @@ public class SpaController {
             "/verify-email",
             "/onboarding",
             "/portal",
+            "/admin",
+            "/admin/**",
             "/backoffice",
             "/backoffice/**",
             "/talent",

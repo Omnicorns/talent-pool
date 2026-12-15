@@ -66,13 +66,13 @@ export class BackofficeLayoutComponent {
   isMobile = window.innerWidth <= 1024;
 
   readonly nav: Array<{ id: Section; label: string; icon: string; link: string; heading?: string }> = [
-    { id: 'dashboard', label: 'Ringkasan', icon: 'dashboard', link: '/backoffice/dashboard' },
-    { id: 'candidates', label: 'Kandidat', icon: 'users', link: '/backoffice/candidates' },
-    { id: 'jobs', label: 'Lowongan', icon: 'briefcase', link: '/backoffice/job-listings' },
-    { id: 'applications', label: 'Pipeline', icon: 'clipboard', link: '/backoffice/applications' },
-    { id: 'interviews', label: 'Interview', icon: 'calendar', link: '/backoffice/interviews' },
-    { id: 'banners', label: 'Banner', icon: 'image', link: '/backoffice/site/banners', heading: 'Landing page' },
-    { id: 'site', label: 'Konten', icon: 'content', link: '/backoffice/site/content' },
+    { id: 'dashboard', label: 'Ringkasan', icon: 'dashboard', link: '/admin/dashboard' },
+    { id: 'candidates', label: 'Kandidat', icon: 'users', link: '/admin/candidates' },
+    { id: 'jobs', label: 'Lowongan', icon: 'briefcase', link: '/admin/job-listings' },
+    { id: 'applications', label: 'Pipeline', icon: 'clipboard', link: '/admin/applications' },
+    { id: 'interviews', label: 'Interview', icon: 'calendar', link: '/admin/interviews' },
+    { id: 'banners', label: 'Banner', icon: 'image', link: '/admin/site/banners', heading: 'Landing page' },
+    { id: 'site', label: 'Konten', icon: 'content', link: '/admin/site/content' },
   ];
 
   @HostListener('window:resize')

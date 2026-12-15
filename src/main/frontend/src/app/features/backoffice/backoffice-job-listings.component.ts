@@ -318,7 +318,7 @@ const DESC_TEMPLATES = {
             @if (!reviewing) {
               <footer class="drawer-foot">
                 <button class="btn btn-secondary" (click)="closeApplicants()">Tutup</button>
-                <a class="btn btn-primary" routerLink="/backoffice/applications" (click)="closeApplicants()">Kelola tahap di Pipeline</a>
+                <a class="btn btn-primary" routerLink="/admin/applications" (click)="closeApplicants()">Kelola tahap di Pipeline</a>
               </footer>
             }
           </aside>

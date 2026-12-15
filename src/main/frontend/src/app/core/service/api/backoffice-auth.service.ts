@@ -52,12 +52,12 @@ export class BackofficeAuthService {
   }
 
   get homeUrl(): string {
-    return this.isViewer ? '/backoffice/ringkasan' : '/backoffice/dashboard';
+    return this.isViewer ? '/admin/ringkasan' : '/admin/dashboard';
   }
 
   logout(): void {
     this.clear();
-    this.router.navigateByUrl('/backoffice/login');
+    this.router.navigateByUrl('/admin/login');
   }
 
   private clear(): void {
