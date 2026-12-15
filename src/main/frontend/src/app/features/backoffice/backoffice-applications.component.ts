@@ -62,7 +62,7 @@ import { CandidateProfileSectionsComponent } from '../../shared/candidate-profil
                   <button type="button" class="btn btn-secondary btn-sm" (click)="openProfile(item)"><app-icon name="users" [size]="15"></app-icon> Lihat profil</button>
                   <button type="button" class="btn btn-ghost btn-sm" (click)="openHistory(item)" [attr.aria-label]="'Riwayat tahap ' + item.candidateName"><app-icon name="clock" [size]="15"></app-icon> Riwayat</button>
                   @if (item.stage === 'INTERVIEW') {
-                    <a routerLink="/backoffice/interviews" [queryParams]="{ candidateId: item.candidateId, jobId: item.jobListingId }" class="btn btn-secondary btn-sm">
+                    <a routerLink="/admin/interviews" [queryParams]="{ candidateId: item.candidateId, jobId: item.jobListingId }" class="btn btn-secondary btn-sm">
                       <app-icon name="calendar" [size]="15"></app-icon> Atur interview
                     </a>
                   }
@@ -93,7 +93,7 @@ import { CandidateProfileSectionsComponent } from '../../shared/candidate-profil
                 }
               </select>
               @if (item.stage === 'INTERVIEW') {
-                <a routerLink="/backoffice/interviews" [queryParams]="{ candidateId: item.candidateId, jobId: item.jobListingId }" class="btn btn-secondary btn-sm">Atur interview</a>
+                <a routerLink="/admin/interviews" [queryParams]="{ candidateId: item.candidateId, jobId: item.jobListingId }" class="btn btn-secondary btn-sm">Atur interview</a>
               }
             </div>
           </article>

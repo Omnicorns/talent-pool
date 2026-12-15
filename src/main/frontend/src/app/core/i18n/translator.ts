@@ -62,7 +62,7 @@ export function translate(text: string | null | undefined, depth = 0): string {
 }
 
 function inBackoffice(): boolean {
-  return location.pathname.includes('/backoffice');
+  return location.pathname.includes('/admin') || location.pathname.includes('/backoffice');
 }
 
 function translateTextNode(node: Node): void {
