@@ -59,7 +59,7 @@ public class SecurityConfig {
                                 "/*.ico"
                         ).permitAll()
 
-                        .requestMatchers("/backoffice", "/backoffice/**").permitAll()
+                        .requestMatchers("/admin", "/admin/**", "/backoffice", "/backoffice/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/public/talents").permitAll()
