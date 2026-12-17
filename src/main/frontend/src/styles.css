@@ -1168,8 +1168,8 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 
 /* Lowongan */
 .section.alt { background: var(--surface); }
-.pos-filters { display: grid; grid-template-columns: minmax(180px, 1.4fr) repeat(3, minmax(150px, 1fr)) auto auto; gap: 12px; margin-bottom: 24px; align-items: center; }
-.pos-disability { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; cursor: pointer; }
+.pos-filters { display: grid; grid-template-columns: minmax(240px, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; align-items: center; }
+.pos-disability { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.25; padding-top: 8px; padding-bottom: 8px; cursor: pointer; }
 .pos-disability:has(input:checked) { border-color: #1d5fa8; background: #eef5fc; color: #154a85; }
 .pos-disability input { width: 16px; height: 16px; accent-color: #1d5fa8; }
 .tag-disability { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #eef5fc; color: #154a85 !important; font-size: 12.5px; font-weight: 600; width: fit-content; }

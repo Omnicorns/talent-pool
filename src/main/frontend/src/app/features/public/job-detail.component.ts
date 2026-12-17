@@ -34,7 +34,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
                     <span><app-icon name="calendar" [size]="16"></app-icon>Lamar sebelum {{ fmt.fullDate(job.applicationDeadline) }}</span>
                   }
                   @if (job.disabilityFriendly) {
-                    <span class="tag-disability"><app-icon name="accessible" [size]="16"></app-icon>Terbuka untuk penyandang disabilitas</span>
+                    <span class="tag-disability"><app-icon name="accessible" [size]="16"></app-icon>Terbuka bagi Penyandang Disabilitas</span>
                   }
                 </div>
               </div>

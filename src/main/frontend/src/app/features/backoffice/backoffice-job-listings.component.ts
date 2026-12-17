@@ -70,7 +70,7 @@ const DESC_TEMPLATES = {
               <h2><button type="button" class="job-title-link" (click)="openApplicants(job)">{{ job.title }}</button></h2>
               <p class="dept">{{ job.department || 'Sarinah' }}@if (job.location) { · {{ job.location }}}</p>
               @if (job.disabilityFriendly) {
-                <span class="tag-disability"><app-icon name="accessible" [size]="14"></app-icon> Ramah disabilitas</span>
+                <span class="tag-disability"><app-icon name="accessible" [size]="14"></app-icon> Terbuka bagi Penyandang Disabilitas</span>
               }
             </div>
             <dl class="job-meta">
@@ -158,8 +158,8 @@ const DESC_TEMPLATES = {
                   <label class="field">Batas lamaran<input type="date" [(ngModel)]="form.applicationDeadline"></label>
                   <label class="check disability-check">
                     <input type="checkbox" [(ngModel)]="form.disabilityFriendly">
-                    <span><strong><app-icon name="accessible" [size]="16"></app-icon> Terbuka untuk penyandang disabilitas</strong>
-                      <small>Lowongan ditandai "Ramah disabilitas" di halaman karier dan bisa dicari lewat filter.</small></span>
+                    <span><strong><app-icon name="accessible" [size]="16"></app-icon> Terbuka bagi Penyandang Disabilitas</strong>
+                      <small>Centang apabila lowongan ini terbuka bagi pelamar penyandang disabilitas.</small></span>
                   </label>
                   <label class="field">Status
                     <select [(ngModel)]="form.status">
