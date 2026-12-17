@@ -56,7 +56,7 @@ import { FMT } from '../../shared/labels';
           </select>
           <label class="pos-disability">
             <input type="checkbox" [(ngModel)]="disabilityOnly" name="disabilityOnly">
-            <app-icon name="accessible" [size]="16"></app-icon> Ramah disabilitas
+            <app-icon name="accessible" [size]="16"></app-icon> Terbuka bagi Penyandang Disabilitas
           </label>
           <button type="button" class="btn btn-secondary pos-reset" [disabled]="!filtering" (click)="resetFilters()">Reset</button>
         </form>
@@ -81,7 +81,7 @@ import { FMT } from '../../shared/labels';
                   <span><app-icon name="briefcase" [size]="15"></app-icon>{{ fmt.label(job.employmentType) }}</span>
                 }
                 @if (job.disabilityFriendly) {
-                  <span class="tag-disability"><app-icon name="accessible" [size]="15"></app-icon>Ramah disabilitas</span>
+                  <span class="tag-disability"><app-icon name="accessible" [size]="15"></app-icon>Terbuka bagi Penyandang Disabilitas</span>
                 }
               </div>
               <div class="pos-foot">
