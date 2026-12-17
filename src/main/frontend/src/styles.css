@@ -1394,3 +1394,14 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 @media (max-width: 900px) {
   .hero-media.is-supergraphic::after { background: linear-gradient(0deg, rgba(31, 27, 24, .96) 30%, rgba(31, 27, 24, .55) 70%, rgba(31, 27, 24, .35) 100%); }
 }
+
+/* Pilihan ikon (Konten › Values) */
+.icon-picker { border: 0; padding: 0; margin: 0; min-width: 0; }
+.icon-picker legend { font-weight: 600; font-size: 13px; margin-bottom: 8px; padding: 0; }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.icon-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); cursor: pointer; font-size: 12px; font-weight: 500; color: var(--muted); text-align: center; }
+.icon-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.icon-opt app-icon { color: #c8102e; }
+.icon-opt:hover { border-color: #e9b3bb; }
+.icon-opt.on { border-color: #c8102e; background: #fdf0f1; color: var(--ink); box-shadow: 0 0 0 2px rgba(200, 16, 46, .15); }
+.icon-opt:has(input:focus-visible) { outline: 2px solid #c8102e; outline-offset: 2px; }

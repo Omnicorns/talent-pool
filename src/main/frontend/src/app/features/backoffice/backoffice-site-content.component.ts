@@ -20,6 +20,8 @@ const ICON_CHOICES = [
   { value: 'users', label: 'Tim' }, { value: 'sprout', label: 'Tumbuh' }, { value: 'building', label: 'Gedung' },
   { value: 'shield', label: 'Perisai' }, { value: 'heart', label: 'Hati' }, { value: 'award', label: 'Penghargaan' },
   { value: 'globe', label: 'Dunia' }, { value: 'grad', label: 'Pendidikan' },
+  { value: 'sparkles', label: 'Inspirasi' }, { value: 'lightbulb', label: 'Ide' }, { value: 'target', label: 'Dampak' },
+  { value: 'rocket', label: 'Kemajuan' }, { value: 'trending', label: 'Pertumbuhan' }, { value: 'handshake', label: 'Kolaborasi' },
 ];
 
 const SCHEMAS: Record<string, Schema> = {
@@ -236,13 +238,18 @@ const SCHEMAS: Record<string, Schema> = {
                 }
               </fieldset>
             } @else if (f.type === 'icon') {
-              <label class="field span-2">{{ f.label }}
-                <select [(ngModel)]="item[f.name]" [name]="prefix + f.name">
-                  @for (ic of icons; track ic) {
-                    <option [value]="ic.value">{{ ic.label }}</option>
+              <fieldset class="field span-2 icon-picker">
+                <legend>{{ f.label }}</legend>
+                <div class="icon-grid">
+                  @for (ic of icons; track ic.value) {
+                    <label class="icon-opt" [class.on]="item[f.name] === ic.value" [title]="ic.label">
+                      <input type="radio" [name]="prefix + f.name" [value]="ic.value" [(ngModel)]="item[f.name]">
+                      <app-icon [name]="ic.value" [size]="22" [stroke]="1.7"></app-icon>
+                      <span>{{ ic.label }}</span>
+                    </label>
                   }
-                </select>
-              </label>
+                </div>
+              </fieldset>
             } @else {
               <div class="field span-2 bilingual">
                 <span class="bi-label">{{ f.label }}</span>
