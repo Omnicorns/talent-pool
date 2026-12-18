@@ -1427,3 +1427,7 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
   .lc-side h3 { font-size: 22px; }
   .lc-side .lc-thumbs { flex-shrink: 0; }
 }
+
+/* Konten: penghitung karakter per kolom */
+.char-count { display: block; margin-top: 4px; text-align: right; font-size: 12px; font-weight: 500; color: var(--muted); }
+.char-count.full { color: var(--red); font-weight: 600; }
