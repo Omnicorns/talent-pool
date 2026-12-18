@@ -100,7 +100,7 @@ import { FMT } from '../../shared/labels';
     <aside class="invite" aria-label="Gabung Talent Pool">
       <div>
         <h3>Belum menemukan posisi yang sesuai?</h3>
-        <p>Simpan profil Anda di Talent Pool agar tim rekrutmen dapat mempertimbangkan Anda untuk peluang berikutnya.</p>
+        <p>Lengkapi profil Anda dan bergabunglah dalam Talent Pool Sarinah. Buka kesempatan untuk terhubung dengan peluang karier di masa mendatang.</p>
       </div>
       <a class="btn btn-primary" [routerLink]="talentPoolLink">{{ talentPoolLabel }}</a>
     </aside>
