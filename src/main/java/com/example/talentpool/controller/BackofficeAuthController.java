@@ -77,7 +77,7 @@ public class BackofficeAuthController {
                 .filter(a -> a.startsWith("ROLE_"))
                 .map(a -> a.substring(5))
                 .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Akun tidak memiliki peran"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Akun ini belum memiliki akses ke back office. Hubungi administrator."));
 
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()

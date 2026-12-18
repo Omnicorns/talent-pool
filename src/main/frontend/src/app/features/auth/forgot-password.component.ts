@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { TalentAuthService } from '../../core/service/api/talent-auth.service';
 import { Branding, DEFAULT_BRANDING, SiteContentService } from '../../core/service/api/site-content.service';
 import { IconComponent } from '../../shared/icon.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-forgot-password',
@@ -77,7 +78,7 @@ export class ForgotPasswordComponent {
       },
       error: (err) => {
         this.loading = false;
-        this.error = err?.error?.message || 'Email reset gagal dikirim. Coba lagi nanti atau hubungi administrator.';
+        this.error = apiErrorMessage(err, 'Email reset gagal dikirim. Coba lagi nanti atau hubungi administrator.');
       },
     });
   }

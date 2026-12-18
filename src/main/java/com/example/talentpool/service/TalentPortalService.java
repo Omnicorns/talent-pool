@@ -125,7 +125,7 @@ public class TalentPortalService {
     @Transactional
     public JobListingResponse job(UUID id) {
         JobListing job = jobListingRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan"));
         ensureJobOpen(job);
         return jobListingService.detail(id);
     }
@@ -141,7 +141,7 @@ public class TalentPortalService {
         }
 
         JobListing job = jobListingRepository.findById(jobId)
-                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan: " + jobId));
+                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan"));
         ensureJobOpen(job);
 
         if (applicationRepository.findByCandidateIdAndJobListingId(candidateId, jobId).isPresent()) {
@@ -177,7 +177,7 @@ public class TalentPortalService {
         if (application.getStatus() == ApplicationStatus.HIRED
                 || application.getStatus() == ApplicationStatus.REJECTED
                 || application.getStatus() == ApplicationStatus.WITHDRAWN) {
-            throw new BadRequestException("Lamaran dengan status " + application.getStatus() + " tidak dapat ditarik");
+            throw new BadRequestException("Lamaran ini sudah diproses sehingga tidak dapat ditarik");
         }
 
         if (application.getStage() != com.example.talentpool.domain.HiringStage.NEW_CANDIDATE) {

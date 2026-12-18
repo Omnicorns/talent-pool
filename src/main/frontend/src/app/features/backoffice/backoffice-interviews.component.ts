@@ -11,6 +11,7 @@ import { PaginationComponent } from '../../shared/pagination.component';
 import { ColumnFilterComponent } from '../../shared/column-filter.component';
 import { TableFilters } from '../../shared/table-filters';
 import { PickItem, SearchPickComponent } from '../../shared/search-pick.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-backoffice-interviews',
@@ -397,7 +398,7 @@ export class BackofficeInterviewsComponent implements OnInit {
       },
       error: (error) => {
         this.saving = false;
-        this.error = error?.error?.message || 'Jadwal belum tersimpan. Periksa isian lalu coba lagi.';
+        this.error = apiErrorMessage(error, 'Jadwal belum tersimpan. Periksa isian lalu coba lagi.');
       },
     });
   }
@@ -407,7 +408,7 @@ export class BackofficeInterviewsComponent implements OnInit {
 
     this.api.deleteInterview(item.id).subscribe({
       next: () => this.load(),
-      error: (error) => window.alert(error?.error?.message || 'Jadwal belum terhapus. Coba lagi.'),
+      error: (error) => window.alert(apiErrorMessage(error, 'Jadwal belum terhapus. Coba lagi.')),
     });
   }
 

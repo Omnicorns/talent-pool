@@ -9,6 +9,7 @@ import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-previ
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { FMT } from '../../shared/labels';
 import { IconComponent } from '../../shared/icon.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-job-application-review',
@@ -175,7 +176,7 @@ export class JobApplicationReviewComponent implements OnInit, OnDestroy {
 
     this.portal.job(id).subscribe({
       next: (job) => this.job = job,
-      error: (error) => this.error = error?.error?.message || 'Lowongan tidak tersedia.',
+      error: (error) => this.error = apiErrorMessage(error, 'Lowongan tidak tersedia.'),
     });
 
     this.portal.profile().subscribe({
@@ -212,7 +213,7 @@ export class JobApplicationReviewComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.submitting = false;
-        this.error = error?.error?.message || 'Lamaran belum terkirim. Periksa koneksi Anda, lalu coba lagi.';
+        this.error = apiErrorMessage(error, 'Lamaran belum terkirim. Periksa koneksi Anda, lalu coba lagi.');
       },
     });
   }

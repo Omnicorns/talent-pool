@@ -29,7 +29,7 @@ public class CandidateViewService {
     @Transactional
     public void record(UUID candidateId, CandidateViewType type, String viewerUsername) {
         Candidate candidate = candidateRepository.findById(candidateId)
-                .orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan: " + candidateId));
+                .orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan"));
 
         CandidateViewEvent event = new CandidateViewEvent();
         event.setCandidate(candidate);

@@ -170,7 +170,7 @@ public class PublicJobListingController {
     @GetMapping("/{id}")
     public Map<String, Object> getPublicJobListing(@PathVariable UUID id) {
         Object job = jobListingRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan"));
 
         Map<String, Object> item = toPublicResponse(job);
 

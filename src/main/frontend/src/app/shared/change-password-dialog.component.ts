@@ -4,6 +4,7 @@ import { TalentAuthService } from '../core/service/api/talent-auth.service';
 import { IconComponent } from './icon.component';
 import { PasswordMeterComponent } from './password-meter.component';
 import { checkPassword, generatePassword } from './password-policy';
+import { apiErrorMessage } from '../core/util/api-error';
 
 /** Ubah password dari Profil saya, dengan pilihan kirim tautan atur ulang bila lupa password saat ini. */
 @Component({
@@ -130,7 +131,7 @@ export class ChangePasswordDialogComponent {
       next: () => { this.saving = false; this.done = true; },
       error: (err) => {
         this.saving = false;
-        this.error = err?.error?.message || 'Password belum berhasil diubah. Coba lagi.';
+        this.error = apiErrorMessage(err, 'Password belum berhasil diubah. Coba lagi.');
       },
     });
   }
@@ -143,7 +144,7 @@ export class ChangePasswordDialogComponent {
       next: () => { this.sendingReset = false; this.resetSent = true; },
       error: (err) => {
         this.sendingReset = false;
-        this.error = err?.error?.message || 'Tautan atur ulang belum terkirim. Coba lagi.';
+        this.error = apiErrorMessage(err, 'Tautan atur ulang belum terkirim. Coba lagi.');
       },
     });
   }

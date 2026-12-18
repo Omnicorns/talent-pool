@@ -42,7 +42,7 @@ public class RecruitmentSettingsService {
         try {
             ZoneId.of(timezone.trim());
         } catch (DateTimeException ex) {
-            throw new BadRequestException("Timezone tidak valid: " + timezone);
+            throw new BadRequestException("Zona waktu tidak valid");
         }
     }
 

@@ -92,7 +92,7 @@ public class InterviewService {
         interview.setStatus(request.status());
         InterviewResult result = request.result() == null ? interview.getResult() : request.result();
         if (request.status() == InterviewStatus.COMPLETED && result == InterviewResult.PENDING) {
-            throw new BadRequestException("Interview COMPLETED harus memiliki result selain PENDING");
+            throw new BadRequestException("Interview yang sudah selesai wajib diisi hasilnya");
         }
         if (request.status() == InterviewStatus.CANCELLED) result = InterviewResult.PENDING;
         interview.setResult(result);
@@ -141,18 +141,18 @@ public class InterviewService {
 
     private void apply(Interview interview, InterviewRequest request) {
         Candidate candidate = candidateRepository.findById(request.candidateId())
-                .orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan: " + request.candidateId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan"));
         JobListing job = request.jobListingId() == null ? null : jobListingRepository.findById(request.jobListingId())
-                .orElseThrow(() -> new ResourceNotFoundException("Job listing tidak ditemukan: " + request.jobListingId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan"));
         if (job != null && job.getStatus() == JobListingStatus.CLOSED) {
-            throw new BadRequestException("Interview tidak dapat dijadwalkan untuk lowongan CLOSED");
+            throw new BadRequestException("Interview tidak dapat dijadwalkan untuk lowongan yang sudah ditutup");
         }
         if (request.scheduledAt().isBefore(Instant.now().minusSeconds(300))) {
             throw new BadRequestException("Jadwal interview tidak boleh berada di masa lalu");
         }
         if ((request.mode() == InterviewMode.ONLINE || request.mode() == InterviewMode.ONSITE)
                 && (request.locationOrLink() == null || request.locationOrLink().isBlank())) {
-            throw new BadRequestException("Lokasi atau link wajib diisi untuk interview ONLINE/ONSITE");
+            throw new BadRequestException("Isi lokasi (tatap muka) atau link meeting (online) untuk interview ini");
         }
 
         int defaultDuration = settingRepository.findById(RecruitmentSetting.SINGLETON_ID)
@@ -206,7 +206,7 @@ public class InterviewService {
 
     private Interview getEntity(UUID id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Interview tidak ditemukan: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Jadwal interview tidak ditemukan"));
     }
 
     private String trimToNull(String value) {
