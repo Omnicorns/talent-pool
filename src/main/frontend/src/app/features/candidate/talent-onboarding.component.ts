@@ -53,8 +53,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
       this.details={gender:'',postalCode:'',region:'',linkedinUrl:'',socialPlatform:'',socialUsername:'',expectedSalaryMax:null,noExperience:false,noTraining:false,noCertification:false,noLanguage:false,languageSkills:[],trainingCertifications:[],projects:[],awards:[],organizations:[],residentialPostalCode:'',residentialRegion:'',socialAccounts:[],...profile.profileDetails};this.details.socialAccounts ||= [];this.details.languageSkills ||= [];this.details.trainingCertifications ||= [];this.profile.profileDetails=this.details;
       if(['Talent Portal','Website'].includes(this.profile.source||'')) this.profile.source='';
       this.formalEducations.forEach(edu=>edu.clientKey ||= crypto.randomUUID());this.profile.workExperiences.forEach(exp=>this.workDetails(exp));
-      if(!this.formalEducations.length)this.addEducation();if(!this.details.noExperience && !this.profile.workExperiences.length)this.addExperience();if(!this.details.noLanguage && !this.details.languageSkills.length)this.addLanguage();
-      this.details.trainingCertifications.forEach(c=>c.key ||= crypto.randomUUID());if(!this.details.noTraining && !this.trainings.length)this.addTraining();if(!this.details.noCertification && !this.details.trainingCertifications.length)this.addTrainingCertification();
+      this.ensureDefaultRows();
       if(this.details.postalCode)this.loadPostalRegions(this.details.postalCode,false);
       const links=this.profile.portfolios.filter(p=>p.type==='LINK' && p.url).map(p=>({title:p.title||'Portfolio',url:p.url||''}));if(links.length)this.portfolioLinks=links;
       this.restoreDraft();
@@ -71,7 +70,10 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
       this.details={...this.details,...data.details};
       this.portfolioLinks=data.portfolioLinks?.length?data.portfolioLinks:this.portfolioLinks;
       this.step=Math.min(7,Math.max(1,data.step||1));
+      this.profile.educations ||= [];this.profile.workExperiences ||= [];this.details.languageSkills ||= [];this.details.trainingCertifications ||= [];this.profile.profileDetails=this.details;
       this.formalEducations.forEach(edu=>edu.clientKey ||= crypto.randomUUID());
+      // Draf lama bisa berisi daftar kosong; pastikan formulir pendidikan dll. tetap muncul.
+      this.ensureDefaultRows();
       if(this.details.postalCode)this.loadPostalRegions(this.details.postalCode,false);
       this.draftRestored=true;
       this.draft.loadFiles().then(files=>{if(!files)return;
@@ -84,6 +86,15 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
     }
     this.lastSig=this.snapshot();this.draftReady=true;
     this.autosaveTimer=setInterval(()=>this.persistDraft(false),1500);
+  }
+  /** Minimal satu baris pendidikan formal, pengalaman, bahasa, pelatihan, sertifikasi (kecuali kandidat memilih "tidak ada"). */
+  private ensureDefaultRows():void{
+    if(!this.formalEducations.length)this.addEducation();
+    if(!this.details.noExperience && !this.profile.workExperiences.length)this.addExperience();
+    if(!this.details.noLanguage && !this.details.languageSkills.length)this.addLanguage();
+    this.details.trainingCertifications.forEach(c=>c.key ||= crypto.randomUUID());
+    if(!this.details.noTraining && !this.trainings.length)this.addTraining();
+    if(!this.details.noCertification && !this.details.trainingCertifications.length)this.addTrainingCertification();
   }
   private snapshot():string{return JSON.stringify({profile:this.profile,details:this.details,step:this.step,portfolioLinks:this.portfolioLinks});}
   private persistDraft(force:boolean):void{
