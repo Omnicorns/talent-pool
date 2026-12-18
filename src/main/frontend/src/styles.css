@@ -1405,3 +1405,13 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .icon-opt:hover { border-color: #e9b3bb; }
 .icon-opt.on { border-color: #c8102e; background: #fdf0f1; color: var(--ink); box-shadow: 0 0 0 2px rgba(200, 16, 46, .15); }
 .icon-opt:has(input:focus-visible) { outline: 2px solid #c8102e; outline-offset: 2px; }
+
+/* Life at Sarinah: deskripsi panjang otomatis dipadatkan supaya tidak terpotong */
+.lc-desc { overflow-wrap: break-word; }
+.lc-side.lc-long-title h3 { font-size: 21px; line-height: 1.2; }
+.lc-side.lc-dense .lc-desc { font-size: 13.5px; line-height: 1.5; }
+.lc-side.lc-denser .lc-desc { font-size: 12.5px; line-height: 1.45; }
+@media (min-width: 901px) {
+  .lc-stage { grid-template-columns: minmax(0, 1fr) 360px; }
+  .lc-side.lc-dense .lc-desc, .lc-side.lc-denser .lc-desc { -webkit-line-clamp: 14; }
+}

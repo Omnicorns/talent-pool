@@ -29,7 +29,9 @@ export interface CarouselProgram { key: string; title: string; description: stri
             <button type="button" class="lc-arrow prev" (click)="step(-1)" aria-label="Program sebelumnya"><app-icon name="chevron-left" [size]="26"></app-icon></button>
             <button type="button" class="lc-arrow next" (click)="step(1)" aria-label="Program berikutnya"><app-icon name="chevron-right" [size]="26"></app-icon></button>
           </div>
-          <aside class="lc-side" aria-live="polite">
+          <aside class="lc-side" aria-live="polite"
+            [class.lc-dense]="(p.description || '').length > 240" [class.lc-denser]="(p.description || '').length > 380"
+            [class.lc-long-title]="(p.title || '').length > 34">
             <p class="lc-count">Program {{ index + 1 }} dari {{ programs.length }}</p>
             <h3>{{ p.title }}</h3>
             <p class="lc-desc">{{ p.description }}</p>
