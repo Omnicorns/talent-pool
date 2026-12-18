@@ -72,7 +72,7 @@ export const EN_PUBLIC: Record<string, string> = {
   'Belum ada lowongan yang dibuka': 'No open positions yet',
   'Gabung ke Talent Pool agar kami bisa menghubungi Anda saat ada posisi yang sesuai.': 'Join the Talent Pool so we can reach out when a suitable position opens.',
   'Belum menemukan posisi yang sesuai?': 'Haven’t found a suitable position?',
-  'Simpan profil Anda di Talent Pool agar tim rekrutmen dapat mempertimbangkan Anda untuk peluang berikutnya.': 'Save your profile in the Talent Pool so the recruitment team can consider you for future opportunities.',
+  'Lengkapi profil Anda dan bergabunglah dalam Talent Pool Sarinah. Buka kesempatan untuk terhubung dengan peluang karier di masa mendatang.': 'Join Sarinah’s Talent Pool by completing your profile and stay connected with us for potential career opportunities in the future.',
   'Tanpa batas': 'No deadline',
   'Lengkapi profil': 'Complete your profile',
   'Lihat profil saya': 'View my profile',
