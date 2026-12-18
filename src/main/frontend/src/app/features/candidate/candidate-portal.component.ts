@@ -29,6 +29,7 @@ import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-previ
 import { clearRequired, highlightRequired } from '../../shared/required-fields';
 import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
 import { apiErrorMessage } from '../../core/util/api-error';
+import { uid } from '../../shared/uid';
 
 type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
 
@@ -1104,7 +1105,7 @@ export class CandidatePortalComponent implements OnInit {
 
   get languageSkills() { return this.ensureDetails().languageSkills ||= []; }
 
-  addLanguage(): void { this.languageSkills.push({ key: crypto.randomUUID(), name: '', proficiency: '' }); }
+  addLanguage(): void { this.languageSkills.push({ key: uid(), name: '', proficiency: '' }); }
 
   removeLanguage(index: number): void {
     const [language] = this.languageSkills.splice(index, 1);
@@ -1252,9 +1253,9 @@ export class CandidatePortalComponent implements OnInit {
     if (section === 'certification') {
       const list = this.ensureDetails().trainingCertifications ||= [];
       this.editCert = index == null
-        ? { key: crypto.randomUUID(), name: '', issuingOrganization: '', issueDate: '', expiryDate: '', credentialId: '', credentialUrl: '' }
+        ? { key: uid(), name: '', issuingOrganization: '', issueDate: '', expiryDate: '', credentialId: '', credentialUrl: '' }
         : structuredClone(list[index]);
-      if (!this.editCert.key) this.editCert.key = crypto.randomUUID();
+      if (!this.editCert.key) this.editCert.key = uid();
     }
     if (section === 'experience') {
       this.editExperience = index == null
@@ -1265,9 +1266,9 @@ export class CandidatePortalComponent implements OnInit {
     if (section === 'education' || section === 'training') {
       const type = section === 'education' ? 'FORMAL' : 'INFORMAL';
       this.editEducation = index == null
-        ? { type, clientKey: crypto.randomUUID(), institution: '', level: '', major: '', startYear: null, endYear: null, description: '', ipk: null }
+        ? { type, clientKey: uid(), institution: '', level: '', major: '', startYear: null, endYear: null, description: '', ipk: null }
         : structuredClone(this.profile.educations[index]);
-      if (this.editEducation && !this.editEducation.clientKey) this.editEducation.clientKey = crypto.randomUUID();
+      if (this.editEducation && !this.editEducation.clientKey) this.editEducation.clientKey = uid();
     }
     this.drawerOpen = true;
   }

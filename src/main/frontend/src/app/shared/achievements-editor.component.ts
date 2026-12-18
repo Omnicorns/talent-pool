@@ -7,6 +7,7 @@ import { AwardItem, ProjectItem, TalentProfileDetails } from '../core/models/tal
 import { IconComponent } from './icon.component';
 import { TALENT_OPTIONS } from './talent-options';
 import { WordLimitDirective, wordCount } from './word-limit.directive';
+import { uid } from './uid';
 
 const MAX_ITEMS = 20;
 
@@ -143,8 +144,8 @@ export class AchievementsEditorComponent {
   get projects(): ProjectItem[] { return this.details.projects ||= []; }
   get awards(): AwardItem[] { return this.details.awards ||= []; }
 
-  addProject(): void { this.projects.push({ key: crypto.randomUUID(), name: '', description: '', category: '', role: '', organization: '', startDate: '', endDate: '' }); }
-  addAward(): void { this.awards.push({ key: crypto.randomUUID(), name: '', description: '', category: '', level: '', institution: '', achievementDate: '' }); }
+  addProject(): void { this.projects.push({ key: uid(), name: '', description: '', category: '', role: '', organization: '', startDate: '', endDate: '' }); }
+  addAward(): void { this.awards.push({ key: uid(), name: '', description: '', category: '', level: '', institution: '', achievementDate: '' }); }
   removeProject(i: number): void { const [p] = this.projects.splice(i, 1); if (p?.key) this.dropDocs.emit(`project:${p.key}:`); }
   removeAward(i: number): void { const [a] = this.awards.splice(i, 1); if (a?.key) this.dropDocs.emit(`award:${a.key}:`); }
 }
