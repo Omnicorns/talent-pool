@@ -8,7 +8,8 @@ import java.math.BigDecimal;
 import java.util.*;
 @Component
 public class TalentProfileValidator {
-    private static final Set<String> TRAINING_TYPES=Set.of("Workshop","Webinar","Seminar");
+    /** Harus sama dengan pilihan "Jenis" pelatihan di formulir (talent-onboarding / portal kandidat). */
+    private static final Set<String> TRAINING_TYPES=Set.of("Training","Workshop","Webinar","Seminar");
     private final ProfileJson json;
     private final PostalCodeService postalCodes;
     public TalentProfileValidator(ProfileJson json,PostalCodeService postalCodes) { this.json=json; this.postalCodes=postalCodes; }
