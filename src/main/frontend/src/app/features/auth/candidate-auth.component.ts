@@ -11,6 +11,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { highlightRequired } from '../../shared/required-fields';
 
 import { SupergraphicComponent } from '../../shared/supergraphic.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 @Component({
     selector: 'app-candidate-auth',
     imports: [FormsModule, RouterLink, IconComponent, PasswordMeterComponent, SupergraphicComponent],
@@ -313,10 +314,10 @@ export class CandidateAuthComponent implements OnDestroy {
         this.loading = false;
         if (error?.status === 403 && error?.error?.code === 'EMAIL_NOT_VERIFIED') {
           this.unverifiedEmail = this.email.trim().toLowerCase();
-          this.error = error.error.message || 'Email Anda belum diverifikasi.';
+          this.error = apiErrorMessage(error, 'Email Anda belum diverifikasi.');
           return;
         }
-        this.error = error?.error?.message || 'Email atau password tidak sesuai.';
+        this.error = apiErrorMessage(error, 'Email atau password tidak sesuai.');
       },
     });
   }
@@ -402,7 +403,7 @@ export class CandidateAuthComponent implements OnDestroy {
         this.router.navigateByUrl(this.returnUrl);
       },
       error: (error) => {
-        this.error = error?.error?.message || 'Akun belum berhasil dibuat. Periksa data Anda, lalu coba lagi.';
+        this.error = apiErrorMessage(error, 'Akun belum berhasil dibuat. Periksa data Anda, lalu coba lagi.');
         this.loading = false;
         this.termsModalOpen = false;
         this.termsConfirmed = false;
@@ -423,7 +424,7 @@ export class CandidateAuthComponent implements OnDestroy {
       },
       error: (error) => {
         this.resending = false;
-        this.error = error?.error?.message || 'Email verifikasi belum bisa dikirim. Coba lagi beberapa saat lagi.';
+        this.error = apiErrorMessage(error, 'Email verifikasi belum bisa dikirim. Coba lagi beberapa saat lagi.');
       },
     });
   }

@@ -7,6 +7,7 @@ import { TalentAuthService } from '../../core/service/api/talent-auth.service';
 import { JobListing } from '../../core/models/talent.models';
 import { IconComponent } from '../../shared/icon.component';
 import { FMT } from '../../shared/labels';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-open-positions',
@@ -174,7 +175,7 @@ export class OpenPositionsComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        this.error = error?.error?.message || 'Periksa koneksi internet Anda, lalu coba lagi.';
+        this.error = apiErrorMessage(error, 'Periksa koneksi internet Anda, lalu coba lagi.');
         this.loading = false;
       },
     });

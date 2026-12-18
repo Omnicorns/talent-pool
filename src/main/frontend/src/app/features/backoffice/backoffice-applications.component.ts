@@ -12,6 +12,7 @@ import { ColumnFilterComponent } from '../../shared/column-filter.component';
 import { TableFilters } from '../../shared/table-filters';
 import { BackofficeOverlayDirective } from '../../shared/backoffice-overlay.directive';
 import { CandidateProfileSectionsComponent } from '../../shared/candidate-profile-sections.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-backoffice-applications',
@@ -390,7 +391,7 @@ export class BackofficeApplicationsComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.moving = false;
-        this.moveError = error?.error?.message || 'Kandidat belum berhasil dimasukkan ke lowongan. Coba lagi.';
+        this.moveError = apiErrorMessage(error, 'Kandidat belum berhasil dimasukkan ke lowongan. Coba lagi.');
       },
     });
   }

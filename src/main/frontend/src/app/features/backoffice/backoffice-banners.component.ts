@@ -6,6 +6,7 @@ import { BackofficeOverlayDirective } from '../../shared/backoffice-overlay.dire
 import { IconComponent } from '../../shared/icon.component';
 import { BackofficeApiService } from '../../core/service/api/backoffice-api.service';
 import { DEFAULT_LIFE_PROGRAMS, DEFAULT_VALUES } from '../public/site-defaults';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-backoffice-banners',
@@ -324,7 +325,7 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
     this.saving = true;
     this.api.saveSiteBanner(this.editing?.id || null, data).subscribe({
       next: () => { this.saving = false; this.formOpen = false; this.load(); },
-      error: (err) => { this.saving = false; this.formError = err?.error?.message || 'Gambar belum tersimpan. Coba lagi.'; },
+      error: (err) => { this.saving = false; this.formError = apiErrorMessage(err, 'Gambar belum tersimpan. Coba lagi.'); },
     });
   }
 
@@ -333,7 +334,7 @@ export class BackofficeBannersComponent implements OnInit, OnDestroy {
     this.deleting = true;
     this.api.deleteSiteBanner(this.deleteTarget.id).subscribe({
       next: () => { this.deleting = false; this.deleteTarget = null; this.load(); },
-      error: (err) => { this.deleting = false; this.deleteError = err?.error?.message || 'Gambar belum bisa dihapus.'; },
+      error: (err) => { this.deleting = false; this.deleteError = apiErrorMessage(err, 'Gambar belum bisa dihapus.'); },
     });
   }
 }

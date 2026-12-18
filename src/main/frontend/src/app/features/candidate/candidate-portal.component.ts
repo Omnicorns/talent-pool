@@ -28,6 +28,7 @@ import { DocFileComponent } from '../../shared/doc-file.component';
 import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-preview-dialog.component';
 import { clearRequired, highlightRequired } from '../../shared/required-fields';
 import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
 
@@ -917,7 +918,7 @@ export class CandidatePortalComponent implements OnInit {
       },
       error: (error) => {
         this.withdrawing = false;
-        this.withdrawError = error?.error?.message || 'Lamaran tidak dapat ditarik.';
+        this.withdrawError = apiErrorMessage(error, 'Lamaran tidak dapat ditarik.');
       },
     });
   }
@@ -1404,7 +1405,7 @@ export class CandidatePortalComponent implements OnInit {
       },
       error: (error) => {
         this.saving = false;
-        this.drawerError = error?.error?.message || 'Perubahan belum tersimpan. Periksa data Anda, lalu coba lagi.';
+        this.drawerError = apiErrorMessage(error, 'Perubahan belum tersimpan. Periksa data Anda, lalu coba lagi.');
       },
     });
   }

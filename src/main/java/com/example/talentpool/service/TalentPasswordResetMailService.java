@@ -32,7 +32,7 @@ public class TalentPasswordResetMailService {
 
     public boolean sendResetLink(String email, String fullName, String resetUrl, long expirationMinutes) {
         if (!enabled) {
-            throw new MailDeliveryException("Pengiriman email reset password sedang dinonaktifkan.");
+            throw new MailDeliveryException("Layanan email sedang tidak tersedia. Silakan coba lagi nanti atau hubungi tim rekrutmen Sarinah.");
         }
 
         SimpleMailMessage message = new SimpleMailMessage();
@@ -55,9 +55,9 @@ public class TalentPasswordResetMailService {
         try {
             mailSender.send(message);
         } catch (MailException ex) {
-            log.error("Gagal mengirim email reset password melalui SMTP", ex);
+            log.error("Gagal mengirim email reset password ke {} melalui SMTP", email, ex);
             throw new MailDeliveryException(
-                    "Email reset password gagal dikirim. Periksa konfigurasi SMTP lalu coba lagi.", ex
+                    "Email atur ulang kata sandi belum bisa dikirim saat ini. Silakan coba lagi beberapa saat lagi.", ex
             );
         }
         return true;
@@ -65,7 +65,7 @@ public class TalentPasswordResetMailService {
 
     public void sendVerificationLink(String email, String fullName, String verifyUrl, long expirationHours) {
         if (!enabled) {
-            throw new MailDeliveryException("Pengiriman email verifikasi sedang dinonaktifkan.");
+            throw new MailDeliveryException("Layanan email sedang tidak tersedia. Silakan coba lagi nanti atau hubungi tim rekrutmen Sarinah.");
         }
 
         SimpleMailMessage message = new SimpleMailMessage();
@@ -87,9 +87,9 @@ public class TalentPasswordResetMailService {
         try {
             mailSender.send(message);
         } catch (MailException ex) {
-            log.error("Gagal mengirim email verifikasi melalui SMTP", ex);
+            log.error("Gagal mengirim email verifikasi ke {} melalui SMTP", email, ex);
             throw new MailDeliveryException(
-                    "Email verifikasi gagal dikirim. Periksa konfigurasi SMTP lalu coba lagi.", ex
+                    "Email verifikasi belum bisa dikirim saat ini. Silakan coba lagi beberapa saat lagi.", ex
             );
         }
     }

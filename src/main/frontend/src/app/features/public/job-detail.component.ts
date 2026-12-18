@@ -9,6 +9,7 @@ import { TalentAuthService } from '../../core/service/api/talent-auth.service';
 import { JobListing } from '../../core/models/talent.models';
 import { FMT } from '../../shared/labels';
 import { RichTextComponent } from '../../shared/rich-text.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-job-detail',
@@ -100,7 +101,7 @@ export class JobDetailComponent implements OnInit {
 
     this.jobs.detail(id).subscribe({
       next: (job) => this.job = job,
-      error: (error) => this.error = error?.error?.message || 'Lowongan ini sudah tidak tersedia.',
+      error: (error) => this.error = apiErrorMessage(error, 'Lowongan ini sudah tidak tersedia.'),
     });
   }
 

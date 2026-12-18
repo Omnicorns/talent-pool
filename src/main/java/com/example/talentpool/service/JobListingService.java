@@ -100,14 +100,14 @@ public class JobListingService {
     public void delete(UUID id) {
         JobListing job = getEntity(id);
         if (applicationRepository.existsByJobListingId(id) || interviewRepository.existsByJobListingId(id)) {
-            throw new BadRequestException("Lowongan sudah memiliki kandidat atau jadwal interview. Ubah status menjadi CLOSED, jangan dihapus.");
+            throw new BadRequestException("Lowongan sudah memiliki kandidat atau jadwal interview. Tutup lowongan (ubah status menjadi Ditutup), jangan dihapus.");
         }
         repository.delete(job);
     }
 
     public JobListing getEntity(UUID id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Job listing tidak ditemukan: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan"));
     }
 
     private void apply(JobListing job, JobListingRequest request) {
@@ -123,7 +123,7 @@ public class JobListingService {
         if (job.getStatus() == JobListingStatus.PUBLISHED
                 && job.getApplicationDeadline() != null
                 && job.getApplicationDeadline().isBefore(LocalDate.now())) {
-            throw new BadRequestException("Batas lamaran tidak boleh sudah lewat untuk lowongan PUBLISHED");
+            throw new BadRequestException("Batas lamaran tidak boleh sudah lewat untuk lowongan yang dipublikasikan");
         }
     }
 

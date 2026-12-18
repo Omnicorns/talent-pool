@@ -201,7 +201,7 @@ public class FileStorageService {
         String originalName = StringUtils.cleanPath(file.getOriginalFilename() == null ? "file" : file.getOriginalFilename());
         String extension = extensionOf(originalName);
         if (!allowedExtensions.contains(extension)) {
-            throw new BadRequestException("Format file tidak didukung: " + extension);
+            throw new BadRequestException("Format file ." + extension + " tidak didukung");
         }
         if (originalName.contains("..")) {
             throw new BadRequestException("Nama file tidak valid");

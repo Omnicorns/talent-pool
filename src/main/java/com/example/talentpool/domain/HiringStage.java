@@ -26,7 +26,7 @@ public enum HiringStage {
         try {
             return valueOf(normalized);
         } catch (IllegalArgumentException ex) {
-            throw new BadRequestException("Tahapan rekrutmen tidak valid: " + value);
+            throw new BadRequestException("Tahapan rekrutmen tidak valid");
         }
     }
 }
