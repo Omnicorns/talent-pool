@@ -23,6 +23,7 @@ import { ImageCropDialogComponent } from '../../shared/image-crop-dialog.compone
 import { DocFileComponent } from '../../shared/doc-file.component';
 import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-preview-dialog.component';
 import { clearFieldErrors, clearRequired, highlightRequired, showFieldError } from '../../shared/required-fields';
+import { apiErrorMessage } from '../../core/util/api-error';
 @Component({
     selector: 'app-talent-onboarding', imports: [FormsModule, RouterLink, ChoiceFieldComponent, TagSelectComponent, IconComponent, SearchSelectComponent, WordLimitDirective, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ImageCropDialogComponent, DocFileComponent, FilePreviewDialogComponent], templateUrl: './talent-onboarding.component.html'
 })
@@ -249,7 +250,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
     this.portal.saveProfile(this.profile,this.profilePicture,this.cvFile,this.portfolioFiles,this.supportingUploads,this.removedDocKeys).subscribe({next:profile=>{
       this.removedDocKeys=[];this.cvRemoved=false;this.draftReady=false;this.draft.clear();this.profile=profile;this.details=profile.profileDetails!;this.supportingUploads=[];this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];
       if(this.auth.session?.onboardingCompleted){this.router.navigateByUrl(this.returnUrl);return;}
-      this.auth.completeOnboarding().subscribe({next:()=>this.router.navigateByUrl(this.returnUrl),error:err=>{this.saving=false;this.error=err?.error?.message||'Status onboarding gagal diperbarui. Data tersimpan; silakan coba lagi.';}});
-    },error:err=>{this.saving=false;this.error=(navigator.onLine===false||err?.status===0)?'Koneksi terputus. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.':(err?.error?.message||'Profil gagal disimpan. Data tetap tersimpan di perangkat ini; coba lagi.');}});
+      this.auth.completeOnboarding().subscribe({next:()=>this.router.navigateByUrl(this.returnUrl),error:err=>{this.saving=false;this.error=apiErrorMessage(err, 'Status onboarding gagal diperbarui. Data tersimpan; silakan coba lagi.');}});
+    },error:err=>{this.saving=false;this.error=(navigator.onLine===false||err?.status===0)?'Koneksi terputus. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.':(apiErrorMessage(err, 'Profil gagal disimpan. Data tetap tersimpan di perangkat ini; coba lagi.'));}});
   }
 }

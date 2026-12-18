@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TalentAuthService } from '../../core/service/api/talent-auth.service';
 import { Branding, DEFAULT_BRANDING, SiteContentService } from '../../core/service/api/site-content.service';
 import { IconComponent } from '../../shared/icon.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-verify-email',
@@ -54,7 +55,7 @@ export class VerifyEmailComponent implements OnInit {
     }
     this.auth.verifyEmail(token).subscribe({
       next: () => this.state = 'success',
-      error: (error) => this.fail(error?.error?.message || 'Link verifikasi tidak valid atau sudah kedaluwarsa.'),
+      error: (error) => this.fail(apiErrorMessage(error, 'Link verifikasi tidak valid atau sudah kedaluwarsa.')),
     });
   }
 

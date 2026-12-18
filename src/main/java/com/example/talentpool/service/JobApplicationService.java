@@ -49,11 +49,11 @@ public class JobApplicationService {
     @Transactional
     public JobApplicationResponse assign(UUID jobListingId, UUID candidateId, JobApplicationUpsertRequest request, boolean addedByHr) {
         Candidate candidate = candidateRepository.findById(candidateId)
-                .orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan: " + candidateId));
+                .orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan"));
         JobListing job = jobListingRepository.findById(jobListingId)
-                .orElseThrow(() -> new ResourceNotFoundException("Job listing tidak ditemukan: " + jobListingId));
+                .orElseThrow(() -> new ResourceNotFoundException("Lowongan tidak ditemukan"));
         if (job.getStatus() == JobListingStatus.CLOSED) {
-            throw new BadRequestException("Kandidat tidak dapat dimasukkan ke lowongan yang sudah CLOSED");
+            throw new BadRequestException("Kandidat tidak dapat dimasukkan ke lowongan yang sudah ditutup");
         }
 
         JobApplication application = repository.findByCandidateIdAndJobListingId(candidateId, jobListingId)
@@ -168,7 +168,7 @@ public class JobApplicationService {
     @Transactional
     public Page<JobApplicationResponse> listByJob(UUID jobListingId, Pageable pageable) {
         if (!jobListingRepository.existsById(jobListingId)) {
-            throw new ResourceNotFoundException("Job listing tidak ditemukan: " + jobListingId);
+            throw new ResourceNotFoundException("Lowongan tidak ditemukan");
         }
         Page<JobApplication> page = repository.findByJobListingId(jobListingId, pageable);
         java.util.List<UUID> withdrawnIds = page.getContent().stream()
@@ -248,7 +248,7 @@ public class JobApplicationService {
 
     private JobApplication getEntity(UUID id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Aplikasi kandidat tidak ditemukan: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Lamaran tidak ditemukan"));
     }
 
     private void syncCandidate(Candidate candidate, JobListing job, HiringStage stage) {

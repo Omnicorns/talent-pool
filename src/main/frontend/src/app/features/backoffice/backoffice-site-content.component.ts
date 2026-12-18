@@ -7,6 +7,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { BackofficeApiService } from '../../core/service/api/backoffice-api.service';
 import { DEFAULT_CONTENT } from '../public/site-defaults';
 import { EN } from '../../core/i18n/en';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 interface Field {
   name: string; label: string; type: 'text' | 'textarea' | 'icon' | 'choice'; max: number;
@@ -322,7 +323,7 @@ export class BackofficeSiteContentComponent implements OnInit {
     this.languageError = '';
     this.api.saveSiteLanguage(this.language).subscribe({
       next: (r) => { this.languageSaving = false; this.language = this.savedLanguage = r.language; this.languageSaved = true; },
-      error: (err) => { this.languageSaving = false; this.languageError = err?.error?.message || 'Bahasa belum tersimpan. Coba lagi.'; },
+      error: (err) => { this.languageSaving = false; this.languageError = apiErrorMessage(err, 'Bahasa belum tersimpan. Coba lagi.'); },
     });
   }
 
@@ -405,7 +406,7 @@ export class BackofficeSiteContentComponent implements OnInit {
         const row = this.rows.find((r) => r.key === this.current.key);
         if (row) row.updatedAt = detail?.updatedAt;
       },
-      error: (err) => { this.saving = false; this.saveError = err?.error?.message || 'Konten belum tersimpan. Coba lagi.'; },
+      error: (err) => { this.saving = false; this.saveError = apiErrorMessage(err, 'Konten belum tersimpan. Coba lagi.'); },
     });
   }
 }

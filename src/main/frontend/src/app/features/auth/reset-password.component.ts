@@ -8,6 +8,7 @@ import { Branding, DEFAULT_BRANDING, SiteContentService } from '../../core/servi
 import { PasswordMeterComponent } from '../../shared/password-meter.component';
 import { checkPassword, generatePassword } from '../../shared/password-policy';
 import { IconComponent } from '../../shared/icon.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 @Component({
     selector: 'app-reset-password',
@@ -121,7 +122,7 @@ export class ResetPasswordComponent {
       },
       error: (error) => {
         this.loading = false;
-        this.error = error?.error?.message || 'Link reset password tidak valid atau sudah kedaluwarsa.';
+        this.error = apiErrorMessage(error, 'Link reset password tidak valid atau sudah kedaluwarsa.');
       },
     });
   }

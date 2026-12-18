@@ -133,12 +133,12 @@ public class CandidateService {
     public CandidateResponse moveToJobListing(UUID id, MoveToJobListingRequest request) {
         Candidate candidate = getEntity(id);
         if (candidate.getStatus() == CandidateStatus.HIRED) {
-            throw new BadRequestException("Kandidat berstatus HIRED tidak dapat dipindahkan kembali ke job listing");
+            throw new BadRequestException("Kandidat yang sudah diterima (Hired) tidak dapat dipindahkan ke lowongan lain");
         }
 
         JobListing job = jobListingRepository.findById(request.jobListingId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Job listing tidak ditemukan: " + request.jobListingId()
+                        "Lowongan tidak ditemukan"
                 ));
 
         HiringStage stage = HiringStage.fromValue(request.hiringStage());
@@ -213,7 +213,7 @@ public class CandidateService {
 
     private Candidate getEntity(UUID id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan"));
     }
 
     private void ensureEmailAvailable(String email, UUID currentId) {

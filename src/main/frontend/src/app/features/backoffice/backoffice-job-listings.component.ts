@@ -12,6 +12,7 @@ import { CandidateProfileSectionsComponent } from '../../shared/candidate-profil
 import { RichTextComponent, emptySections } from '../../shared/rich-text.component';
 import { PaginationComponent } from '../../shared/pagination.component';
 import { ColumnFilterComponent, SortDir } from '../../shared/column-filter.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 type AppKey = 'name' | 'fungsi' | 'pengalaman' | 'lokasi' | 'review' | 'penilaian';
 
@@ -624,7 +625,7 @@ export class BackofficeJobListingsComponent implements OnInit {
     this.deleting = true;
     this.api.deleteJobListing(this.deleteTarget.id).subscribe({
       next: () => { this.deleting = false; this.deleteTarget = null; this.load(); },
-      error: (error) => { this.deleting = false; this.deleteError = error?.error?.message || 'Lowongan belum bisa dihapus. Coba lagi.'; },
+      error: (error) => { this.deleting = false; this.deleteError = apiErrorMessage(error, 'Lowongan belum bisa dihapus. Coba lagi.'); },
     });
   }
 
@@ -689,7 +690,7 @@ export class BackofficeJobListingsComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.error = err?.error?.message || 'Lowongan belum tersimpan. Periksa isian lalu coba lagi.';
+        this.error = apiErrorMessage(err, 'Lowongan belum tersimpan. Periksa isian lalu coba lagi.');
       },
     });
   }
@@ -709,7 +710,7 @@ export class BackofficeJobListingsComponent implements OnInit {
         Object.assign(job, updated);
       },
       error: (err) => {
-        window.alert(err?.error?.message || 'Status lowongan belum berubah. Coba lagi.');
+        window.alert(apiErrorMessage(err, 'Status lowongan belum berubah. Coba lagi.'));
       },
     });
   }

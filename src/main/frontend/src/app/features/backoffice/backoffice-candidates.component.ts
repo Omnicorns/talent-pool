@@ -11,6 +11,7 @@ import { FMT } from '../../shared/labels';
 import { IconComponent } from '../../shared/icon.component';
 import { PaginationComponent } from '../../shared/pagination.component';
 import { ColumnFilterComponent, SortDir } from '../../shared/column-filter.component';
+import { apiErrorMessage } from '../../core/util/api-error';
 
 type ColKey = 'name' | 'fungsi' | 'pengalaman' | 'lokasi' | 'review';
 
@@ -530,7 +531,7 @@ export class BackofficeCandidatesComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.scheduling = false;
-        this.interviewError = error?.error?.message || 'Jadwal interview belum tersimpan. Periksa isian lalu coba lagi.';
+        this.interviewError = apiErrorMessage(error, 'Jadwal interview belum tersimpan. Periksa isian lalu coba lagi.');
       },
     });
   }
@@ -553,7 +554,7 @@ export class BackofficeCandidatesComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.moving = false;
-        this.moveError = error?.error?.message || 'Kandidat belum berhasil dimasukkan ke lowongan. Coba lagi.';
+        this.moveError = apiErrorMessage(error, 'Kandidat belum berhasil dimasukkan ke lowongan. Coba lagi.');
       },
     });
   }
