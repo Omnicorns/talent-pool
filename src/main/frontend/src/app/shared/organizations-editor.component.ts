@@ -5,6 +5,7 @@ import { OrganizationItem, TalentProfileDetails } from '../core/models/talent.mo
 import { IconComponent } from './icon.component';
 import { TALENT_OPTIONS } from './talent-options';
 import { WordLimitDirective, wordCount } from './word-limit.directive';
+import { uid } from './uid';
 
 /** Pemeriksaan Pengalaman Organisasi (opsional): bila ada item, peran, nama, dan tanggal wajib valid. Mengembalikan pesan galat atau ''. */
 export function organizationsError(details: TalentProfileDetails | null | undefined, today: string): string {
@@ -81,6 +82,6 @@ export class OrganizationsEditorComponent {
 
   get items(): OrganizationItem[] { return this.details.organizations ||= []; }
 
-  add(): void { this.items.push({ key: crypto.randomUUID(), role: '', name: '', level: '', type: '', currentlyActive: false, startDate: '', endDate: '', description: '' }); }
+  add(): void { this.items.push({ key: uid(), role: '', name: '', level: '', type: '', currentlyActive: false, startDate: '', endDate: '', description: '' }); }
   remove(i: number): void { this.items.splice(i, 1); }
 }
