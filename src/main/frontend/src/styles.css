@@ -1415,3 +1415,15 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
   .lc-stage { grid-template-columns: minmax(0, 1fr) 360px; }
   .lc-side.lc-dense .lc-desc, .lc-side.lc-denser .lc-desc { -webkit-line-clamp: 14; }
 }
+
+/* Life at Sarinah: teks deskripsi tidak pernah dipotong. Tanpa batas baris; bila panel tetap kurang tinggi, panel bisa digulir. */
+.lc-side .lc-desc, .lc-side.lc-dense .lc-desc, .lc-side.lc-denser .lc-desc { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.lc-side.lc-mid .lc-desc { font-size: 14px; line-height: 1.5; }
+.lc-side.lc-dense .lc-desc { font-size: 13.5px; line-height: 1.5; }
+.lc-side.lc-denser .lc-desc { font-size: 12.5px; line-height: 1.45; }
+@media (min-width: 901px) {
+  .lc-stage { align-items: stretch; }
+  .lc-side { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+  .lc-side h3 { font-size: 22px; }
+  .lc-side .lc-thumbs { flex-shrink: 0; }
+}
