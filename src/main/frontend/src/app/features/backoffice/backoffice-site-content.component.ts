@@ -57,7 +57,7 @@ const SCHEMAS: Record<string, Schema> = {
   ], hint: 'Pilih tampilan kartu "Alasan bergabung" di bawah hero. Mode gambar memakai gambar kecil yang diunggah per kartu; kartu tanpa gambar tetap memakai ikon.' },
   LIFE_PROGRAMS: { kind: 'list', itemLabel: 'Program', min: 1, max: 8, fields: [
     { name: 'title', label: 'Nama program', type: 'text', max: 80 },
-    { name: 'description', label: 'Deskripsi', type: 'textarea', max: 250 },
+    { name: 'description', label: 'Deskripsi', type: 'textarea', max: 600 },
   ], hint: 'Foto tiap program diatur di menu Banner. Menghapus program menyembunyikan foto-fotonya dari landing page.' },
   OPTION_FUNCTIONS: { kind: 'list', itemLabel: 'Fungsi', min: 1, max: 100, fields: [
     { name: 'name', label: 'Nama fungsi', type: 'text', max: 100 },
@@ -260,6 +260,7 @@ const SCHEMAS: Record<string, Schema> = {
                     } @else {
                       <input [maxlength]="f.max" [(ngModel)]="item[f.name]" [name]="prefix + f.name" [attr.aria-label]="f.label + ' (Indonesia)'">
                     }
+                    <small class="char-count" [class.full]="(item[f.name] || '').length >= f.max">{{ (item[f.name] || '').length }}/{{ f.max }}@if ((item[f.name] || '').length >= f.max) { · batas maksimal }</small>
                   </label>
                   @if (!f.noEn) {
                     <label><small class="lang-tag en">EN</small>
@@ -268,6 +269,7 @@ const SCHEMAS: Record<string, Schema> = {
                       } @else {
                         <input [maxlength]="f.max" [(ngModel)]="item[f.name + 'En']" [name]="prefix + f.name + 'En'" [placeholder]="enPlaceholder(item[f.name])" [attr.aria-label]="f.label + ' (English)'">
                       }
+                      <small class="char-count" [class.full]="(item[f.name + 'En'] || '').length >= f.max">{{ (item[f.name + 'En'] || '').length }}/{{ f.max }}@if ((item[f.name + 'En'] || '').length >= f.max) { · batas maksimal }</small>
                     </label>
                   }
                 </div>
