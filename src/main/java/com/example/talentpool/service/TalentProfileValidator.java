@@ -58,7 +58,7 @@ public class TalentProfileValidator {
             keys.clear();
             for(var l:d.languageSkills()) {
                 require(!blank(l.name()) && !blank(l.proficiency()) && !blank(l.key()) && keys.add(l.key()),"Bahasa dan tingkat penguasaan wajib diisi.");
-                require(documents.contains("language:"+l.key()+":certificate"),"Sertifikat bahasa wajib diunggah untuk setiap bahasa. Bila tidak memiliki sertifikat, pilih tidak memiliki keahlian berbahasa.");
+                // Sertifikat bahasa bersifat opsional (diunggah hanya bila kandidat mencentang "memiliki sertifikat").
             }
         }
         List<Education> trainings=c.getEducations().stream().filter(e -> e.getType()==EducationType.INFORMAL).toList();
