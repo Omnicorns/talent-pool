@@ -45,7 +45,7 @@ const DESC_TEMPLATES = {
           <form (ngSubmit)="search()" role="search" class="bo-search">
             <span class="sr-only">Cari lowongan</span>
             <app-icon name="search" [size]="16"></app-icon>
-            <input [(ngModel)]="q" name="q" placeholder="Cari posisi atau departemen">
+            <input [(ngModel)]="q" name="q" placeholder="Cari posisi atau unit kerja">
           </form>
           <button class="btn btn-primary" (click)="openCreate()"><app-icon name="plus" [size]="16"></app-icon> Buat lowongan</button>
         </div>
@@ -129,9 +129,9 @@ const DESC_TEMPLATES = {
               <div class="form-stack">
                 <label class="field">Nama posisi<input [(ngModel)]="form.title" placeholder="Contoh: Retail Operations Supervisor"></label>
                 <div class="form-grid">
-                  <label class="field">Departemen
+                  <label class="field">Unit kerja
                     <select [(ngModel)]="form.department">
-                      <option value="">Pilih departemen</option>
+                      <option value="">Pilih unit kerja</option>
                       @for (o of departmentOptions; track o) {
                         <option [value]="o">{{ o }}</option>
                       }

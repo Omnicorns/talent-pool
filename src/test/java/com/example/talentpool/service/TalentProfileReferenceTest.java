@@ -32,6 +32,16 @@ class TalentProfileReferenceTest {
     @Test void pdfStoredAndDownloadable(){var file=storage.storeSupportingDocument(pdf("ijazah.PDF"),UUID.randomUUID());assertThat(storage.load(file.storedPath()).exists()).isTrue();assertThat(file.originalName()).isEqualTo("ijazah.PDF");}
     @Test void rejectsPdfNamedFileWithNonPdfBytes(){assertThatThrownBy(()->storage.validateSupportingDocument(new MockMultipartFile("f","ijazah.pdf","application/pdf","invalid".getBytes()))).isInstanceOf(BadRequestException.class);}
     @Test void rejectsOversizedPdfAndWrongExtension(){assertThatThrownBy(()->storage.validateSupportingDocument(new MockMultipartFile("f","a.pdf","application/pdf",new byte[2*1024*1024+1]))).isInstanceOf(BadRequestException.class);assertThatThrownBy(()->storage.validateSupportingDocument(pdf("a.doc"))).isInstanceOf(BadRequestException.class);}
+    @Test void supportingDocumentAcceptsJpgAndPngButNotDocx(){
+        byte[] jpg=new byte[]{(byte)0xFF,(byte)0xD8,(byte)0xFF,(byte)0xE0,0,0,0,0,0,0,0,0,0};
+        byte[] png=new byte[]{(byte)0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0,0,0,0,0};
+        assertThatCode(()->storage.validateSupportingDocument(new MockMultipartFile("f","ijazah.JPG","image/jpeg",jpg))).doesNotThrowAnyException();
+        assertThatCode(()->storage.validateSupportingDocument(new MockMultipartFile("f","transkrip.png","image/png",png))).doesNotThrowAnyException();
+        assertThatThrownBy(()->storage.validateSupportingDocument(new MockMultipartFile("f","foto.jpg","image/jpeg","%PDF-1.4".getBytes()))).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(()->storage.validateSupportingDocument(new MockMultipartFile("f","ijazah.docx","application/octet-stream",new byte[]{0x50,0x4B,0x03,0x04,0,0,0,0,0,0,0,0}))).isInstanceOf(BadRequestException.class);
+        assertThat(FileStorageService.mediaTypeFor("ijazah.jpg").toString()).isEqualTo("image/jpeg");
+        assertThat(FileStorageService.mediaTypeFor("ijazah.pdf").toString()).isEqualTo("application/pdf");
+    }
     @Test void acceptsExactlyTwoMegabytes(){byte[] bytes=new byte[2*1024*1024];System.arraycopy("%PDF-".getBytes(),0,bytes,0,5);assertThatCode(()->storage.validateSupportingDocument(new MockMultipartFile("f","a.pdf","application/pdf",bytes))).doesNotThrowAnyException();}
     @Test void completeProfileSupportsNoExperience(){assertThatCode(()->new TalentProfileValidator(json,new PostalCodeService()).validate(candidate())).doesNotThrowAnyException();}
     @Test void missingTranscriptBlocksCompletion(){Candidate c=candidate();c.setSupportingDocuments("[]");assertThatThrownBy(()->new TalentProfileValidator(json,new PostalCodeService()).validate(c)).hasMessageContaining("Ijazah dan transkrip");}

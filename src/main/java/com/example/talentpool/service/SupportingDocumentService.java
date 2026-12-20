@@ -115,6 +115,6 @@ public class SupportingDocumentService {
         Candidate candidate=repository.findById(candidateId).orElseThrow(() -> new ResourceNotFoundException("Kandidat tidak ditemukan"));
         var doc=documents(candidate,json).stream().filter(d -> d.key().equals(key)).findFirst()
             .orElseThrow(() -> new ResourceNotFoundException("Dokumen tidak ditemukan"));
-        return new CandidateService.DownloadedFile(storage.load(doc.storedPath()),doc.originalName(),org.springframework.http.MediaType.APPLICATION_PDF);
+        return new CandidateService.DownloadedFile(storage.load(doc.storedPath()),doc.originalName(),FileStorageService.mediaTypeFor(doc.originalName()));
     }
 }
