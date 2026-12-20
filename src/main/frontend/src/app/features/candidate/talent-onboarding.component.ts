@@ -25,6 +25,7 @@ import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-previ
 import { clearFieldErrors, clearRequired, highlightRequired, showFieldError } from '../../shared/required-fields';
 import { apiErrorMessage } from '../../core/util/api-error';
 import { uid } from '../../shared/uid';
+import { TimeoutError, timeout } from 'rxjs';
 @Component({
     selector: 'app-talent-onboarding', imports: [FormsModule, RouterLink, ChoiceFieldComponent, TagSelectComponent, IconComponent, SearchSelectComponent, WordLimitDirective, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ImageCropDialogComponent, DocFileComponent, FilePreviewDialogComponent], templateUrl: './talent-onboarding.component.html'
 })
@@ -32,6 +33,8 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   profile!:CandidateProfile; details!:TalentProfileDetails; options=TALENT_OPTIONS;
   draft!:OnboardingDraft; draftRestored=false; private autosaveTimer:ReturnType<typeof setInterval>|null=null; private lastSig=''; private lastFileSig=''; private draftReady=false;
   step=1; saving=false; editing=false; error=''; returnUrl='/portal';
+  /** Profil berhasil dikirim: tampilkan layar terima kasih lalu arahkan ke portal. */
+  done=false; redirectIn=0; private redirectTimer?:ReturnType<typeof setInterval>;
   today=new Date().toLocaleDateString('en-CA'); currentYear=new Date().getFullYear(); readonly yearOptions:number[]=Array.from({length:this.currentYear-1960+1},(_,i)=>this.currentYear-i);
   cvFile:File|null=null; profilePicture:File|null=null; profilePicturePreviewUrl:string|null=null; portfolioFiles:File[]=[]; supportingUploads:SupportingUpload[]=[];
   portfolioLinks=[{title:'Portfolio',url:''}]; postalRegions:string[]=[]; postalLoading=false; postalError='';
@@ -53,10 +56,13 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
       if(this.profile.profilePictureOriginalName)this.loadExistingProfilePicture();
       this.details={gender:'',postalCode:'',region:'',linkedinUrl:'',socialPlatform:'',socialUsername:'',expectedSalaryMax:null,noExperience:false,noTraining:false,noCertification:false,noLanguage:false,languageSkills:[],trainingCertifications:[],projects:[],awards:[],organizations:[],residentialPostalCode:'',residentialRegion:'',socialAccounts:[],...profile.profileDetails};this.details.socialAccounts ||= [];this.details.languageSkills ||= [];this.details.trainingCertifications ||= [];this.profile.profileDetails=this.details;
       if(['Talent Portal','Website'].includes(this.profile.source||'')) this.profile.source='';
-      this.formalEducations.forEach(edu=>edu.clientKey ||= uid());this.profile.workExperiences.forEach(exp=>this.workDetails(exp));
-      this.ensureDefaultRows();
-      if(this.details.postalCode)this.loadPostalRegions(this.details.postalCode,false);
-      const links=this.profile.portfolios.filter(p=>p.type==='LINK' && p.url).map(p=>({title:p.title||'Portfolio',url:p.url||''}));if(links.length)this.portfolioLinks=links;
+      // Kesalahan di persiapan baris default tidak boleh menghalangi draf otomatis (dan tombol Simpan).
+      try{
+        this.formalEducations.forEach(edu=>edu.clientKey ||= uid());this.profile.workExperiences.forEach(exp=>this.workDetails(exp));
+        this.ensureDefaultRows();
+        if(this.details.postalCode)this.loadPostalRegions(this.details.postalCode,false);
+        const links=this.profile.portfolios.filter(p=>p.type==='LINK' && p.url).map(p=>({title:p.title||'Portfolio',url:p.url||''}));if(links.length)this.portfolioLinks=links;
+      }catch(e){console.error('Gagal menyiapkan formulir onboarding',e);}
       this.restoreDraft();
     },error:()=>this.error='Profil kandidat gagal dimuat. Silakan coba lagi.'});
   }
@@ -64,7 +70,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   /** Pulihkan isian yang belum terkirim (mis. koneksi putus atau halaman tertutup) lalu mulai simpan otomatis. */
   private restoreDraft():void{
     this.draft=new OnboardingDraft(this.profile.email||this.auth.session?.email||'');
-    const data=this.draft.load();
+    const data=this.draft?.load();
     if(data){
       const server=this.profile;
       this.profile={...server,...data.profile,cvOriginalName:server.cvOriginalName,profilePictureOriginalName:server.profilePictureOriginalName,supportingDocuments:server.supportingDocuments,portfolios:server.portfolios};
@@ -77,7 +83,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
       this.ensureDefaultRows();
       if(this.details.postalCode)this.loadPostalRegions(this.details.postalCode,false);
       this.draftRestored=true;
-      this.draft.loadFiles().then(files=>{if(!files)return;
+      this.draft?.loadFiles().then(files=>{if(!files)return;
         if(files.cv&&!this.cvFile)this.cvFile=files.cv;
         if(files.picture&&!this.profilePicture){this.profilePicture=files.picture;if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);this.profilePicturePreviewUrl=URL.createObjectURL(files.picture);}
         if(files.portfolio?.length&&!this.portfolioFiles.length)this.portfolioFiles=files.portfolio;
@@ -101,13 +107,13 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   private persistDraft(force:boolean):void{
     if(!this.draftReady||this.saving||!this.profile)return;
     const sig=this.snapshot();
-    if(force||sig!==this.lastSig){this.lastSig=sig;this.draft.save({step:this.step,profile:this.profile,details:this.details,portfolioLinks:this.portfolioLinks});}
+    if(force||sig!==this.lastSig){this.lastSig=sig;this.draft?.save({step:this.step,profile:this.profile,details:this.details,portfolioLinks:this.portfolioLinks});}
     const files=this.cvFile||this.profilePicture||this.portfolioFiles.length||this.supportingUploads.length;
     const fileSig=[this.cvFile,this.profilePicture,...this.portfolioFiles,...this.supportingUploads.map(u=>u.file)].map(f=>f?f.name+f.size+f.lastModified:'').join('|')+this.supportingUploads.map(u=>u.key).join(',');
-    if(fileSig!==this.lastFileSig&&(files||this.lastFileSig)){this.lastFileSig=fileSig;this.draft.saveFiles({cv:this.cvFile,picture:this.profilePicture,portfolio:this.portfolioFiles,docs:this.supportingUploads});}
+    if(fileSig!==this.lastFileSig&&(files||this.lastFileSig)){this.lastFileSig=fileSig;this.draft?.saveFiles({cv:this.cvFile,picture:this.profilePicture,portfolio:this.portfolioFiles,docs:this.supportingUploads});}
   }
-  discardDraft():void{this.draft.clear();this.draftRestored=false;this.draftReady=false;if(this.autosaveTimer)clearInterval(this.autosaveTimer);this.autosaveTimer=null;this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];this.supportingUploads=[];this.step=1;this.error='';this.ngOnInit();}
-  ngOnDestroy():void{this.brandingSub.unsubscribe();this.persistDraft(true);if(this.autosaveTimer)clearInterval(this.autosaveTimer);if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);}
+  discardDraft():void{this.draft?.clear();this.draftRestored=false;this.draftReady=false;if(this.autosaveTimer)clearInterval(this.autosaveTimer);this.autosaveTimer=null;this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];this.supportingUploads=[];this.step=1;this.error='';this.ngOnInit();}
+  ngOnDestroy():void{if(this.redirectTimer)clearInterval(this.redirectTimer);this.brandingSub.unsubscribe();this.persistDraft(true);if(this.autosaveTimer)clearInterval(this.autosaveTimer);if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);}
   private loadExistingProfilePicture():void{this.portal.profilePicture().subscribe({next:blob=>{if(!blob.size)return;if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);this.profilePicturePreviewUrl=URL.createObjectURL(blob);},error:()=>{this.profilePicturePreviewUrl=null;}});}
   get progress():number{return this.step/7*100;}
   get stepLabel():string{return String(this.step).padStart(2,'0');}
@@ -259,10 +265,24 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
     this.profile.tools=Array.from(new Set(this.profile.workExperiences.flatMap(exp=>this.workDetails(exp).tools))).slice(0,20);
     this.profile.relatedIndustries=Array.from(new Set(this.profile.workExperiences.map(exp=>this.workDetails(exp).industry))).slice(0,3);
     this.profile.languanges=this.details.languageSkills.map(l=>l.name).join(', ');this.profile.relatedJobPositions=[...this.profile.jobInterests];
-    this.portal.saveProfile(this.profile,this.profilePicture,this.cvFile,this.portfolioFiles,this.supportingUploads,this.removedDocKeys).subscribe({next:profile=>{
-      this.removedDocKeys=[];this.cvRemoved=false;this.draftReady=false;this.draft.clear();this.profile=profile;this.details=profile.profileDetails!;this.supportingUploads=[];this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];
-      if(this.auth.session?.onboardingCompleted){this.router.navigateByUrl(this.returnUrl);return;}
-      this.auth.completeOnboarding().subscribe({next:()=>this.router.navigateByUrl(this.returnUrl),error:err=>{this.saving=false;this.error=apiErrorMessage(err, 'Status onboarding gagal diperbarui. Data tersimpan; silakan coba lagi.');}});
-    },error:err=>{this.saving=false;this.error=(navigator.onLine===false||err?.status===0)?'Koneksi terputus. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.':(apiErrorMessage(err, 'Profil gagal disimpan. Data tetap tersimpan di perangkat ini; coba lagi.'));}});
+    this.portal.saveProfile(this.profile,this.profilePicture,this.cvFile,this.portfolioFiles,this.supportingUploads,this.removedDocKeys)
+      .pipe(timeout({first:5*60_000}))
+      .subscribe({next:()=>{
+        // Data sudah tersimpan di server. Bersihkan draf; jangan sampai error kecil di sini membuat tombol "Menyimpan…" macet.
+        try{this.removedDocKeys=[];this.cvRemoved=false;this.draftReady=false;this.draft?.clear();this.supportingUploads=[];this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];}catch(e){console.error(e);}
+        if(this.auth.session?.onboardingCompleted){this.showDone();return;}
+        this.auth.completeOnboarding().pipe(timeout({first:60_000})).subscribe({next:()=>this.showDone(),error:err=>{this.saving=false;this.error=apiErrorMessage(err, 'Status onboarding gagal diperbarui. Data tersimpan; silakan coba lagi.');}});
+      },error:err=>{this.saving=false;this.error=err instanceof TimeoutError
+        ?'Penyimpanan memakan waktu terlalu lama. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.'
+        :(navigator.onLine===false||err?.status===0)?'Koneksi terputus. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.':(apiErrorMessage(err, 'Profil gagal disimpan. Data tetap tersimpan di perangkat ini; coba lagi.'));}});
   }
+  /** Layar "Terima kasih" lalu otomatis ke portal (atau halaman asal) setelah beberapa detik. */
+  private showDone():void{
+    this.saving=false;this.error='';this.done=true;
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch{/* abaikan */}
+    if(this.editing){this.goNext();return;}
+    this.redirectIn=6;
+    this.redirectTimer=setInterval(()=>{this.redirectIn--;if(this.redirectIn<=0)this.goNext();},1000);
+  }
+  goNext():void{if(this.redirectTimer){clearInterval(this.redirectTimer);this.redirectTimer=undefined;}this.router.navigateByUrl(this.returnUrl).then(ok=>{if(!ok)window.location.assign(this.returnUrl.replace(/^\//,''));});}
 }

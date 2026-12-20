@@ -297,4 +297,8 @@ export const EN_CANDIDATE: Record<string, string> = {
   'ubah di Profil saya': 'edit it in My profile',
   'Pratinjau tidak tersedia untuk format ini. Unduh file untuk memeriksanya.': 'Preview is not available for this format. Download the file to check it.',
   'CV belum bisa ditampilkan. Coba lagi.': 'The CV could not be shown. Please try again.',
+  'Terima kasih telah mendaftar!': 'Thank you for registering!',
+  'Profil Anda sudah lengkap dan tersimpan di Talent Pool Sarinah. Tim rekrutmen kami akan menghubungi Anda bila ada peluang yang sesuai.': 'Your profile is complete and saved in the Sarinah Talent Pool. Our recruitment team will contact you when a suitable opportunity comes up.',
+  'Ke portal saya': 'Go to my portal',
+  'Penyimpanan memakan waktu terlalu lama. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.': 'Saving is taking too long. Your data is safely stored on this device — check your connection, then press Save again.',
 };

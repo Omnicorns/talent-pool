@@ -14,6 +14,22 @@
         }
       </div>
     </div>
+    @if (done) {
+    <div class="onboard-wrap onboard-done-wrap">
+      <section class="onboard-done" role="status" aria-live="polite">
+        <span class="onboard-done-icon"><app-icon name="check" [size]="34" [stroke]="2.4"></app-icon></span>
+        <h1>Terima kasih telah mendaftar!</h1>
+        <p>Profil Anda sudah lengkap dan tersimpan di Talent Pool Sarinah. Tim rekrutmen kami akan menghubungi Anda bila ada peluang yang sesuai.</p>
+        <div class="onboard-done-actions">
+          <button type="button" class="btn btn-primary btn-lg" (click)="goNext()">Ke portal saya</button>
+          <a class="btn btn-secondary btn-lg" routerLink="/open-positions">Lihat lowongan</a>
+        </div>
+        @if (redirectIn > 0) {
+          <small class="onboard-done-note">Anda akan diarahkan ke portal dalam {{ redirectIn }} detik…</small>
+        }
+      </section>
+    </div>
+    } @else {
     <div class="onboard-wrap">
       <div class="onboard-intro">
         <h1>{{ editing ? 'Ubah Data Talent Pool' : 'Lengkapi Data Talent Pool' }}</h1>
@@ -369,6 +385,7 @@
         </footer>
       </section>
     </div>
+    }
   </main>
 } @else {
   <div class="full-loading">
