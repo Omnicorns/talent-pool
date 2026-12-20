@@ -83,7 +83,7 @@ export const EN_PUBLIC: Record<string, string> = {
   'Tentang posisi': 'About the position',
   'Kualifikasi': 'Qualifications',
   'Ringkasan': 'Summary',
-  'Departemen': 'Department',
+  'Unit kerja': 'Work unit',
   'Tipe pekerjaan': 'Employment type',
   'Lihat lowongan lain': 'See other jobs',
   'Ringkasan lowongan': 'Job summary',

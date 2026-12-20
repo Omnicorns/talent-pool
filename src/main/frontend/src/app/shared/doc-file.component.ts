@@ -35,8 +35,8 @@ export class DocFileComponent {
   @Input() optional = false;
   /** File dipilih tapi belum tersimpan di server. */
   @Input() pending = false;
-  @Input() hint = 'PDF, maksimal 2 MB';
-  @Input() accept = '.pdf,application/pdf';
+  @Input() hint = 'PDF, JPG, atau PNG · maksimal 2 MB';
+  @Input() accept = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
   @Output() pick = new EventEmitter<Event>();
   @Output() preview = new EventEmitter<void>();
   @Output() remove = new EventEmitter<void>();

@@ -55,7 +55,7 @@ import { apiErrorMessage } from '../../core/util/api-error';
               <aside class="job-aside" aria-label="Ringkasan lowongan">
                 <h2>Ringkasan</h2>
                 <dl class="facts">
-                  <div><dt>Departemen</dt><dd>{{ job.department || '-' }}</dd></div>
+                  <div><dt>Unit kerja</dt><dd>{{ job.department || '-' }}</dd></div>
                   <div><dt>Lokasi</dt><dd>{{ job.location || '-' }}</dd></div>
                   <div><dt>Tipe pekerjaan</dt><dd>{{ job.employmentType ? fmt.label(job.employmentType) : '-' }}</dd></div>
                   <div><dt>Batas lamaran</dt><dd>{{ job.applicationDeadline ? fmt.fullDate(job.applicationDeadline) : 'Tanpa batas' }}</dd></div>

@@ -101,8 +101,8 @@ public class TalentPortalService {
         documents.validateUploads(supportingKeys,supportingFiles);
         documents.validateRemovals(removedDocumentKeys);
         documents.validateOwners(request,supportingKeys);
-        if (cv != null && ((cv.getOriginalFilename()==null || !cv.getOriginalFilename().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(pdf|doc|docx)$")) || cv.getSize()>10L*1024*1024 || cv.isEmpty()))
-            throw new BadRequestException("CV wajib berupa PDF, DOC, atau DOCX maksimal 10 MB");
+        if (cv != null && ((cv.getOriginalFilename()==null || !cv.getOriginalFilename().toLowerCase(java.util.Locale.ROOT).matches(".*\\.(pdf|jpg|jpeg|png)$")) || cv.getSize()>10L*1024*1024 || cv.isEmpty()))
+            throw new BadRequestException("CV wajib berupa PDF, JPG, atau PNG maksimal 10 MB");
         if (profilePicture != null && profilePicture.getSize()>10L*1024*1024)
             throw new BadRequestException("Foto profil maksimal 10 MB");
         if (portfolioFiles != null && (portfolioFiles.size()>10 || portfolioFiles.stream().anyMatch(file -> file.getSize()>10L*1024*1024)))

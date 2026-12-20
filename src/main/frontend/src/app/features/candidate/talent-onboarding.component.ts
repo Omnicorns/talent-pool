@@ -26,6 +26,7 @@ import { clearFieldErrors, clearRequired, highlightRequired, showFieldError } fr
 import { apiErrorMessage } from '../../core/util/api-error';
 import { uid } from '../../shared/uid';
 import { TimeoutError, timeout } from 'rxjs';
+import { shrinkImageToLimit } from '../../shared/shrink-image';
 @Component({
     selector: 'app-talent-onboarding', imports: [FormsModule, RouterLink, ChoiceFieldComponent, TagSelectComponent, IconComponent, SearchSelectComponent, WordLimitDirective, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ImageCropDialogComponent, DocFileComponent, FilePreviewDialogComponent], templateUrl: './talent-onboarding.component.html'
 })
@@ -171,12 +172,19 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   }
   private selected(event:Event,extensions:string[],maxMb:number):File|null{const input=event.target as HTMLInputElement,file=input.files?.[0];if(!file)return null;this.error='';if(!this.validFile(file,extensions,maxMb)){input.value='';return null;}return file;}
   private validFile(file:File,extensions:string[],maxMb:number):boolean{if(!extensions.includes(file.name.split('.').pop()?.toLowerCase()||'') || !file.size || file.size>maxMb*1024*1024){this.error='File '+file.name+' harus berformat '+extensions.join(', ').toUpperCase()+' dan maksimal '+maxMb+' MB.';return false;}return true;}
-  selectCv(event:Event):void{const file=this.selected(event,['pdf','doc','docx'],10);if(file)this.cvFile=file;}
+  selectCv(event:Event):void{const file=this.selected(event,['pdf','jpg','jpeg','png'],10);if(file)this.cvFile=file;}
   selectProfilePicture(event:Event):void{const file=this.selected(event,['jpg','jpeg','png'],10);(event.target as HTMLInputElement).value='';if(file)this.cropSource=file;}
   cropSource:File|null=null;
   applyCroppedPhoto(file:File):void{this.cropSource=null;this.profilePicture=file;if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);this.profilePicturePreviewUrl=URL.createObjectURL(file);}
-  selectPortfolioFiles(event:Event):void{const input=event.target as HTMLInputElement,files=Array.from(input.files||[]);input.value='';this.error='';if(this.portfolioFiles.length+files.length>10){this.error='Maksimal 10 file portofolio.';return;}if(files.every(f=>this.validFile(f,['pdf','jpg','jpeg','png','doc','docx','zip'],10)))this.portfolioFiles=[...this.portfolioFiles,...files];}
-  selectDocument(event:Event,key:string):void{const file=this.selected(event,['pdf'],2);if(file){this.supportingUploads=this.supportingUploads.filter(u=>u.key!==key);this.supportingUploads.push({key,file});}}
+  selectPortfolioFiles(event:Event):void{const input=event.target as HTMLInputElement,files=Array.from(input.files||[]);input.value='';this.error='';if(this.portfolioFiles.length+files.length>10){this.error='Maksimal 10 file portofolio.';return;}if(files.every(f=>this.validFile(f,['pdf','jpg','jpeg','png'],10)))this.portfolioFiles=[...this.portfolioFiles,...files];}
+  async selectDocument(event:Event,key:string):Promise<void>{
+    // PDF atau foto (JPG/PNG). Foto besar dari HP otomatis diperkecil agar muat di batas 2 MB.
+    const input=event.target as HTMLInputElement,picked=input.files?.[0];if(!picked)return;this.error='';
+    if(!['pdf','jpg','jpeg','png'].includes(picked.name.split('.').pop()?.toLowerCase()||'')){this.error='File '+picked.name+' harus berformat PDF, JPG, atau PNG.';input.value='';return;}
+    const file=await shrinkImageToLimit(picked,2*1024*1024);
+    if(!this.validFile(file,['pdf','jpg','jpeg','png'],2)){input.value='';return;}
+    this.supportingUploads=this.supportingUploads.filter(u=>u.key!==key);this.supportingUploads.push({key,file});
+  }
   goToCompletedStep(target:number):void{if(target<this.step){this.step=target;this.error='';}}
   previous():void{this.error='';this.step=Math.max(1,this.step-1);}
   next():void{const message=this.validateStep(this.step);const form=document.querySelector<HTMLElement>('.onboard-card');if(message){this.showError(message);return;}this.error='';clearRequired(form);clearFieldErrors(form);this.step=Math.min(7,this.step+1);}
@@ -228,7 +236,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
       if(wordCount(e.description)>80)return 'Proyek atau penghargaan maksimal 80 kata.';
       if(!e.level || !this.text(e.institution) || !this.text(e.major) || !this.number(e.ipk))return 'Jenjang, institusi, jurusan, dan IPK / nilai wajib diisi.';
       if(!Number.isInteger(e.startYear) || !Number.isInteger(e.endYear) || Number(e.startYear)<1900 || Number(e.endYear)<Number(e.startYear) || Number(e.endYear)>this.currentYear)return 'Tahun pendidikan harus valid dan tahun selesai tidak boleh sebelum tahun mulai.';
-      if(!this.documentName(this.educationKey(e,'diploma')) || !this.documentName(this.educationKey(e,'transcript')))return 'Ijazah dan transkrip wajib diunggah untuk setiap pendidikan (PDF, maks. 2 MB).';
+      if(!this.documentName(this.educationKey(e,'diploma')) || !this.documentName(this.educationKey(e,'transcript')))return 'Ijazah dan transkrip wajib diunggah untuk setiap pendidikan (PDF/JPG/PNG, maks. 2 MB).';
     }}
     if(step===3 && !d.noExperience){if(!p.workExperiences.length)return 'Tambahkan pengalaman kerja atau pilih belum memiliki pengalaman.';for(const e of p.workExperiences){const w=this.workDetails(e);
       if(wordCount(e.description)>120)return 'Tugas dan pencapaian maksimal 120 kata.';if(wordCount(w.resignReason)>50)return 'Alasan berhenti maksimal 50 kata.';
@@ -249,11 +257,11 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
         for(const c of d.trainingCertifications){
           if(!this.text(c.name) || !this.text(c.issuingOrganization) || !this.text(c.credentialId) || !c.issueDate || !c.expiryDate)return 'Lengkapi nama, penyelenggara atau institusi penerbit, nomor, dan masa berlaku sertifikasi.';
           if(c.expiryDate<c.issueDate)return 'Masa berlaku sertifikasi: tanggal akhir tidak boleh sebelum tanggal mulai.';
-          if(!this.documentName(this.certificateKey(c)))return 'Upload sertifikat wajib diisi untuk setiap sertifikasi (PDF, maks. 2 MB).';
+          if(!this.documentName(this.certificateKey(c)))return 'Upload sertifikat wajib diisi untuk setiap sertifikasi (PDF/JPG/PNG, maks. 2 MB).';
         }
       }
     }
-    if(step===6){if(wordCount(p.about)>150)return 'Ringkasan profil maksimal 150 kata.';if(!this.number(p.expectedSalary))return this.bad('salaryMin','Isi ekspektasi gaji minimum.');if(!this.number(d.expectedSalaryMax))return this.bad('salaryMax','Isi ekspektasi gaji maksimum.');if(Number(d.expectedSalaryMax)<Number(p.expectedSalary))return this.bad('salaryMax','Gaji maksimum harus sama atau lebih besar dari minimum.');if(p.currentSalary!=null && !this.number(p.currentSalary))return 'Isi rentang ekspektasi gaji yang valid. Maksimum harus sama atau lebih besar dari minimum.';if(!p.jobInterests.length || !p.preferredLocations.length || !this.text(p.source))return 'Fungsi, lokasi yang diminati, dan sumber informasi wajib diisi.';if(!d.noLanguage && (!d.languageSkills.length || d.languageSkills.some(l=>!this.text(l.name) || !l.proficiency)))return 'Bahasa dan tingkat penguasaan wajib diisi, atau centang tidak memiliki keahlian berbahasa.';if(!d.noLanguage && d.languageSkills.some(l=>this.hasLanguageCertificate(l) && !this.documentName('language:'+l.key+':certificate')))return 'Upload sertifikat bahasa untuk bahasa yang dicentang memiliki sertifikat (PDF, maks. 2 MB), atau hilangkan centangnya.';if(!p.termsAccepted)return this.bad('terms','Centang persetujuan syarat dan ketentuan untuk melanjutkan.');}
+    if(step===6){if(wordCount(p.about)>150)return 'Ringkasan profil maksimal 150 kata.';if(!this.number(p.expectedSalary))return this.bad('salaryMin','Isi ekspektasi gaji minimum.');if(!this.number(d.expectedSalaryMax))return this.bad('salaryMax','Isi ekspektasi gaji maksimum.');if(Number(d.expectedSalaryMax)<Number(p.expectedSalary))return this.bad('salaryMax','Gaji maksimum harus sama atau lebih besar dari minimum.');if(p.currentSalary!=null && !this.number(p.currentSalary))return 'Isi rentang ekspektasi gaji yang valid. Maksimum harus sama atau lebih besar dari minimum.';if(!p.jobInterests.length || !p.preferredLocations.length || !this.text(p.source))return 'Fungsi, lokasi yang diminati, dan sumber informasi wajib diisi.';if(!d.noLanguage && (!d.languageSkills.length || d.languageSkills.some(l=>!this.text(l.name) || !l.proficiency)))return 'Bahasa dan tingkat penguasaan wajib diisi, atau centang tidak memiliki keahlian berbahasa.';if(!d.noLanguage && d.languageSkills.some(l=>this.hasLanguageCertificate(l) && !this.documentName('language:'+l.key+':certificate')))return 'Upload sertifikat bahasa untuk bahasa yang dicentang memiliki sertifikat (PDF/JPG/PNG, maks. 2 MB), atau hilangkan centangnya.';if(!p.termsAccepted)return this.bad('terms','Centang persetujuan syarat dan ketentuan untuk melanjutkan.');}
     if(step===7){if(!this.cvFile && (!p.cvOriginalName || this.cvRemoved))return 'Upload CV terlebih dahulu.';if(!this.profilePicture && !p.profilePictureOriginalName)return 'Foto profil wajib diunggah (JPG atau PNG, maks. 10 MB).';if(this.portfolioLinks.some(l=>l.url.trim() && !this.url(l.url.trim())))return 'URL tautan portofolio harus diawali http:// atau https://.';}
     return '';
   }

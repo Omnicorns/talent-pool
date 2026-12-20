@@ -304,7 +304,7 @@
                 </ul>
                 <p>Format PDF disarankan agar tampilan tidak berubah. CV dapat diganti kapan saja dari halaman Profil saya.</p>
               </div>
-              <app-doc-file label="CV" [required]="true" accept=".pdf,.doc,.docx" hint="PDF, DOC, atau DOCX · maksimal 10 MB"
+              <app-doc-file label="CV" [required]="true" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hint="PDF, JPG, atau PNG · maksimal 10 MB"
                 [name]="cvFile?.name || (cvRemoved ? '' : profile.cvOriginalName || '')" [pending]="!!cvFile"
                 (pick)="selectCv($event)" (preview)="previewCv()" (remove)="removeCv()"></app-doc-file>
             </div>
@@ -327,7 +327,7 @@
               <h3>Portofolio <span class="opt">(opsional)</span></h3>
               <p class="doc-help">Contoh hasil kerja seperti desain, laporan, atau dokumentasi proyek. Boleh lebih dari satu file.</p>
               <label class="upload">
-                <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.zip" aria-label="File portofolio" (change)="selectPortfolioFiles($event)">
+                <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="File portofolio" (change)="selectPortfolioFiles($event)">
                 <app-icon name="upload" [size]="28" [stroke]="1.5"></app-icon>
                 <strong>{{ portfolioFiles.length ? portfolioFiles.length + ' file dipilih' : 'File portofolio (opsional)' }}</strong>
                 <small>Maksimal 10 file, 10 MB per file</small>
