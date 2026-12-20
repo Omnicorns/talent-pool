@@ -29,6 +29,8 @@ import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-previ
 import { clearRequired, highlightRequired } from '../../shared/required-fields';
 import { scrollToSectionBelowHeader } from '../../shared/scroll-to-section';
 import { apiErrorMessage } from '../../core/util/api-error';
+import { uid } from '../../shared/uid';
+import { shrinkImageToLimit } from '../../shared/shrink-image';
 
 type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'experience' | 'education' | 'training' | 'certification' | 'achievements' | 'organizations' | 'additional';
 
@@ -179,6 +181,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                             <span><strong>CV (Curriculum Vitae)</strong><small>{{ profile.cvOriginalName || 'Belum diunggah' }}</small></span>
                             @if (profile.cvOriginalName) { <app-icon name="download" [size]="16"></app-icon> }
                           </button>
+                          <button type="button" class="icon-btn" (click)="previewCv()" [disabled]="!profile.cvOriginalName" aria-label="Lihat CV" title="Lihat"><app-icon name="eye" [size]="16"></app-icon></button>
                           <button type="button" class="icon-btn" (click)="openDrawer('cv')" aria-label="Ganti CV" title="Ganti file"><app-icon name="edit" [size]="16"></app-icon></button>
                         </div>
                         @for (doc of educationDocuments; track doc.key) {
@@ -188,6 +191,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                               <span><strong>{{ supportingDocumentLabel(doc.key) }}</strong><small>{{ supportingDocumentSource(doc.key) }} · {{ doc.originalName }}</small></span>
                               <app-icon name="download" [size]="16"></app-icon>
                             </button>
+                            <button type="button" class="icon-btn" (click)="previewSupportingDocument(doc.key, doc.originalName)" [attr.aria-label]="'Lihat ' + supportingDocumentLabel(doc.key)" title="Lihat"><app-icon name="eye" [size]="16"></app-icon></button>
                             <button type="button" class="icon-btn" (click)="editSupportingDocument(doc.key)" [attr.aria-label]="'Ganti ' + supportingDocumentLabel(doc.key)" title="Ganti file"><app-icon name="edit" [size]="16"></app-icon></button>
                           </div>
                         }
@@ -514,7 +518,7 @@ type DrawerSection = 'cv' | 'header' | 'personal' | 'interest' | 'about' | 'expe
                       <li>Keahlian, pelatihan, atau sertifikasi</li>
                     </ul>
                   </div>
-                  <app-doc-file label="CV" [required]="true" accept=".pdf,.doc,.docx" hint="PDF, DOC, atau DOCX · maksimal 10 MB"
+                  <app-doc-file label="CV" [required]="true" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hint="PDF, JPG, atau PNG · maksimal 10 MB"
                     [name]="cvFile?.name || (cvRemoved ? '' : profile.cvOriginalName || '')" [pending]="!!cvFile"
                     (pick)="selectCv($event)" (preview)="previewCv()" (remove)="cvFile ? (cvFile = null) : (cvRemoved = true)"></app-doc-file>
                   <small class="field-hint">Untuk mengganti CV, hapus file lama lalu pilih file baru. Format PDF disarankan agar tampilan tidak berubah.</small>
@@ -945,7 +949,7 @@ export class CandidatePortalComponent implements OnInit {
     const file = input.files?.[0] || null;
     this.drawerError = '';
     if (!file) return;
-    if (!/\.(pdf|docx?)$/i.test(file.name)) { this.drawerError = 'CV harus berformat PDF, DOC, atau DOCX.'; input.value = ''; return; }
+    if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) { this.drawerError = 'CV harus berformat PDF, JPG, atau PNG.'; input.value = ''; return; }
     if (file.size > 10 * 1024 * 1024) { this.drawerError = 'Ukuran CV maksimal 10 MB.'; input.value = ''; return; }
     this.cvFile = file;
   }
@@ -982,6 +986,15 @@ export class CandidatePortalComponent implements OnInit {
     }
     const item = this.profile.educations.find((edu) => edu.clientKey && key.includes(edu.clientKey));
     if (item) this.openEducationDrawer(key.endsWith(':certificate') ? 'training' : 'education', item);
+  }
+
+  /** Pratinjau PDF/foto di dalam halaman; format lain (mis. DOCX lama) langsung diunduh. */
+  previewSupportingDocument(key: string, name: string): void {
+    if (!/\.(pdf|jpe?g|png|webp)$/i.test(name)) { this.downloadSupportingDocument(key, name); return; }
+    this.portal.supportingDocument(key).subscribe({
+      next: (blob) => this.openPreview(blob, name),
+      error: () => window.alert(translate('Dokumen gagal dibuka. Silakan coba lagi.')),
+    });
   }
 
   downloadSupportingDocument(key: string, name: string): void {
@@ -1104,7 +1117,7 @@ export class CandidatePortalComponent implements OnInit {
 
   get languageSkills() { return this.ensureDetails().languageSkills ||= []; }
 
-  addLanguage(): void { this.languageSkills.push({ key: crypto.randomUUID(), name: '', proficiency: '' }); }
+  addLanguage(): void { this.languageSkills.push({ key: uid(), name: '', proficiency: '' }); }
 
   removeLanguage(index: number): void {
     const [language] = this.languageSkills.splice(index, 1);
@@ -1160,6 +1173,7 @@ export class CandidatePortalComponent implements OnInit {
   previewCv(): void {
     if (this.cvFile) { this.openPreview(this.cvFile, this.cvFile.name); return; }
     if (!this.profile.cvOriginalName) return;
+    if (!/\.(pdf|jpe?g|png|webp)$/i.test(this.profile.cvOriginalName)) { this.downloadCv(); return; }
     this.portal.cv().subscribe({
       next: (blob) => this.openPreview(blob, this.profile.cvOriginalName || 'CV'),
       error: () => window.alert(translate('CV gagal diunduh. Silakan coba lagi.')),
@@ -1176,13 +1190,15 @@ export class CandidatePortalComponent implements OnInit {
     this.filePreview = null;
   }
 
-  selectDocument(event: Event, key: string): void {
+  async selectDocument(event: Event, key: string): Promise<void> {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    if (!/\.pdf$/i.test(file.name) || file.size > 2 * 1024 * 1024) {
+    const picked = input.files?.[0];
+    if (!picked) return;
+    // PDF atau foto (JPG/PNG). Foto besar dari HP otomatis diperkecil agar muat di batas 2 MB.
+    const file = /\.(jpe?g|png)$/i.test(picked.name) ? await shrinkImageToLimit(picked, 2 * 1024 * 1024) : picked;
+    if (!/\.(pdf|jpe?g|png)$/i.test(file.name) || file.size > 2 * 1024 * 1024) {
       input.value = '';
-      this.drawerError = 'File harus berformat PDF dan maksimal 2 MB.';
+      this.drawerError = 'File harus berformat PDF, JPG, atau PNG dan maksimal 2 MB.';
       return;
     }
     this.drawerError = '';
@@ -1252,9 +1268,9 @@ export class CandidatePortalComponent implements OnInit {
     if (section === 'certification') {
       const list = this.ensureDetails().trainingCertifications ||= [];
       this.editCert = index == null
-        ? { key: crypto.randomUUID(), name: '', issuingOrganization: '', issueDate: '', expiryDate: '', credentialId: '', credentialUrl: '' }
+        ? { key: uid(), name: '', issuingOrganization: '', issueDate: '', expiryDate: '', credentialId: '', credentialUrl: '' }
         : structuredClone(list[index]);
-      if (!this.editCert.key) this.editCert.key = crypto.randomUUID();
+      if (!this.editCert.key) this.editCert.key = uid();
     }
     if (section === 'experience') {
       this.editExperience = index == null
@@ -1265,9 +1281,9 @@ export class CandidatePortalComponent implements OnInit {
     if (section === 'education' || section === 'training') {
       const type = section === 'education' ? 'FORMAL' : 'INFORMAL';
       this.editEducation = index == null
-        ? { type, clientKey: crypto.randomUUID(), institution: '', level: '', major: '', startYear: null, endYear: null, description: '', ipk: null }
+        ? { type, clientKey: uid(), institution: '', level: '', major: '', startYear: null, endYear: null, description: '', ipk: null }
         : structuredClone(this.profile.educations[index]);
-      if (this.editEducation && !this.editEducation.clientKey) this.editEducation.clientKey = crypto.randomUUID();
+      if (this.editEducation && !this.editEducation.clientKey) this.editEducation.clientKey = uid();
     }
     this.drawerOpen = true;
   }
@@ -1330,7 +1346,7 @@ export class CandidatePortalComponent implements OnInit {
       if (!e.level || !text(e.institution) || !text(e.major) || !text(e.ipk)) return 'Jenjang, institusi, jurusan, dan IPK / nilai wajib diisi.';
       if (!Number.isFinite(Number(e.ipk))) return 'IPK / nilai harus berupa angka.';
       if (!year(e.startYear) || !year(e.endYear) || Number(e.endYear) < Number(e.startYear)) return 'Tahun pendidikan harus valid dan tahun selesai tidak boleh sebelum tahun mulai.';
-      if (!this.documentName(this.educationDocKey('diploma')) || !this.documentName(this.educationDocKey('transcript'))) return 'Ijazah dan transkrip wajib diunggah (PDF, maks. 2 MB).';
+      if (!this.documentName(this.educationDocKey('diploma')) || !this.documentName(this.educationDocKey('transcript'))) return 'Ijazah dan transkrip wajib diunggah (PDF/JPG/PNG, maks. 2 MB).';
     }
     if (this.drawerSection === 'training' && this.editEducation) {
       const e = this.editEducation;
@@ -1341,7 +1357,7 @@ export class CandidatePortalComponent implements OnInit {
       const c = this.editCert;
       if (!text(c.name) || !text(c.issuingOrganization) || !text(c.credentialId) || !c.issueDate || !c.expiryDate) return 'Lengkapi nama, penyelenggara atau institusi penerbit, nomor, dan masa berlaku sertifikasi.';
       if (c.expiryDate < c.issueDate) return 'Masa berlaku sertifikasi: tanggal akhir tidak boleh sebelum tanggal mulai.';
-      if (!this.documentName(this.certDocKey())) return 'Upload sertifikat wajib diisi (PDF, maks. 2 MB).';
+      if (!this.documentName(this.certDocKey())) return 'Upload sertifikat wajib diisi (PDF/JPG/PNG, maks. 2 MB).';
     }
     if (this.drawerSection === 'achievements') return achievementsError(this.ensureDetails(), this.today);
     if (this.drawerSection === 'organizations') return organizationsError(this.ensureDetails(), this.today);
@@ -1353,7 +1369,7 @@ export class CandidatePortalComponent implements OnInit {
       if (!d.noLanguage) {
         const skills = d.languageSkills || [];
         if (!skills.length || skills.some((l) => !text(l.name) || !l.proficiency)) return 'Bahasa dan tingkat penguasaan wajib diisi, atau centang tidak memiliki keahlian berbahasa.';
-        if (skills.some((l) => this.hasLanguageCertificate(l) && !this.documentName(this.languageDocKey(l)))) return 'Upload sertifikat bahasa untuk bahasa yang dicentang memiliki sertifikat (PDF, maks. 2 MB), atau hilangkan centangnya.';
+        if (skills.some((l) => this.hasLanguageCertificate(l) && !this.documentName(this.languageDocKey(l)))) return 'Upload sertifikat bahasa untuk bahasa yang dicentang memiliki sertifikat (PDF/JPG/PNG, maks. 2 MB), atau hilangkan centangnya.';
       }
       cleanSocial(d);
       if (!(d.socialPlatform || '').trim() || !(d.socialUsername || '').trim()) return 'Media sosial dan username wajib diisi.';

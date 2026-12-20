@@ -19,9 +19,11 @@ import java.util.UUID;
 
 @Service
 public class FileStorageService {
-    private static final Set<String> CV_EXTENSIONS = Set.of("pdf", "jpg", "jpeg", "png", "doc", "docx");
+    /** CV, portofolio, dan dokumen pendukung: PDF atau gambar (JPG/PNG). DOC/DOCX/ZIP tidak lagi diterima. */
+    private static final Set<String> CV_EXTENSIONS = Set.of("pdf", "jpg", "jpeg", "png");
     private static final Set<String> IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png");
-    private static final Set<String> PORTFOLIO_EXTENSIONS = Set.of("pdf", "jpg", "jpeg", "png", "doc", "docx", "zip");
+    private static final Set<String> PORTFOLIO_EXTENSIONS = Set.of("pdf", "jpg", "jpeg", "png");
+    private static final Set<String> SUPPORTING_EXTENSIONS = Set.of("pdf", "jpg", "jpeg", "png");
 
     private final Path root;
 
@@ -106,20 +108,32 @@ public class FileStorageService {
         return store(file, Path.of("candidates", candidateId.toString(), "portfolio"), PORTFOLIO_EXTENSIONS);
     }
 
+    /** Dokumen pendukung (ijazah, transkrip, sertifikat): PDF, JPG, atau PNG, maksimal 2 MB; isi file harus cocok. */
     public void validateSupportingDocument(MultipartFile file) {
         if (file == null || file.isEmpty() || file.getSize() > 2L * 1024 * 1024)
-            throw new BadRequestException("Dokumen wajib berupa PDF, maksimal 2 MB");
+            throw new BadRequestException("Dokumen wajib berupa PDF, JPG, atau PNG, maksimal 2 MB");
         String name = file.getOriginalFilename();
-        if (name == null || !name.toLowerCase(Locale.ROOT).endsWith(".pdf") || name.contains(".."))
-            throw new BadRequestException("Dokumen wajib berupa PDF");
-        try (var stream = file.getInputStream()) {
-            if (!java.util.Arrays.equals(stream.readNBytes(5), "%PDF-".getBytes(java.nio.charset.StandardCharsets.US_ASCII)))
-                throw new BadRequestException("Isi dokumen bukan PDF yang valid");
-        } catch (IOException ex) { throw new BadRequestException("Dokumen tidak dapat dibaca"); }
+        String extension = name == null ? "" : StringUtils.getFilenameExtension(name);
+        extension = extension == null ? "" : extension.toLowerCase(Locale.ROOT);
+        if (name == null || name.contains("..") || !SUPPORTING_EXTENSIONS.contains(extension))
+            throw new BadRequestException("Dokumen wajib berupa PDF, JPG, atau PNG");
+        verifyContent(file, extension);
     }
     public StoredFile storeSupportingDocument(MultipartFile file, UUID candidateId) {
         validateSupportingDocument(file);
-        return store(file, Path.of("candidates",candidateId.toString(),"documents"),Set.of("pdf"));
+        return store(file, Path.of("candidates",candidateId.toString(),"documents"),SUPPORTING_EXTENSIONS);
+    }
+
+    /** Tipe konten untuk ditampilkan/diunduh, berdasarkan ekstensi nama file. */
+    public static org.springframework.http.MediaType mediaTypeFor(String fileName) {
+        String ext = fileName == null ? "" : String.valueOf(StringUtils.getFilenameExtension(fileName)).toLowerCase(Locale.ROOT);
+        return switch (ext) {
+            case "pdf" -> org.springframework.http.MediaType.APPLICATION_PDF;
+            case "jpg", "jpeg" -> org.springframework.http.MediaType.IMAGE_JPEG;
+            case "png" -> org.springframework.http.MediaType.IMAGE_PNG;
+            case "webp" -> org.springframework.http.MediaType.parseMediaType("image/webp");
+            default -> org.springframework.http.MediaType.APPLICATION_OCTET_STREAM;
+        };
     }
 
     public Resource load(String storedPath) {

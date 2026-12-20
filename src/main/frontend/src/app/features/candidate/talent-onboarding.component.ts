@@ -24,6 +24,9 @@ import { DocFileComponent } from '../../shared/doc-file.component';
 import { FilePreview, FilePreviewDialogComponent } from '../../shared/file-preview-dialog.component';
 import { clearFieldErrors, clearRequired, highlightRequired, showFieldError } from '../../shared/required-fields';
 import { apiErrorMessage } from '../../core/util/api-error';
+import { uid } from '../../shared/uid';
+import { TimeoutError, timeout } from 'rxjs';
+import { shrinkImageToLimit } from '../../shared/shrink-image';
 @Component({
     selector: 'app-talent-onboarding', imports: [FormsModule, RouterLink, ChoiceFieldComponent, TagSelectComponent, IconComponent, SearchSelectComponent, WordLimitDirective, PostalRegionFieldComponent, SocialAccountsFieldComponent, AchievementsEditorComponent, OrganizationsEditorComponent, ImageCropDialogComponent, DocFileComponent, FilePreviewDialogComponent], templateUrl: './talent-onboarding.component.html'
 })
@@ -31,6 +34,8 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   profile!:CandidateProfile; details!:TalentProfileDetails; options=TALENT_OPTIONS;
   draft!:OnboardingDraft; draftRestored=false; private autosaveTimer:ReturnType<typeof setInterval>|null=null; private lastSig=''; private lastFileSig=''; private draftReady=false;
   step=1; saving=false; editing=false; error=''; returnUrl='/portal';
+  /** Profil berhasil dikirim: tampilkan layar terima kasih lalu arahkan ke portal. */
+  done=false; redirectIn=0; private redirectTimer?:ReturnType<typeof setInterval>;
   today=new Date().toLocaleDateString('en-CA'); currentYear=new Date().getFullYear(); readonly yearOptions:number[]=Array.from({length:this.currentYear-1960+1},(_,i)=>this.currentYear-i);
   cvFile:File|null=null; profilePicture:File|null=null; profilePicturePreviewUrl:string|null=null; portfolioFiles:File[]=[]; supportingUploads:SupportingUpload[]=[];
   portfolioLinks=[{title:'Portfolio',url:''}]; postalRegions:string[]=[]; postalLoading=false; postalError='';
@@ -52,10 +57,13 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
       if(this.profile.profilePictureOriginalName)this.loadExistingProfilePicture();
       this.details={gender:'',postalCode:'',region:'',linkedinUrl:'',socialPlatform:'',socialUsername:'',expectedSalaryMax:null,noExperience:false,noTraining:false,noCertification:false,noLanguage:false,languageSkills:[],trainingCertifications:[],projects:[],awards:[],organizations:[],residentialPostalCode:'',residentialRegion:'',socialAccounts:[],...profile.profileDetails};this.details.socialAccounts ||= [];this.details.languageSkills ||= [];this.details.trainingCertifications ||= [];this.profile.profileDetails=this.details;
       if(['Talent Portal','Website'].includes(this.profile.source||'')) this.profile.source='';
-      this.formalEducations.forEach(edu=>edu.clientKey ||= crypto.randomUUID());this.profile.workExperiences.forEach(exp=>this.workDetails(exp));
-      this.ensureDefaultRows();
-      if(this.details.postalCode)this.loadPostalRegions(this.details.postalCode,false);
-      const links=this.profile.portfolios.filter(p=>p.type==='LINK' && p.url).map(p=>({title:p.title||'Portfolio',url:p.url||''}));if(links.length)this.portfolioLinks=links;
+      // Kesalahan di persiapan baris default tidak boleh menghalangi draf otomatis (dan tombol Simpan).
+      try{
+        this.formalEducations.forEach(edu=>edu.clientKey ||= uid());this.profile.workExperiences.forEach(exp=>this.workDetails(exp));
+        this.ensureDefaultRows();
+        if(this.details.postalCode)this.loadPostalRegions(this.details.postalCode,false);
+        const links=this.profile.portfolios.filter(p=>p.type==='LINK' && p.url).map(p=>({title:p.title||'Portfolio',url:p.url||''}));if(links.length)this.portfolioLinks=links;
+      }catch(e){console.error('Gagal menyiapkan formulir onboarding',e);}
       this.restoreDraft();
     },error:()=>this.error='Profil kandidat gagal dimuat. Silakan coba lagi.'});
   }
@@ -63,7 +71,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   /** Pulihkan isian yang belum terkirim (mis. koneksi putus atau halaman tertutup) lalu mulai simpan otomatis. */
   private restoreDraft():void{
     this.draft=new OnboardingDraft(this.profile.email||this.auth.session?.email||'');
-    const data=this.draft.load();
+    const data=this.draft?.load();
     if(data){
       const server=this.profile;
       this.profile={...server,...data.profile,cvOriginalName:server.cvOriginalName,profilePictureOriginalName:server.profilePictureOriginalName,supportingDocuments:server.supportingDocuments,portfolios:server.portfolios};
@@ -71,12 +79,12 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
       this.portfolioLinks=data.portfolioLinks?.length?data.portfolioLinks:this.portfolioLinks;
       this.step=Math.min(7,Math.max(1,data.step||1));
       this.profile.educations ||= [];this.profile.workExperiences ||= [];this.details.languageSkills ||= [];this.details.trainingCertifications ||= [];this.profile.profileDetails=this.details;
-      this.formalEducations.forEach(edu=>edu.clientKey ||= crypto.randomUUID());
+      this.formalEducations.forEach(edu=>edu.clientKey ||= uid());
       // Draf lama bisa berisi daftar kosong; pastikan formulir pendidikan dll. tetap muncul.
       this.ensureDefaultRows();
       if(this.details.postalCode)this.loadPostalRegions(this.details.postalCode,false);
       this.draftRestored=true;
-      this.draft.loadFiles().then(files=>{if(!files)return;
+      this.draft?.loadFiles().then(files=>{if(!files)return;
         if(files.cv&&!this.cvFile)this.cvFile=files.cv;
         if(files.picture&&!this.profilePicture){this.profilePicture=files.picture;if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);this.profilePicturePreviewUrl=URL.createObjectURL(files.picture);}
         if(files.portfolio?.length&&!this.portfolioFiles.length)this.portfolioFiles=files.portfolio;
@@ -92,7 +100,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
     if(!this.formalEducations.length)this.addEducation();
     if(!this.details.noExperience && !this.profile.workExperiences.length)this.addExperience();
     if(!this.details.noLanguage && !this.details.languageSkills.length)this.addLanguage();
-    this.details.trainingCertifications.forEach(c=>c.key ||= crypto.randomUUID());
+    this.details.trainingCertifications.forEach(c=>c.key ||= uid());
     if(!this.details.noTraining && !this.trainings.length)this.addTraining();
     if(!this.details.noCertification && !this.details.trainingCertifications.length)this.addTrainingCertification();
   }
@@ -100,13 +108,13 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   private persistDraft(force:boolean):void{
     if(!this.draftReady||this.saving||!this.profile)return;
     const sig=this.snapshot();
-    if(force||sig!==this.lastSig){this.lastSig=sig;this.draft.save({step:this.step,profile:this.profile,details:this.details,portfolioLinks:this.portfolioLinks});}
+    if(force||sig!==this.lastSig){this.lastSig=sig;this.draft?.save({step:this.step,profile:this.profile,details:this.details,portfolioLinks:this.portfolioLinks});}
     const files=this.cvFile||this.profilePicture||this.portfolioFiles.length||this.supportingUploads.length;
     const fileSig=[this.cvFile,this.profilePicture,...this.portfolioFiles,...this.supportingUploads.map(u=>u.file)].map(f=>f?f.name+f.size+f.lastModified:'').join('|')+this.supportingUploads.map(u=>u.key).join(',');
-    if(fileSig!==this.lastFileSig&&(files||this.lastFileSig)){this.lastFileSig=fileSig;this.draft.saveFiles({cv:this.cvFile,picture:this.profilePicture,portfolio:this.portfolioFiles,docs:this.supportingUploads});}
+    if(fileSig!==this.lastFileSig&&(files||this.lastFileSig)){this.lastFileSig=fileSig;this.draft?.saveFiles({cv:this.cvFile,picture:this.profilePicture,portfolio:this.portfolioFiles,docs:this.supportingUploads});}
   }
-  discardDraft():void{this.draft.clear();this.draftRestored=false;this.draftReady=false;if(this.autosaveTimer)clearInterval(this.autosaveTimer);this.autosaveTimer=null;this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];this.supportingUploads=[];this.step=1;this.error='';this.ngOnInit();}
-  ngOnDestroy():void{this.brandingSub.unsubscribe();this.persistDraft(true);if(this.autosaveTimer)clearInterval(this.autosaveTimer);if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);}
+  discardDraft():void{this.draft?.clear();this.draftRestored=false;this.draftReady=false;if(this.autosaveTimer)clearInterval(this.autosaveTimer);this.autosaveTimer=null;this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];this.supportingUploads=[];this.step=1;this.error='';this.ngOnInit();}
+  ngOnDestroy():void{if(this.redirectTimer)clearInterval(this.redirectTimer);this.brandingSub.unsubscribe();this.persistDraft(true);if(this.autosaveTimer)clearInterval(this.autosaveTimer);if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);}
   private loadExistingProfilePicture():void{this.portal.profilePicture().subscribe({next:blob=>{if(!blob.size)return;if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);this.profilePicturePreviewUrl=URL.createObjectURL(blob);},error:()=>{this.profilePicturePreviewUrl=null;}});}
   get progress():number{return this.step/7*100;}
   get stepLabel():string{return String(this.step).padStart(2,'0');}
@@ -119,7 +127,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
     if(!this.profile?.birthDate)return null;const date=new Date(this.profile.birthDate+'T00:00:00'),now=new Date();if(isNaN(date.getTime()) || date>now)return null;
     let age=now.getFullYear()-date.getFullYear();if(now.getMonth()<date.getMonth() || now.getMonth()===date.getMonth() && now.getDate()<date.getDate())age--;return age;
   }
-  addEducation():void{this.profile.educations.push({clientKey:crypto.randomUUID(),type:'FORMAL',level:'',institution:'',major:'',startYear:null,endYear:null,ipk:null,description:''});}
+  addEducation():void{this.profile.educations.push({clientKey:uid(),type:'FORMAL',level:'',institution:'',major:'',startYear:null,endYear:null,ipk:null,description:''});}
   removeEducation(i:number):void{const edu=this.formalEducations[i];this.profile.educations=this.profile.educations.filter(e=>e!==edu);this.removeUploads('education:'+edu.clientKey+':');}
   workDetails(exp:WorkExperienceItem):WorkDetails{return exp.details ||= {employmentType:'',industry:'',skills:[],tools:[],resignReason:''};}
   addExperience():void{this.profile.workExperiences.push({companyName:'',position:'',startDate:'',endDate:null,currentJob:false,description:'',details:{employmentType:'',industry:'',skills:[],tools:[],resignReason:''}});}
@@ -127,11 +135,11 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   /** Sertifikat bahasa bersifat opsional: kotak dicentang otomatis bila sertifikat sudah pernah diunggah. */
   hasLanguageCertificate(l:{key:string;hasCertificate?:boolean}):boolean{return l.hasCertificate ?? !!this.documentName('language:'+l.key+':certificate');}
   setLanguageCertificate(l:{key:string;hasCertificate?:boolean},checked:boolean):void{l.hasCertificate=checked;if(!checked)this.removeUploads('language:'+l.key+':');}
-  addLanguage():void{this.details.languageSkills.push({key:crypto.randomUUID(),name:'',proficiency:''});}
-  addTraining():void{this.profile.educations.push({clientKey:crypto.randomUUID(),type:'INFORMAL',level:'',institution:'',major:'',startYear:null,endYear:null,ipk:null,description:''});}
+  addLanguage():void{this.details.languageSkills.push({key:uid(),name:'',proficiency:''});}
+  addTraining():void{this.profile.educations.push({clientKey:uid(),type:'INFORMAL',level:'',institution:'',major:'',startYear:null,endYear:null,ipk:null,description:''});}
   removeTraining(i:number):void{const t=this.trainings[i];this.profile.educations=this.profile.educations.filter(e=>e!==t);this.removeUploads('education:'+t.clientKey+':');}
   toggleNoTraining():void{if(this.details.noTraining){this.trainings.forEach(t=>this.removeUploads('education:'+t.clientKey+':'));this.profile.educations=this.profile.educations.filter(e=>e.type!=='INFORMAL');}else if(!this.trainings.length)this.addTraining();}
-  addTrainingCertification():void{this.details.trainingCertifications.push({key:crypto.randomUUID(),name:'',issuingOrganization:'',issueDate:'',expiryDate:'',credentialId:'',credentialUrl:''});}
+  addTrainingCertification():void{this.details.trainingCertifications.push({key:uid(),name:'',issuingOrganization:'',issueDate:'',expiryDate:'',credentialId:'',credentialUrl:''});}
   removeTrainingCertification(index:number):void{const [cert]=this.details.trainingCertifications.splice(index,1);if(cert?.key)this.removeUploads('certification:'+cert.key+':');}
   toggleNoCertification():void{if(this.details.noCertification){this.details.trainingCertifications.forEach(c=>c.key&&this.removeUploads('certification:'+c.key+':'));this.details.trainingCertifications=[];}else if(!this.details.trainingCertifications.length)this.addTrainingCertification();}
   toggleNoLanguage():void{if(this.details.noLanguage){this.details.languageSkills.forEach(l=>this.removeUploads('language:'+l.key+':'));this.details.languageSkills=[];}else if(!this.details.languageSkills.length)this.addLanguage();}
@@ -164,12 +172,19 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
   }
   private selected(event:Event,extensions:string[],maxMb:number):File|null{const input=event.target as HTMLInputElement,file=input.files?.[0];if(!file)return null;this.error='';if(!this.validFile(file,extensions,maxMb)){input.value='';return null;}return file;}
   private validFile(file:File,extensions:string[],maxMb:number):boolean{if(!extensions.includes(file.name.split('.').pop()?.toLowerCase()||'') || !file.size || file.size>maxMb*1024*1024){this.error='File '+file.name+' harus berformat '+extensions.join(', ').toUpperCase()+' dan maksimal '+maxMb+' MB.';return false;}return true;}
-  selectCv(event:Event):void{const file=this.selected(event,['pdf','doc','docx'],10);if(file)this.cvFile=file;}
+  selectCv(event:Event):void{const file=this.selected(event,['pdf','jpg','jpeg','png'],10);if(file)this.cvFile=file;}
   selectProfilePicture(event:Event):void{const file=this.selected(event,['jpg','jpeg','png'],10);(event.target as HTMLInputElement).value='';if(file)this.cropSource=file;}
   cropSource:File|null=null;
   applyCroppedPhoto(file:File):void{this.cropSource=null;this.profilePicture=file;if(this.profilePicturePreviewUrl)URL.revokeObjectURL(this.profilePicturePreviewUrl);this.profilePicturePreviewUrl=URL.createObjectURL(file);}
-  selectPortfolioFiles(event:Event):void{const input=event.target as HTMLInputElement,files=Array.from(input.files||[]);input.value='';this.error='';if(this.portfolioFiles.length+files.length>10){this.error='Maksimal 10 file portofolio.';return;}if(files.every(f=>this.validFile(f,['pdf','jpg','jpeg','png','doc','docx','zip'],10)))this.portfolioFiles=[...this.portfolioFiles,...files];}
-  selectDocument(event:Event,key:string):void{const file=this.selected(event,['pdf'],2);if(file){this.supportingUploads=this.supportingUploads.filter(u=>u.key!==key);this.supportingUploads.push({key,file});}}
+  selectPortfolioFiles(event:Event):void{const input=event.target as HTMLInputElement,files=Array.from(input.files||[]);input.value='';this.error='';if(this.portfolioFiles.length+files.length>10){this.error='Maksimal 10 file portofolio.';return;}if(files.every(f=>this.validFile(f,['pdf','jpg','jpeg','png'],10)))this.portfolioFiles=[...this.portfolioFiles,...files];}
+  async selectDocument(event:Event,key:string):Promise<void>{
+    // PDF atau foto (JPG/PNG). Foto besar dari HP otomatis diperkecil agar muat di batas 2 MB.
+    const input=event.target as HTMLInputElement,picked=input.files?.[0];if(!picked)return;this.error='';
+    if(!['pdf','jpg','jpeg','png'].includes(picked.name.split('.').pop()?.toLowerCase()||'')){this.error='File '+picked.name+' harus berformat PDF, JPG, atau PNG.';input.value='';return;}
+    const file=await shrinkImageToLimit(picked,2*1024*1024);
+    if(!this.validFile(file,['pdf','jpg','jpeg','png'],2)){input.value='';return;}
+    this.supportingUploads=this.supportingUploads.filter(u=>u.key!==key);this.supportingUploads.push({key,file});
+  }
   goToCompletedStep(target:number):void{if(target<this.step){this.step=target;this.error='';}}
   previous():void{this.error='';this.step=Math.max(1,this.step-1);}
   next():void{const message=this.validateStep(this.step);const form=document.querySelector<HTMLElement>('.onboard-card');if(message){this.showError(message);return;}this.error='';clearRequired(form);clearFieldErrors(form);this.step=Math.min(7,this.step+1);}
@@ -221,7 +236,7 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
       if(wordCount(e.description)>80)return 'Proyek atau penghargaan maksimal 80 kata.';
       if(!e.level || !this.text(e.institution) || !this.text(e.major) || !this.number(e.ipk))return 'Jenjang, institusi, jurusan, dan IPK / nilai wajib diisi.';
       if(!Number.isInteger(e.startYear) || !Number.isInteger(e.endYear) || Number(e.startYear)<1900 || Number(e.endYear)<Number(e.startYear) || Number(e.endYear)>this.currentYear)return 'Tahun pendidikan harus valid dan tahun selesai tidak boleh sebelum tahun mulai.';
-      if(!this.documentName(this.educationKey(e,'diploma')) || !this.documentName(this.educationKey(e,'transcript')))return 'Ijazah dan transkrip wajib diunggah untuk setiap pendidikan (PDF, maks. 2 MB).';
+      if(!this.documentName(this.educationKey(e,'diploma')) || !this.documentName(this.educationKey(e,'transcript')))return 'Ijazah dan transkrip wajib diunggah untuk setiap pendidikan (PDF/JPG/PNG, maks. 2 MB).';
     }}
     if(step===3 && !d.noExperience){if(!p.workExperiences.length)return 'Tambahkan pengalaman kerja atau pilih belum memiliki pengalaman.';for(const e of p.workExperiences){const w=this.workDetails(e);
       if(wordCount(e.description)>120)return 'Tugas dan pencapaian maksimal 120 kata.';if(wordCount(w.resignReason)>50)return 'Alasan berhenti maksimal 50 kata.';
@@ -242,11 +257,11 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
         for(const c of d.trainingCertifications){
           if(!this.text(c.name) || !this.text(c.issuingOrganization) || !this.text(c.credentialId) || !c.issueDate || !c.expiryDate)return 'Lengkapi nama, penyelenggara atau institusi penerbit, nomor, dan masa berlaku sertifikasi.';
           if(c.expiryDate<c.issueDate)return 'Masa berlaku sertifikasi: tanggal akhir tidak boleh sebelum tanggal mulai.';
-          if(!this.documentName(this.certificateKey(c)))return 'Upload sertifikat wajib diisi untuk setiap sertifikasi (PDF, maks. 2 MB).';
+          if(!this.documentName(this.certificateKey(c)))return 'Upload sertifikat wajib diisi untuk setiap sertifikasi (PDF/JPG/PNG, maks. 2 MB).';
         }
       }
     }
-    if(step===6){if(wordCount(p.about)>150)return 'Ringkasan profil maksimal 150 kata.';if(!this.number(p.expectedSalary))return this.bad('salaryMin','Isi ekspektasi gaji minimum.');if(!this.number(d.expectedSalaryMax))return this.bad('salaryMax','Isi ekspektasi gaji maksimum.');if(Number(d.expectedSalaryMax)<Number(p.expectedSalary))return this.bad('salaryMax','Gaji maksimum harus sama atau lebih besar dari minimum.');if(p.currentSalary!=null && !this.number(p.currentSalary))return 'Isi rentang ekspektasi gaji yang valid. Maksimum harus sama atau lebih besar dari minimum.';if(!p.jobInterests.length || !p.preferredLocations.length || !this.text(p.source))return 'Fungsi, lokasi yang diminati, dan sumber informasi wajib diisi.';if(!d.noLanguage && (!d.languageSkills.length || d.languageSkills.some(l=>!this.text(l.name) || !l.proficiency)))return 'Bahasa dan tingkat penguasaan wajib diisi, atau centang tidak memiliki keahlian berbahasa.';if(!d.noLanguage && d.languageSkills.some(l=>this.hasLanguageCertificate(l) && !this.documentName('language:'+l.key+':certificate')))return 'Upload sertifikat bahasa untuk bahasa yang dicentang memiliki sertifikat (PDF, maks. 2 MB), atau hilangkan centangnya.';if(!p.termsAccepted)return this.bad('terms','Centang persetujuan syarat dan ketentuan untuk melanjutkan.');}
+    if(step===6){if(wordCount(p.about)>150)return 'Ringkasan profil maksimal 150 kata.';if(!this.number(p.expectedSalary))return this.bad('salaryMin','Isi ekspektasi gaji minimum.');if(!this.number(d.expectedSalaryMax))return this.bad('salaryMax','Isi ekspektasi gaji maksimum.');if(Number(d.expectedSalaryMax)<Number(p.expectedSalary))return this.bad('salaryMax','Gaji maksimum harus sama atau lebih besar dari minimum.');if(p.currentSalary!=null && !this.number(p.currentSalary))return 'Isi rentang ekspektasi gaji yang valid. Maksimum harus sama atau lebih besar dari minimum.';if(!p.jobInterests.length || !p.preferredLocations.length || !this.text(p.source))return 'Fungsi, lokasi yang diminati, dan sumber informasi wajib diisi.';if(!d.noLanguage && (!d.languageSkills.length || d.languageSkills.some(l=>!this.text(l.name) || !l.proficiency)))return 'Bahasa dan tingkat penguasaan wajib diisi, atau centang tidak memiliki keahlian berbahasa.';if(!d.noLanguage && d.languageSkills.some(l=>this.hasLanguageCertificate(l) && !this.documentName('language:'+l.key+':certificate')))return 'Upload sertifikat bahasa untuk bahasa yang dicentang memiliki sertifikat (PDF/JPG/PNG, maks. 2 MB), atau hilangkan centangnya.';if(!p.termsAccepted)return this.bad('terms','Centang persetujuan syarat dan ketentuan untuk melanjutkan.');}
     if(step===7){if(!this.cvFile && (!p.cvOriginalName || this.cvRemoved))return 'Upload CV terlebih dahulu.';if(!this.profilePicture && !p.profilePictureOriginalName)return 'Foto profil wajib diunggah (JPG atau PNG, maks. 10 MB).';if(this.portfolioLinks.some(l=>l.url.trim() && !this.url(l.url.trim())))return 'URL tautan portofolio harus diawali http:// atau https://.';}
     return '';
   }
@@ -258,10 +273,24 @@ export class TalentOnboardingComponent implements OnInit, OnDestroy {
     this.profile.tools=Array.from(new Set(this.profile.workExperiences.flatMap(exp=>this.workDetails(exp).tools))).slice(0,20);
     this.profile.relatedIndustries=Array.from(new Set(this.profile.workExperiences.map(exp=>this.workDetails(exp).industry))).slice(0,3);
     this.profile.languanges=this.details.languageSkills.map(l=>l.name).join(', ');this.profile.relatedJobPositions=[...this.profile.jobInterests];
-    this.portal.saveProfile(this.profile,this.profilePicture,this.cvFile,this.portfolioFiles,this.supportingUploads,this.removedDocKeys).subscribe({next:profile=>{
-      this.removedDocKeys=[];this.cvRemoved=false;this.draftReady=false;this.draft.clear();this.profile=profile;this.details=profile.profileDetails!;this.supportingUploads=[];this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];
-      if(this.auth.session?.onboardingCompleted){this.router.navigateByUrl(this.returnUrl);return;}
-      this.auth.completeOnboarding().subscribe({next:()=>this.router.navigateByUrl(this.returnUrl),error:err=>{this.saving=false;this.error=apiErrorMessage(err, 'Status onboarding gagal diperbarui. Data tersimpan; silakan coba lagi.');}});
-    },error:err=>{this.saving=false;this.error=(navigator.onLine===false||err?.status===0)?'Koneksi terputus. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.':(apiErrorMessage(err, 'Profil gagal disimpan. Data tetap tersimpan di perangkat ini; coba lagi.'));}});
+    this.portal.saveProfile(this.profile,this.profilePicture,this.cvFile,this.portfolioFiles,this.supportingUploads,this.removedDocKeys)
+      .pipe(timeout({first:5*60_000}))
+      .subscribe({next:()=>{
+        // Data sudah tersimpan di server. Bersihkan draf; jangan sampai error kecil di sini membuat tombol "Menyimpan…" macet.
+        try{this.removedDocKeys=[];this.cvRemoved=false;this.draftReady=false;this.draft?.clear();this.supportingUploads=[];this.cvFile=null;this.profilePicture=null;this.portfolioFiles=[];}catch(e){console.error(e);}
+        if(this.auth.session?.onboardingCompleted){this.showDone();return;}
+        this.auth.completeOnboarding().pipe(timeout({first:60_000})).subscribe({next:()=>this.showDone(),error:err=>{this.saving=false;this.error=apiErrorMessage(err, 'Status onboarding gagal diperbarui. Data tersimpan; silakan coba lagi.');}});
+      },error:err=>{this.saving=false;this.error=err instanceof TimeoutError
+        ?'Penyimpanan memakan waktu terlalu lama. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.'
+        :(navigator.onLine===false||err?.status===0)?'Koneksi terputus. Data Anda aman tersimpan di perangkat ini — periksa jaringan lalu tekan Simpan lagi.':(apiErrorMessage(err, 'Profil gagal disimpan. Data tetap tersimpan di perangkat ini; coba lagi.'));}});
   }
+  /** Layar "Terima kasih" lalu otomatis ke portal (atau halaman asal) setelah beberapa detik. */
+  private showDone():void{
+    this.saving=false;this.error='';this.done=true;
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch{/* abaikan */}
+    if(this.editing){this.goNext();return;}
+    this.redirectIn=6;
+    this.redirectTimer=setInterval(()=>{this.redirectIn--;if(this.redirectIn<=0)this.goNext();},1000);
+  }
+  goNext():void{if(this.redirectTimer){clearInterval(this.redirectTimer);this.redirectTimer=undefined;}this.router.navigateByUrl(this.returnUrl).then(ok=>{if(!ok)window.location.assign(this.returnUrl.replace(/^\//,''));});}
 }
