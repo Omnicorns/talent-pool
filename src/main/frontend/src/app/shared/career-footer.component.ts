@@ -10,7 +10,7 @@ import { Branding, DEFAULT_BRANDING, SiteContentService } from '../core/service/
     <footer class="site-footer">
       <div class="container">
         <div>
-          <a routerLink="/" class="footer-logos" aria-label="Beranda Sarinah Karier">
+          <a routerLink="/" [state]="{ showLanding: true }" class="footer-logos" aria-label="Beranda Sarinah Karier">
             <img [src]="b.partnerLogo" alt="Danantara Indonesia">
             <span class="footer-logo-divider" aria-hidden="true"></span>
             <img [src]="b.brandLogo" alt="Sarinah">
@@ -20,7 +20,7 @@ import { Branding, DEFAULT_BRANDING, SiteContentService } from '../core/service/
         </div>
         <nav aria-label="Tautan">
           <h2>{{ b.footer.exploreTitle }}</h2>
-          <a routerLink="/">{{ b.header.navHome }}</a>
+          <a routerLink="/" [state]="{ showLanding: true }">{{ b.header.navHome }}</a>
           <a routerLink="/" fragment="life">{{ b.header.navLife }}</a>
           <a routerLink="/open-positions">{{ b.header.navOpen }}</a>
           <a routerLink="/" fragment="faq">{{ b.header.navFaq }}</a>
