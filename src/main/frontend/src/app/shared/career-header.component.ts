@@ -16,12 +16,12 @@ import { scrollToSectionBelowHeader } from './scroll-to-section';
     template: `
     <header class="site-header">
       <div class="container">
-        <a [routerLink]="homeLink" class="site-brand" aria-label="Beranda Sarinah Karier">
+        <a routerLink="/" [state]="landingState" class="site-brand" aria-label="Beranda Sarinah Karier" (click)="goHome($event)">
           <img class="sarinah-logo" [src]="b.brandLogo" alt="Sarinah">
         </a>
     
         <nav id="site-navigation" class="site-nav" [class.open]="mobileMenuOpen" aria-label="Navigasi utama">
-          <a [routerLink]="homeLink" [class.active]="(active === 'home' || (auth.authenticated && active === 'portal')) && sectionActive === ''" (click)="goHome($event)">{{ b.header.navHome }}</a>
+          <a routerLink="/" [state]="landingState" [class.active]="active === 'home' && sectionActive === ''" (click)="goHome($event)">{{ b.header.navHome }}</a>
           <button type="button" [class.active]="sectionActive === 'life'" (click)="goToSection('life')">{{ b.header.navLife }}</button>
           <a routerLink="/open-positions" [class.active]="active === 'open'" (click)="mobileMenuOpen = false">{{ b.header.navOpen }}</a>
           <button type="button" [class.active]="sectionActive === 'faq'" (click)="goToSection('faq')">{{ b.header.navFaq }}</button>
@@ -171,16 +171,15 @@ export class CareerHeaderComponent {
     });
   }
 
-  /** Kandidat yang masih login: beranda = Profil saya (atau lanjut isi data). */
-  get homeLink(): string {
-    if (!this.auth.authenticated) return '/';
-    return this.auth.session?.onboardingCompleted === false ? '/onboarding' : '/portal';
-  }
+  /**
+   * Logo Sarinah dan menu Beranda selalu membuka landing page, juga untuk kandidat yang sedang login
+   * (Profil saya tetap ada di menu akun). State showLanding mencegah landing mengalihkan ke portal.
+   */
+  readonly landingState = { showLanding: true };
 
   goHome(event: Event): void {
     this.mobileMenuOpen = false;
     this.navToken++;
-    if (this.auth.authenticated) return;
     const tree = this.router.parseUrl(this.router.url);
     if (!tree.root.children['primary']?.segments.length) {
       event.preventDefault();
