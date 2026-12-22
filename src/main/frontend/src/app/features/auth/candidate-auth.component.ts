@@ -23,7 +23,6 @@ import { apiErrorMessage } from '../../core/util/api-error';
         } @else {
           <img class="bg" [src]="b.loginImage" alt="">
         }
-        <a routerLink="/" aria-label="Beranda Sarinah Karier"><img class="logo" [src]="b.brandLogo" alt="Sarinah"></a>
         <div>
           <h1>{{ b.login.title }}</h1>
           <p>{{ b.login.subtitle }}</p>
@@ -31,6 +30,7 @@ import { apiErrorMessage } from '../../core/util/api-error';
       </section>
     
       <section class="auth-main">
+        <a routerLink="/" class="auth-main-logo" aria-label="Beranda Sarinah Karier"><img [src]="b.brandLogo" alt="Sarinah"></a>
         <div class="auth-card">
           <a routerLink="/" class="back-link"><app-icon name="arrow-left" [size]="16"></app-icon> Kembali ke beranda</a>
     
