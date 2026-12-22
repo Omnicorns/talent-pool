@@ -1449,10 +1449,11 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
   .hero-media.is-supergraphic::after { background: linear-gradient(90deg, rgba(31, 27, 24, .7) 0%, rgba(31, 27, 24, 0) 7%); }
 }
 
-/* Footer: logo Danantara & Sarinah versi putih, tanpa kotak putih di belakang. */
-.site-footer .footer-logos { padding: 0; background: none; border-radius: 0; gap: 20px; }
-.site-footer .footer-logos img { height: 36px; filter: brightness(0) invert(1); }
-.site-footer .footer-logos img + img { padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, .28); }
+/* Footer: tanpa kotak putih & tanpa garis pemisah. Danantara versi negative resmi, Sarinah putih. */
+.site-footer .footer-logos { padding: 0; background: none; border-radius: 0; gap: 28px; }
+.site-footer .footer-logos img { height: 36px; filter: none; }
+.site-footer .footer-logos .footer-logo-brand { filter: brightness(0) invert(1); }
+.site-footer .footer-logo-divider { display: none; }
 
 /* Login/daftar: logo Sarinah pindah ke kanan atas area form, berwarna, tanpa bubble. */
 .auth-main { position: relative; }
