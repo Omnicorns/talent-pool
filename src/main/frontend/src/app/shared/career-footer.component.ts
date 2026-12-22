@@ -2,7 +2,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Branding, DEFAULT_BRANDING, SiteContentService } from '../core/service/api/site-content.service';
-import { DEFAULT_PARTNER_LOGO } from '../features/public/site-defaults';
 
 @Component({
     selector: 'app-career-footer',
@@ -12,7 +11,7 @@ import { DEFAULT_PARTNER_LOGO } from '../features/public/site-defaults';
       <div class="container">
         <div>
           <a routerLink="/" [state]="{ showLanding: true }" class="footer-logos" aria-label="Beranda Sarinah Karier">
-            <img class="footer-logo-partner" [src]="partnerLogo" alt="Danantara Indonesia">
+            <img class="footer-logo-partner" [src]="b.partnerLogo" alt="Danantara Indonesia">
             <img class="footer-logo-brand" [src]="b.brandLogo" alt="Sarinah">
           </a>
           @if (b.footer.aboutTitle) { <h2 class="footer-about-title">{{ b.footer.aboutTitle }}</h2> }
@@ -62,13 +61,5 @@ export class CareerFooterComponent {
 
   get phoneHref(): string {
     return (this.b.footer.phone || '').replace(/[^\d+]/g, '');
-  }
-
-  /**
-   * Footer berlatar gelap: logo Danantara bawaan diganti versi negative (tulisan putih, sayap merah).
-   * Logo mitra yang diunggah sendiri lewat Banner ditampilkan apa adanya.
-   */
-  get partnerLogo(): string {
-    return this.b.partnerLogo === DEFAULT_PARTNER_LOGO ? 'images/Danantara_Indonesia_negative.png' : this.b.partnerLogo;
   }
 }
