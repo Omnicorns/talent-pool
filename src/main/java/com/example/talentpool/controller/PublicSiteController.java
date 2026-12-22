@@ -27,8 +27,14 @@ public class PublicSiteController {
     }
 
     @GetMapping("/banners/{id}/image")
-    public ResponseEntity<Resource> image(@PathVariable UUID id, @RequestParam(required = false) Integer w) {
-        return imageResponse(service.bannerImage(id, true, w), CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+    public ResponseEntity<Resource> image(@PathVariable UUID id, @RequestParam(required = false) Integer w,
+                                          @RequestParam(required = false) String v) {
+        // URL publik selalu membawa ?v=<waktu update banner>. Saat gambar diganti, v berubah -> URL baru,
+        // jadi versi lama aman di-cache 1 tahun. Tanpa v (tautan lama): cache singkat + cek ulang.
+        CacheControl cache = v != null && !v.isBlank()
+                ? CacheControl.maxAge(Duration.ofDays(365)).cachePublic()
+                : CacheControl.maxAge(Duration.ofHours(1)).cachePublic().mustRevalidate();
+        return imageResponse(service.bannerImage(id, true, w), cache);
     }
 
     static ResponseEntity<Resource> imageResponse(SiteService.ImageFile file, CacheControl cache) {
