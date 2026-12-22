@@ -1441,3 +1441,26 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--ink-2); out
 .onboard-done-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .onboard-done-note { display: block; margin-top: 16px; color: var(--muted); font-size: 13px; }
 @media (max-width: 520px) { .onboard-done-actions .btn { width: 100%; } }
+
+/* ===== Masukan Marcom (Des 2026) ===== */
+/* Hero: gradasi gelap di tepi kiri gambar lebih tipis supaya gambar tidak tertutup, tetap menyatu. */
+@media (min-width: 901px) {
+  .hero-media::after { background: linear-gradient(90deg, rgba(31, 27, 24, .85) 0%, rgba(31, 27, 24, 0) 14%); }
+  .hero-media.is-supergraphic::after { background: linear-gradient(90deg, rgba(31, 27, 24, .7) 0%, rgba(31, 27, 24, 0) 7%); }
+}
+
+/* Footer: logo Danantara & Sarinah versi putih, tanpa kotak putih di belakang. */
+.site-footer .footer-logos { padding: 0; background: none; border-radius: 0; gap: 20px; }
+.site-footer .footer-logos img { height: 36px; filter: brightness(0) invert(1); }
+.site-footer .footer-logos img + img { padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, .28); }
+
+/* Login/daftar: logo Sarinah pindah ke kanan atas area form, berwarna, tanpa bubble. */
+.auth-main { position: relative; }
+.auth-main-logo { position: absolute; top: clamp(20px, 3.2vw, 40px); right: clamp(20px, 3.2vw, 48px); display: inline-flex; }
+.auth-main-logo img { height: clamp(34px, 2.6vw, 44px); width: auto; display: block; }
+@media (max-width: 900px) {
+  .auth-main-logo { position: static; align-self: flex-start; margin: 0 auto 8px; width: 100%; max-width: 420px; }
+  .auth-main-logo img { height: 28px; }
+}
+/* Logo tidak lagi di panel kiri: judul tetap di bawah (di atas gradasi gelap). */
+.auth-aside { justify-content: flex-end; }
